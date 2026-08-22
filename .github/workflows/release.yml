@@ -26,8 +26,7 @@ jobs:
         run: |
           TAG="${GITHUB_REF_NAME}"
           NODE_VERSION="$(node --print "require('./package.json').version")"
-          RUST_PACKAGE_ID="$(cargo pkgid)"
-          RUST_VERSION="${RUST_PACKAGE_ID##*@}"
+          RUST_VERSION="$(cargo metadata --no-deps --format-version 1 | jq --exit-status --raw-output '.packages[] | select(.name == "vanilla-test") | .version')"
 
           for VERSION in "$TAG" "$NODE_VERSION" "$RUST_VERSION"; do
             if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then

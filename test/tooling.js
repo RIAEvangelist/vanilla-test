@@ -461,7 +461,7 @@ test('Node coverage parent watchdog terminates a synchronous entry', async (cont
 });
 
 test('README and Pages documentation cover the public API, CLI, config, reports, benchmarks, playground, and console cues', async () => {
-    const [readme, javascriptReadme, rustReadme, home, javascript, rust, rustBrowser, rustBrowserScript, rustBrowserRunner, guide, api, cli, coverage, testing, benchmark, benchmarkScript, rustBenchmarkSource, example, playground, playgroundScript, siteCss, browserVerification, harness] = await Promise.all([
+    const [readme, javascriptReadme, rustReadme, home, javascript, rust, rustBrowser, rustBrowserScript, rustBrowserRunner, guide, api, cli, coverage, testing, benchmark, benchmarkScript, rustBenchmarkSource, releaseWorkflow, example, playground, playgroundScript, siteCss, browserVerification, harness] = await Promise.all([
         fs.readFile(path.join(projectRoot, 'readme.md'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'JAVASCRIPT.md'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'RUST.md'), 'utf8'),
@@ -479,6 +479,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         fs.readFile(path.join(projectRoot, 'benchmark', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'benchmark', 'site.js'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'data', 'rust-benchmark.json'), 'utf8'),
+        fs.readFile(path.join(projectRoot, '.github', 'workflows', 'release.yml'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'example', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'playground', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'playground', 'playground.js'), 'utf8'),
@@ -607,6 +608,11 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(readme, /JavaScript · Node/);
     assert.match(readme, /Rust · browser/);
     assert.match(readme, /Multi-language releases/);
+    assert.match(releaseWorkflow, /cargo metadata --no-deps --format-version 1/);
+    assert.doesNotMatch(releaseWorkflow, /cargo pkgid/);
+    assert.match(releaseWorkflow, /npm pack "vanilla-test@\$NODE_VERSION"/);
+    assert.match(releaseWorkflow, /crates\.io\/api\/v1\/crates\/vanilla-test\/\$RUST_VERSION\/download/);
+    assert.match(releaseWorkflow, /gh release create "\$TAG"[\s\S]*\$NODE_ASSET#[\s\S]*\$RUST_ASSET#[\s\S]*--title "\$TAG"/);
     assert.match(javascriptReadme, /test-results\.json/);
     assert.match(javascriptReadme, /\.vanilla-test-coverage\.json/);
     assert.match(rustReadme, /wasm32-unknown-unknown/);
