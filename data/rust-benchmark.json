@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-08-22T22:08:52.986Z",
+  "publishable": false,
+  "source": {
+    "packageVersion": "2.1.0",
+    "commit": null,
+    "dirty": true,
+    "harness": "benches/lifecycle.rs"
+  },
+  "protocol": {
+    "id": "rust-native-lifecycle-v1",
+    "cases": 100000,
+    "warmups": 1,
+    "measuredSamples": 5,
+    "profile": "bench",
+    "boundary": "VanillaTest construction plus expects, pass, and done are timed; report construction and exact-result validation follow the timer",
+    "workload": "uniquely named synchronous passing cases in one VanillaTest instance"
+  },
+  "machine": {
+    "model": "Alienware 18 Area-51 AA18250",
+    "os": {
+      "name": "Windows 11 Home",
+      "release": "10.0.26200",
+      "architecture": "x64"
+    },
+    "cpu": {
+      "model": "Intel(R) Core(TM) Ultra 9 275HX",
+      "logicalCores": 24
+    },
+    "memoryBytes": 68137205760,
+    "powerPlan": "Balanced",
+    "rustc": {
+      "version": "1.85.0",
+      "commit": "4d91de4e48198da2e33413efdcd9cd2cc0c46688",
+      "llvm": "19.1.7",
+      "host": "x86_64-pc-windows-msvc"
+    }
+  },
+  "result": {
+    "medianMs": 13.259,
+    "medianCasesPerSecond": 7542161
+  }
+}

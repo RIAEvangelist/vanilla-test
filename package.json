@@ -11,6 +11,7 @@
     "index.js",
     "bin/",
     "lib/",
+    "JAVASCRIPT.md",
     "CHANGELOG.md",
     "MIGRATION.md"
   ],

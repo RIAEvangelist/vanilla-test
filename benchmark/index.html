@@ -3,17 +3,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Reproducible vanilla-test core-scaling and one-million-case Node and real-Chrome native pipeline benchmarks, with raw samples and generated charts.">
+    <meta name="description" content="Reproducible JavaScript Node/browser and Rust native vanilla-test benchmarks, with raw samples, exact protocols, and machine provenance.">
     <meta name="color-scheme" content="dark">
-    <meta property="og:title" content="Core scaling and native pipeline benchmarks · vanilla-test">
-    <meta property="og:description" content="Core lifecycle scaling plus one million real cases through separate Node and Chrome native pipelines, with raw samples and machine specifications.">
+    <meta property="og:title" content="JavaScript and Rust benchmarks · vanilla-test">
+    <meta property="og:description" content="Separate reproducible benchmark lanes for JavaScript in Node and Chrome and optimized native Rust.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://riaevangelist.github.io/vanilla-test/benchmark/">
     <meta property="og:image" content="https://riaevangelist.github.io/vanilla-test/assets/og.png">
     <meta property="og:image:alt" content="vanilla-test — native JavaScript testing for Node.js and browsers">
     <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/benchmark/">
     <link rel="stylesheet" href="../assets/site.css">
-    <title>Core scaling and native pipeline benchmarks · vanilla-test</title>
+    <title>JavaScript and Rust benchmarks · vanilla-test</title>
 </head>
 <body data-status-url="../data/status.json">
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -23,6 +23,8 @@
             <nav class="site-nav" aria-label="Primary navigation">
                 <ul>
                     <li><a href="../">Overview</a></li>
+                    <li><a href="../javascript/">JavaScript</a></li>
+                    <li><a href="../rust/">Rust</a></li>
                     <li><a href="../guide/">Guide</a></li>
                     <li><a href="../example/">Examples</a></li>
                     <li><a href="../api/">API</a></li>
@@ -39,13 +41,14 @@
     <main id="main-content">
         <header class="site-shell hero--single">
             <p class="eyebrow">Auditable performance evidence</p>
-            <h1>Scaling in the core. One million through the pipeline.</h1>
-            <p class="lede">A tagged core comparison isolates suite-size scaling. Separate Node and real-Chrome lanes then measure cold startup, runner lifecycle, native V8 coverage, validation, and four report files. Every sample ships with its raw values, exact source, runtime versions, and machine specification.</p>
+            <h1>Benchmarks stay inside their language lanes.</h1>
+            <p class="lede">JavaScript measures core scaling plus one million cases through Node and real-Chrome pipelines. Rust measures its optimized native lifecycle with the standard-library-only harness. Each lane publishes its own boundary and provenance; unlike workloads are never collapsed into one leaderboard.</p>
             <ul class="pill-row" aria-label="Benchmark protocol summary">
                 <li class="pill">250–16,000 core cases</li>
                 <li class="pill">1,000,000 pipeline cases</li>
                 <li class="pill">1,000 × 1,000 suites</li>
                 <li class="pill">5 measured samples</li>
+                <li class="pill">100,000 Rust cases</li>
             </ul>
         </header>
 
@@ -105,6 +108,18 @@
                     <div class="callout"><strong>No cross-runtime leaderboard.</strong><p>Node and Chrome have different startup and host costs. They are independent native lanes, never numbers in one ranking.</p></div>
                 </section>
 
+                <section aria-labelledby="rust-benchmark-heading">
+                    <div class="benchmark-heading"><div><p class="eyebrow">Optimized native Rust</p><h2 id="rust-benchmark-heading">Dependency-free lifecycle</h2></div><p>Rust 1.85 · five measured samples</p></div>
+                    <p>The Rust harness performs one warmup, then puts 100,000 uniquely named passing cases through <code>expects()</code>, <code>pass()</code>, and <code>done()</code>. The sealed report is built and validated after the timed lifecycle boundary.</p>
+                    <div class="table-wrap"><table class="benchmark-table">
+                        <caption>Rust native lifecycle benchmark on the recorded machine</caption>
+                        <thead><tr><th scope="col">Cases</th><th scope="col">Median</th><th scope="col">Median throughput</th><th scope="col">Dependencies</th><th scope="col">Unsafe</th></tr></thead>
+                        <tbody><tr><td>100,000</td><td>13.259 ms</td><td>7,542,161 cases/s</td><td>0</td><td>Forbidden</td></tr></tbody>
+                    </table></div>
+                    <div class="code-block"><pre><code>cargo bench --bench lifecycle -- 100000 5</code></pre></div>
+                    <p>This is a native Rust lifecycle result, not a ranking against the JavaScript end-to-end pipelines. <a href="../data/rust-benchmark.json">Download the Rust benchmark record.</a> <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/benches/lifecycle.rs">Inspect the exact harness.</a></p>
+                </section>
+
                 <section aria-labelledby="method-heading">
                     <h2 id="method-heading">What “end to end” means here</h2>
                     <ol class="benchmark-steps">
@@ -151,6 +166,7 @@
             <aside class="page-aside" aria-label="Benchmark controls">
                 <strong>Fairness controls</strong>
                 <ul>
+                    <li>Separate JavaScript and Rust protocols</li>
                     <li>Exact tagged 2.1.1 scaling baseline</li>
                     <li>Same dependencies for both core versions</li>
                     <li>Same unique names and workload</li>

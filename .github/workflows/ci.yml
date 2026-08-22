@@ -56,7 +56,7 @@ jobs:
 
       - name: Install Rust 1.85
         run: |
-          rustup toolchain install 1.85.0 --profile minimal --component rustfmt
+          rustup toolchain install 1.85.0 --profile minimal --component rustfmt --target wasm32-unknown-unknown
           rustc --version
           cargo --version
 
@@ -66,6 +66,38 @@ jobs:
       - name: Run tests
         run: cargo test
 
+      - name: Build the same Rust tests for browsers
+        shell: bash
+        run: |
+          cargo test --release --lib --target wasm32-unknown-unknown --no-run
+          WASM_PATH="$(find target/wasm32-unknown-unknown/release/deps -maxdepth 1 -type f -name 'vanilla_test-*.wasm' -print -quit)"
+          test -n "$WASM_PATH"
+          mkdir rust-browser
+          cp "$WASM_PATH" rust-browser/vanilla-test-tests.wasm
+          cp rust/browser/index.html rust/browser/browser.js rust-browser/
+
+      - name: Run the Rust WebAssembly tests in Chrome
+        shell: bash
+        run: |
+          CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || true)"
+          test -n "$CHROME_PATH"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory rust-browser > "$RUNNER_TEMP/rust-browser-server.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for ATTEMPT in {1..50}; do
+            if curl --silent --fail http://127.0.0.1:4173/ > /dev/null; then break; fi
+            if [[ "$ATTEMPT" == 50 ]]; then exit 1; fi
+            sleep 0.1
+          done
+          "$CHROME_PATH" \
+            --headless=new \
+            --no-sandbox \
+            --disable-gpu \
+            --virtual-time-budget=5000 \
+            --dump-dom \
+            http://127.0.0.1:4173/ > "$RUNNER_TEMP/rust-browser-result.html"
+          grep --quiet 'data-rust-browser="passed"' "$RUNNER_TEMP/rust-browser-result.html"
+
       - name: Package crate
         run: cargo package
 
@@ -74,6 +106,14 @@ jobs:
         with:
           name: packed-rust-crate
           path: target/package/*.crate
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Rust browser tests
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: rust-browser-tests
+          path: rust-browser/vanilla-test-tests.wasm
           if-no-files-found: error
           retention-days: 14
 
@@ -221,6 +261,7 @@ jobs:
             package/index.js \
             package/bin/vanilla-test.js \
             package/lib/coverage/cli.js \
+            package/JAVASCRIPT.md \
             package/CHANGELOG.md \
             package/MIGRATION.md
           do
@@ -296,6 +337,12 @@ jobs:
           name: coverage-screenshots
           path: example/img
 
+      - name: Download Rust browser tests
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: rust-browser-tests
+          path: rust-browser
+
       - name: Build quality status data and badges
         shell: bash
         run: |
@@ -311,6 +358,8 @@ jobs:
         run: |
           mkdir -p \
             _site/guide \
+            _site/javascript \
+            _site/rust/browser \
             _site/api \
             _site/testing \
             _site/benchmark/runners \
@@ -327,6 +376,9 @@ jobs:
             _site/node_modules/strong-type
 
           cp index.html _site/
+          cp javascript/index.html _site/javascript/
+          cp rust/index.html _site/rust/
+          cp rust/browser/index.html rust/browser/browser.js rust-browser/vanilla-test-tests.wasm _site/rust/browser/
           cp guide/index.html _site/guide/
           cp api/index.html _site/api/
           cp testing/index.html _site/testing/
@@ -340,7 +392,7 @@ jobs:
           cp example/index.html example/basic.js _site/example/
           cp example/img/vanilla-test-*-v2.png _site/example/img/
           cp assets/ansi-console.js assets/site.css assets/site.js assets/og.png assets/benchmark-core-scaling.svg assets/benchmark-native-pipelines.svg _site/assets/
-          cp data/status.json data/benchmarks.json data/scaling.json _site/data/
+          cp data/status.json data/benchmarks.json data/scaling.json data/rust-benchmark.json _site/data/
           cp badges/*.json _site/badges/
           cp index.js _site/
           cp node_modules/ansi-colors-es6/index.js _site/node_modules/ansi-colors-es6/
@@ -349,6 +401,11 @@ jobs:
           cp --recursive coverage/chrome _site/reports/chrome
 
           test -f _site/index.html
+          test -f _site/javascript/index.html
+          test -f _site/rust/index.html
+          test -f _site/rust/browser/index.html
+          test -f _site/rust/browser/browser.js
+          test -f _site/rust/browser/vanilla-test-tests.wasm
           test -f _site/guide/index.html
           test -f _site/api/index.html
           test -f _site/testing/index.html
@@ -370,6 +427,7 @@ jobs:
           test -f _site/data/status.json
           test -f _site/data/benchmarks.json
           test -f _site/data/scaling.json
+          test -f _site/data/rust-benchmark.json
           test -f _site/example/index.html
           test -f _site/example/basic.js
           test -f _site/example/img/vanilla-test-chrome-v2.png

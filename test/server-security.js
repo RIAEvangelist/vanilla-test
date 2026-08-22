@@ -123,6 +123,7 @@ test('workspace server preserves valid site routes while enforcing the same boun
     assertSecurityHeaders(index);
     assert.match(index.headers['content-security-policy'], /img-src[^;]*https:/);
     assert.match(index.headers['content-security-policy'], /script-src[^;]*blob:/);
+    assert.match(index.headers['content-security-policy'], /script-src[^;]*'wasm-unsafe-eval'/);
 
     const directoryRedirect = await request(server.origin, '/playground?source=nav');
     assert.equal(directoryRedirect.status, 308);
@@ -135,6 +136,11 @@ test('workspace server preserves valid site routes while enforcing the same boun
     assert.equal(module.status, 200);
     assert.match(module.headers['content-type'], /^text\/javascript/);
     assertSecurityHeaders(module);
+
+    await fs.writeFile(path.join(root, 'tests.wasm'), Buffer.from([0x00, 0x61, 0x73, 0x6d]));
+    const wasm = await request(server.origin, '/tests.wasm');
+    assert.equal(wasm.status, 200);
+    assert.equal(wasm.headers['content-type'], 'application/wasm');
 
     const report = await request(server.origin, '/reports/node/');
     assert.equal(report.status, 200);

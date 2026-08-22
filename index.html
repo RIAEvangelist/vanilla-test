@@ -3,21 +3,21 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Run the same untransformed ES module in Node and Chrome, with native V8 coverage in both runtimes.">
+    <meta name="description" content="Minimal native testing for JavaScript in Node and browsers, plus Rust natively and as browser WebAssembly.">
     <meta name="color-scheme" content="dark">
-    <meta property="og:title" content="vanilla-test · Web-standard JavaScript testing">
-    <meta property="og:description" content="Run the same untransformed ES module in Node and Chrome, with native V8 coverage in both runtimes.">
+    <meta property="og:title" content="vanilla-test · JavaScript and Rust">
+    <meta property="og:description" content="Choose JavaScript for Node + browser or Rust for native + browser WebAssembly.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://riaevangelist.github.io/vanilla-test/">
     <meta property="og:image" content="https://riaevangelist.github.io/vanilla-test/assets/og.png">
-    <meta property="og:image:alt" content="vanilla-test — native JavaScript testing for Node.js and browsers">
+    <meta property="og:image:alt" content="vanilla-test project">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="vanilla-test · Web-standard JavaScript testing">
-    <meta name="twitter:description" content="Run the same untransformed ES module in Node and Chrome, with native V8 coverage in both runtimes.">
+    <meta name="twitter:title" content="vanilla-test · JavaScript and Rust">
+    <meta name="twitter:description" content="Choose JavaScript for Node + browser or Rust for native + browser WebAssembly.">
     <meta name="twitter:image" content="https://riaevangelist.github.io/vanilla-test/assets/og.png">
     <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/">
     <link rel="stylesheet" href="./assets/site.css">
-    <title>vanilla-test · Web-standard JavaScript testing</title>
+    <title>vanilla-test · JavaScript and Rust</title>
 </head>
 <body data-status-url="./data/status.json">
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -30,6 +30,8 @@
             <nav class="site-nav" aria-label="Primary navigation">
                 <ul>
                     <li><a href="./" aria-current="page">Overview</a></li>
+                    <li><a href="./javascript/">JavaScript</a></li>
+                    <li><a href="./rust/">Rust</a></li>
                     <li><a href="./guide/">Guide</a></li>
                     <li><a href="./example/">Examples</a></li>
                     <li><a href="./api/">API</a></li>
@@ -46,54 +48,43 @@
     <main id="main-content">
         <section class="site-shell hero">
             <div>
-                <p class="eyebrow">Zero build · real runtimes</p>
-                <h1>Test the JavaScript you ship.</h1>
-                <p class="lede">Write one standards-only ES module and execute it unchanged in Node.js and Google Chrome. Coverage comes directly from each runtime's V8 engine—no bundle, transpiler, or source instrumentation.</p>
+                <p class="eyebrow">Two languages · four runtime paths</p>
+                <h1>Test the language you ship.</h1>
+                <p class="lede">Choose JavaScript for one native module in Node and browsers, or Rust for one dependency-free implementation natively and as browser WebAssembly. Each language keeps one test inventory.</p>
                 <ul class="pill-row" aria-label="Key capabilities">
-                    <li class="pill">Node.js ≥ 22.12</li>
-                    <li class="pill">Native ESM</li>
-                    <li class="pill">EventTarget completion</li>
-                    <li class="pill">Independent coverage gates</li>
+                    <li class="pill">JavaScript · Node</li>
+                    <li class="pill">JavaScript · browser</li>
+                    <li class="pill">Rust · native</li>
+                    <li class="pill">Rust · browser WASM</li>
                 </ul>
                 <div class="actions">
-                    <a class="button" href="./guide/">Build your first suite</a>
-                    <a class="button button--secondary" href="./playground/">Open the playground</a>
+                    <a class="button" href="./javascript/">Choose JavaScript</a>
+                    <a class="button button--secondary" href="./rust/">Choose Rust</a>
                 </div>
             </div>
 
-            <div class="terminal-card" aria-label="Minimal vanilla-test example">
+            <div class="terminal-card" aria-label="Language install commands">
                 <div class="terminal-card__bar" aria-hidden="true"><span></span><span></span><span></span></div>
-                <pre><code><span class="code-keyword">import</span> VanillaTest <span class="code-keyword">from</span> <span class="code-string">'vanilla-test'</span>;
+                <pre><code><span class="code-comment"># JavaScript · Node + browser</span>
+npm install vanilla-test
 
-<span class="code-keyword">const</span> test = <span class="code-keyword">new</span> VanillaTest();
-
-test.expects(<span class="code-string">'addition preserves the total'</span>);
-
-<span class="code-keyword">try</span> {
-    test.compare(1 + 2, 3);
-    test.pass();
-} <span class="code-keyword">catch</span> (error) {
-    console.error(error);
-    test.fail();
-}
-
-test.done();
-<span class="code-keyword">const</span> result = test.report();</code></pre>
-                <p class="terminal-card__note"><strong>Check the console or DevTools</strong> for expectations, decisions, errors, and the final report.</p>
+<span class="code-comment"># Rust · native + browser WASM</span>
+cargo add vanilla-test</code></pre>
+                <p class="terminal-card__note"><strong>Same lifecycle, native implementations.</strong> No runtime wraps the other language.</p>
             </div>
         </section>
 
         <section class="section section--bordered" aria-labelledby="why-vanilla-title">
             <div class="site-shell">
                 <div class="section-heading">
-                    <p class="eyebrow">Why vanilla JavaScript</p>
+                    <p class="eyebrow">Why Vanilla Test</p>
                     <h2 id="why-vanilla-title">Less machinery between code and truth.</h2>
-                    <p>Vanilla is not a nostalgia choice here; it is a control-surface choice. A suite stays an ordinary ES module that Node.js and Chrome execute unchanged. No framework dialect, bundler, transpiler, or source rewrite sits between the code you wrote and the code that failed.</p>
+                    <p>Vanilla is a control-surface choice. JavaScript stays an ordinary ES module in Node and Chrome. Rust stays ordinary safe Rust natively and compiles its same unit tests with Cargo for the browser. No language implementation wraps the other.</p>
                 </div>
                 <div class="grid">
-                    <article class="card"><span class="card__label">Same source</span><h3>Same suite, real hosts.</h3><p>One standards-based module executes unchanged in Node and Chrome.</p></article>
-                    <article class="card"><span class="card__label">Native evidence</span><h3>Evidence from the engine.</h3><p>Coverage comes from each runtime's V8 engine over the source you inspect.</p></article>
-                    <article class="card"><span class="card__label">Fewer seams</span><h3>A smaller control surface.</h3><p>Fewer test-specific layers mean fewer configuration seams and upgrade surfaces.</p></article>
+                    <article class="card"><span class="card__label">Your language</span><h3>End to end by choice.</h3><p>JavaScript covers Node + browser; Rust covers native + browser WebAssembly.</p></article>
+                    <article class="card"><span class="card__label">Same inventory</span><h3>Runtime paths, not test copies.</h3><p>Each language's browser path executes the same source used by its native path.</p></article>
+                    <article class="card"><span class="card__label">Fewer seams</span><h3>A smaller control surface.</h3><p>No JS build pipeline and no Rust WASM framework or generated glue are required.</p></article>
                 </div>
             </div>
         </section>
@@ -109,7 +100,7 @@ test.done();
                     <a data-status-commit href="https://github.com/RIAEvangelist/vanilla-test/commits/main">main</a>
                 </p>
             </div>
-            <div class="status-grid">
+            <div class="status-grid status-grid--four">
                 <article class="status-card">
                     <span>Shared runtime suite</span>
                     <strong data-status-summary="shared">Node + Chrome</strong>
@@ -125,6 +116,11 @@ test.done();
                     <strong data-status-summary="coverage">Independent gates</strong>
                     <p>Statements, branches, functions, and lines in Node and Chrome.</p>
                 </article>
+                <article class="status-card">
+                    <span>Rust native + browser</span>
+                    <strong>6 shared unit tests</strong>
+                    <p>Rust 1.85, package verification, and the same harness in real Chrome WASM.</p>
+                </article>
             </div>
         </section>
 
@@ -139,6 +135,8 @@ test.done();
                     <a href="https://github.com/RIAEvangelist/vanilla-test/actions/workflows/ci.yml"><img alt="CI workflow status" src="https://github.com/RIAEvangelist/vanilla-test/actions/workflows/ci.yml/badge.svg"></a>
                     <a href="https://www.npmjs.com/package/vanilla-test"><img alt="npm package version" src="https://img.shields.io/npm/v/vanilla-test.svg"></a>
                     <a href="https://www.npmjs.com/package/vanilla-test"><img alt="monthly npm downloads" src="https://img.shields.io/npm/dm/vanilla-test.svg"></a>
+                    <a href="https://crates.io/crates/vanilla-test"><img alt="crates.io package version" src="https://img.shields.io/crates/v/vanilla-test.svg"></a>
+                    <a href="https://crates.io/crates/vanilla-test"><img alt="crates.io downloads" src="https://img.shields.io/crates/d/vanilla-test.svg"></a>
                     <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence"><img alt="MIT license" src="https://img.shields.io/github/license/RIAEvangelist/vanilla-test.svg"></a>
                     <a href="./testing/"><img alt="published quality gates" src="https://img.shields.io/endpoint?url=https%3A%2F%2Friaevangelist.github.io%2Fvanilla-test%2Fbadges%2Fquality.json"></a>
                     <a href="./coverage/"><img alt="published Node core coverage" src="https://img.shields.io/endpoint?url=https%3A%2F%2Friaevangelist.github.io%2Fvanilla-test%2Fbadges%2Fnode-coverage.json"></a>
@@ -147,6 +145,7 @@ test.done();
                 <div class="grid grid--two badge-details">
                     <article class="card"><span class="card__label">CI</span><h3>Required repository gates</h3><p>Links to the workflow that runs the Node matrix, real Chrome coverage, package smoke test, site build, and Pages deployment.</p></article>
                     <article class="card"><span class="card__label">npm</span><h3>Published package metadata</h3><p>Version and download badges come from npm. The license badge reflects the repository's MIT license.</p></article>
+                    <article class="card"><span class="card__label">crates.io</span><h3>Published Rust metadata</h3><p>Version and download badges point to the dependency-free Rust crate.</p></article>
                     <article class="card"><span class="card__label">Quality</span><h3>Test results with provenance</h3><p>The quality endpoint is generated from the successful main build. The Testing page shows each gate separately.</p></article>
                     <article class="card"><span class="card__label">Coverage</span><h3>Runtime-specific evidence</h3><p>Node and Chrome badges stay separate because each runtime collects and enforces its own native V8 coverage.</p></article>
                 </div>
@@ -156,9 +155,9 @@ test.done();
         <section class="section section--bordered">
             <div class="site-shell">
                 <div class="section-heading">
-                    <p class="eyebrow">Engineer paths</p>
-                    <h2>Start with the problem you have.</h2>
-                    <p>The documentation is split into focused pages so you can move between implementation, API behavior, test evidence, and coverage without navigating one oversized document.</p>
+                    <p class="eyebrow">JavaScript engineer paths</p>
+                    <h2>Focused Node + browser references.</h2>
+                    <p>These detailed pages belong to the JavaScript lane. Use the persistent Rust selector for native and browser WebAssembly documentation.</p>
                 </div>
                 <div class="grid grid--two">
                     <article class="card">
@@ -193,15 +192,16 @@ test.done();
             <div class="site-shell grid grid--two">
                 <div>
                     <p class="eyebrow">Install</p>
-                    <h2>One package, no build pipeline.</h2>
-                    <p class="lede">The shared core stays host-neutral and uses Web-standard lifecycle primitives. Host tooling stays around the suite instead of leaking into it.</p>
+                    <h2>Choose the package for your language.</h2>
+                    <p class="lede">Both packages preserve the same small lifecycle while staying idiomatic to their runtime.</p>
                 </div>
                 <div>
-                    <div class="code-block"><pre><code>npm install vanilla-test</code></pre></div>
+                    <div class="code-block"><pre><code>npm install vanilla-test
+cargo add vanilla-test</code></pre></div>
                     <div class="callout"><strong>Check the terminal.</strong><p>A successful install exits with status <code>0</code>.</p></div>
                     <div class="actions">
                         <a class="button" href="https://www.npmjs.com/package/vanilla-test">View on npm</a>
-                        <a class="button button--secondary" href="./cli/">Configure native coverage</a>
+                        <a class="button button--secondary" href="https://crates.io/crates/vanilla-test">View on crates.io</a>
                     </div>
                 </div>
             </div>
@@ -216,6 +216,7 @@ test.done();
                 <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/CHANGELOG.md">Changelog</a>
                 <a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a>
                 <a href="https://www.npmjs.com/package/vanilla-test">npm</a>
+                <a href="https://crates.io/crates/vanilla-test">crates.io</a>
                 <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence">License</a>
             </nav>
         </div>

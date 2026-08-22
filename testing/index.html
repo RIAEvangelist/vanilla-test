@@ -3,10 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="How vanilla-test verifies its shared core, Node tooling, package artifact, runtime matrix, and live browser behavior.">
+    <meta name="description" content="How vanilla-test verifies JavaScript in Node and Chrome and the same Rust tests natively and as browser WebAssembly.">
     <meta name="color-scheme" content="dark">
     <meta property="og:title" content="Testing strategy · vanilla-test">
-    <meta property="og:description" content="How vanilla-test verifies its shared core, Node tooling, package artifact, runtime matrix, and live browser behavior.">
+    <meta property="og:description" content="JavaScript Node/browser evidence plus Rust native/browser WebAssembly evidence.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://riaevangelist.github.io/vanilla-test/testing/">
     <meta property="og:image" content="https://riaevangelist.github.io/vanilla-test/assets/og.png">
@@ -27,6 +27,8 @@
             <nav class="site-nav" aria-label="Primary navigation">
                 <ul>
                     <li><a href="../">Overview</a></li>
+                    <li><a href="../javascript/">JavaScript</a></li>
+                    <li><a href="../rust/">Rust</a></li>
                     <li><a href="../guide/">Guide</a></li>
                     <li><a href="../example/">Examples</a></li>
                     <li><a href="../api/">API</a></li>
@@ -44,7 +46,7 @@
         <header class="site-shell hero--single">
             <p class="eyebrow">Testing strategy</p>
             <h1>Different suites prove different claims.</h1>
-            <p class="lede">The shared API is executed unchanged across runtimes. Node-only tests attack the tooling boundary. A packed-artifact smoke check verifies what npm consumers actually install.</p>
+            <p class="lede">JavaScript executes one shared inventory in Node and Chrome. Rust executes one shared inventory natively and as browser WebAssembly. Package and host-specific gates remain separate so each failure identifies one boundary.</p>
         </header>
 
         <div class="site-shell page-layout">
@@ -158,6 +160,34 @@ npm run coverage:chrome</code></pre></div>
                     </ul>
                 </section>
 
+                <section id="rust-tests">
+                    <h2>Rust native + browser topology</h2>
+                    <p>Rust's six focused unit tests live once in <code>src/lib.rs</code>. Native Cargo runs them with full diagnostics; the browser deploy compiles that exact libtest harness to <code>wasm32-unknown-unknown</code> and calls its safe exported <code>main()</code> in real Chrome.</p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Gate</th><th>Runtime</th><th>Evidence</th><th>Failure means</th></tr></thead>
+                            <tbody>
+                                <tr><td>Rust unit + documentation tests</td><td>Rust 1.85 native</td><td>6 lifecycle/result/error/Unicode/thread-safety unit tests + 1 README doctest</td><td>The native Rust API or documented usage is broken.</td></tr>
+                                <tr><td>Rust browser harness</td><td>Real Chrome WebAssembly</td><td>The same 6 unit tests compiled by Cargo with zero host imports; status <code>0</code> passes</td><td>The safe Rust implementation does not execute correctly on the minimal browser target.</td></tr>
+                                <tr><td>Rust package</td><td>Cargo package verifier</td><td>Explicit crate allowlist, dependency-free build, formatting, and warnings denied</td><td>The crates.io artifact or minimum-toolchain contract is broken.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="code-block"><pre><code>cargo fmt --check
+RUSTFLAGS="-D warnings" cargo test
+cargo test --release --lib \
+  --target wasm32-unknown-unknown --no-run
+cargo package</code></pre></div>
+                    <div class="callout">
+                        <strong>Count the Rust cases once.</strong>
+                        <p>Native and WASM are two executions of the same six unit tests, not twelve unique tests. Native Cargo also runs the separate README doctest and remains the detailed diagnostic host.</p>
+                    </div>
+                    <div class="actions">
+                        <a class="button" href="../rust/browser/">Run the Rust suite in this browser</a>
+                        <a class="button button--secondary" href="../rust/">Read the Rust documentation</a>
+                    </div>
+                </section>
+
                 <section>
                     <h2>Benchmark the complete native pipeline</h2>
                     <p>The benchmark is a separate, auditable performance workload—not an inflated correctness-test count. It executes 1,000,000 uniquely named real cases as 1,000 bounded suites of 1,000 in independent Node and real-Chrome lanes, then includes native V8 coverage, validation, JSON, LCOV and standalone HTML report generation, and teardown in the cold-wall result.</p>
@@ -212,6 +242,7 @@ npm run benchmark:smoke</code></pre></div>
                 <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/CHANGELOG.md">Changelog</a>
                 <a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a>
                 <a href="https://www.npmjs.com/package/vanilla-test">npm</a>
+                <a href="https://crates.io/crates/vanilla-test">crates.io</a>
                 <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence">License</a>
             </nav>
         </div>

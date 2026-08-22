@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Live execution of the vanilla-test Rust unit-test harness as browser WebAssembly.">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/rust/browser/">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <title>Rust browser test · vanilla-test</title>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+        <div class="site-shell site-header__inner">
+            <a class="brand" href="../../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a>
+            <nav class="site-nav" aria-label="Primary navigation">
+                <ul>
+                    <li><a href="../../">Overview</a></li>
+                    <li><a href="../../javascript/">JavaScript</a></li>
+                    <li><a href="../../rust/" aria-current="page">Rust</a></li>
+                    <li><a href="../../guide/">Guide</a></li>
+                    <li><a href="../../example/">Examples</a></li>
+                    <li><a href="../../api/">API</a></li>
+                    <li><a href="../../playground/">Playground</a></li>
+                    <li><a href="../../cli/">CLI</a></li>
+                    <li><a href="../../testing/">Testing</a></li>
+                    <li><a href="../../benchmark/">Benchmarks</a></li>
+                    <li><a href="../../coverage/">Coverage</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" class="site-shell live-shell">
+        <header class="live-header">
+            <div>
+                <p class="eyebrow">Live runtime verification</p>
+                <h1>Rust tests in this browser</h1>
+                <p class="lede">Cargo compiled the same dependency-free Rust unit-test inventory used by the native CI lane into <code>wasm32-unknown-unknown</code>.</p>
+            </div>
+            <span class="runtime-badge">Rust · WebAssembly</span>
+        </header>
+
+        <section class="result-panel" aria-labelledby="status-title">
+            <div class="live-summary">
+                <div role="status" aria-live="polite" aria-atomic="true">
+                    <h2 id="status-title" data-rust-browser-status>Running…</h2>
+                    <p data-rust-browser-detail>Streaming the Cargo-generated Rust test harness.</p>
+                </div>
+                <div class="live-score" aria-label="Runtime target">WASM</div>
+            </div>
+            <div class="callout">
+                <strong>One Rust test inventory.</strong>
+                <p>The browser calls the generated libtest harness's safe exported <code>main()</code>. Status <code>0</code> passes; a nonzero status or panic fails. Native Cargo remains the detailed diagnostic path.</p>
+            </div>
+        </section>
+
+        <div class="link-panel">
+            <p>No <code>wasm-bindgen</code>, unsafe export, JavaScript assertion copy, generated glue, or wrapper crate is involved. The only host adapter is this page's native WebAssembly call.</p>
+            <a class="button button--secondary" href="../">Read the Rust documentation</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-shell site-footer__inner">
+            <p>Rust unit tests · browser WebAssembly · zero dependencies</p>
+            <nav aria-label="Project links">
+                <a href="../">Rust documentation</a>
+                <a href="https://docs.rs/vanilla-test">docs.rs</a>
+                <a href="https://crates.io/crates/vanilla-test">crates.io</a>
+            </nav>
+        </div>
+    </footer>
+    <script type="module" src="./browser.js"></script>
+</body>
+</html>

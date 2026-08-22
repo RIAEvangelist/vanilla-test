@@ -12,11 +12,15 @@ Package snapshot: JavaScript/npm `2.1.3`; Rust/crates.io `2.1.0`.
 
 - A dependency-free, unsafe-free native Rust crate with the same single-active-test lifecycle, first-decision behavior, unique descriptions, automatic undecided failure, immutable results, and cached reporting as the JavaScript core.
 - Focused Rust lifecycle, result, error, Unicode, thread-safety, documentation, formatting, and package verification.
+- A zero-dependency Rust browser lane that compiles the same six unit tests into a zero-import `wasm32-unknown-unknown` harness, executes it in real Chrome, and deploys the verified artifact to GitHub Pages.
+- A dependency-free optimized Rust lifecycle benchmark with a recorded protocol and machine provenance.
 - A numeric-tag release workflow that validates the shared version line and attaches the exact published npm and crates.io artifacts before creating the GitHub release.
 
 ### Documentation
 
 - Defined multi-language versioning: major and minor versions stay aligned, language-specific patches may differ, and every GitHub release includes the current artifact and exact version for every supported language.
+- Split the project overview, JavaScript README, and Rust README by ownership; added persistent JavaScript/Rust documentation selectors and dedicated language landing pages.
+- Added npm and crates.io install/download badges, a four-runtime support matrix, per-language benchmark evidence, and native/browser test data to the project README.
 
 ## [2.1.2] - 2026-08-21
 

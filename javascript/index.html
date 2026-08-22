@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="JavaScript vanilla-test documentation for one native ES module in Node.js and browsers.">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/javascript/">
+    <link rel="stylesheet" href="../assets/site.css">
+    <title>JavaScript · vanilla-test</title>
+</head>
+<body data-status-url="../data/status.json">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+        <div class="site-shell site-header__inner">
+            <a class="brand" href="../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a>
+            <nav class="site-nav" aria-label="Primary navigation">
+                <ul>
+                    <li><a href="../">Overview</a></li>
+                    <li><a href="../javascript/" aria-current="page">JavaScript</a></li>
+                    <li><a href="../rust/">Rust</a></li>
+                    <li><a href="../guide/">Guide</a></li>
+                    <li><a href="../example/">Examples</a></li>
+                    <li><a href="../api/">API</a></li>
+                    <li><a href="../playground/">Playground</a></li>
+                    <li><a href="../cli/">CLI</a></li>
+                    <li><a href="../testing/">Testing</a></li>
+                    <li><a href="../benchmark/">Benchmarks</a></li>
+                    <li><a href="../coverage/">Coverage</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <header class="site-shell hero--single">
+            <p class="eyebrow">JavaScript · Node + browser</p>
+            <h1>One ES module. Two real hosts.</h1>
+            <p class="lede">Write a standards-only suite once and run it unchanged in Node.js and the browser. No bundle, transpiler, source rewrite, or browser shim sits between the test and the runtime.</p>
+            <ul class="pill-row" aria-label="JavaScript support">
+                <li class="pill">Node.js ≥ 22.12</li>
+                <li class="pill">Native ESM</li>
+                <li class="pill">Real Chrome</li>
+                <li class="pill">Native V8 coverage</li>
+            </ul>
+            <div class="actions">
+                <a class="button" href="../guide/">Start the guide</a>
+                <a class="button button--secondary" href="../playground/">Run the playground</a>
+                <a class="button button--secondary" href="https://www.npmjs.com/package/vanilla-test">View npm package</a>
+            </div>
+        </header>
+
+        <section class="section section--bordered">
+            <div class="site-shell grid grid--two">
+                <article class="card">
+                    <span class="card__label">Install</span>
+                    <h2>Native ESM from npm</h2>
+                    <div class="code-block"><pre><code>npm install vanilla-test</code></pre></div>
+                    <p>Import the package directly in Node. Use a browser import map to resolve the same package specifier without changing the suite.</p>
+                </article>
+                <article class="card">
+                    <span class="card__label">Runtime contract</span>
+                    <h2>Shared suite, thin adapters</h2>
+                    <p>The core returns an immutable result. A Node adapter maps it to an exit status; a browser adapter renders or records it. Host policy never leaks into the shared test source.</p>
+                    <a class="card__link" href="../example/">See complete adapters →</a>
+                </article>
+            </div>
+        </section>
+
+        <section class="section section--bordered">
+            <div class="site-shell">
+                <div class="section-heading">
+                    <p class="eyebrow">JavaScript documentation</p>
+                    <h2>Follow the lane you need.</h2>
+                    <p>These pages are the canonical detailed JavaScript documentation. The Rust selector remains available from every page.</p>
+                </div>
+                <div class="grid">
+                    <article class="card"><span class="card__label">Build</span><h3>Guide</h3><p>Install, write the shared suite, and run Node plus Chrome.</p><a class="card__link" href="../guide/">Open guide →</a></article>
+                    <article class="card"><span class="card__label">Copy</span><h3>Examples</h3><p>Complete browser, Node, async, failure, and type-check patterns.</p><a class="card__link" href="../example/">Open examples →</a></article>
+                    <article class="card"><span class="card__label">Integrate</span><h3>API</h3><p>Lifecycle, result, errors, completion events, and validators.</p><a class="card__link" href="../api/">Open API →</a></article>
+                    <article class="card"><span class="card__label">Measure</span><h3>Coverage CLI</h3><p>Independent native V8 reports and gates for Node and Chrome.</p><a class="card__link" href="../coverage/">Open coverage →</a></article>
+                    <article class="card"><span class="card__label">Verify</span><h3>Testing</h3><p>Shared-core, tooling, package, and browser evidence.</p><a class="card__link" href="../testing/">Open testing →</a></article>
+                    <article class="card"><span class="card__label">Inspect</span><h3>Benchmarks</h3><p>Raw samples, source, machine provenance, and reproducible commands.</p><a class="card__link" href="../benchmark/">Open benchmarks →</a></article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-shell site-footer__inner">
+            <p>JavaScript · Node + browser · native ESM</p>
+            <nav aria-label="Project links">
+                <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/JAVASCRIPT.md">JavaScript README</a>
+                <a href="https://www.npmjs.com/package/vanilla-test">npm</a>
+                <a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a>
+            </nav>
+        </div>
+    </footer>
+    <script type="module" src="../assets/site.js"></script>
+</body>
+</html>

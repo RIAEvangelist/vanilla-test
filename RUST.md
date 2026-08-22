@@ -1,24 +1,28 @@
 # vanilla-test for Rust
 
-`vanilla-test` is a small, dependency-free native Rust test recorder. It keeps
-the JavaScript implementation's essential lifecycle—one active test, unique
-descriptions, first decision wins, undecided completion fails, and one cached
-immutable report—without carrying JavaScript-specific runtime machinery into
-Rust.
+[Project overview](https://github.com/RIAEvangelist/vanilla-test#readme) · [Rust documentation](https://riaevangelist.github.io/vanilla-test/rust/) · [API docs](https://docs.rs/vanilla-test) · [crates.io](https://crates.io/crates/vanilla-test) · [Live browser WASM test](https://riaevangelist.github.io/vanilla-test/rust/browser/)
+
+[![crates.io version](https://img.shields.io/crates/v/vanilla-test.svg)](https://crates.io/crates/vanilla-test)
+[![crates.io downloads](https://img.shields.io/crates/d/vanilla-test.svg)](https://crates.io/crates/vanilla-test)
+[![Rust >=1.85](https://img.shields.io/badge/Rust-%3E%3D1.85-000000?logo=rust&logoColor=white)](https://doc.rust-lang.org/stable/releases.html)
+[![browser WebAssembly](https://img.shields.io/badge/browser-wasm32--unknown--unknown-654ff0?logo=webassembly&logoColor=white)](https://riaevangelist.github.io/vanilla-test/rust/browser/)
+
+A small, dependency-free, unsafe-free Rust implementation of the Vanilla Test lifecycle. It runs natively with Cargo and compiles the same Rust unit tests into browser WebAssembly without `wasm-bindgen`, generated glue, or a wrapper crate.
+
+## Install
 
 ```sh
 cargo add vanilla-test
 ```
 
-Rust 1.85 or newer is required. The crate contains no third-party dependencies
-and forbids unsafe code.
+Rust 1.85 or newer is supported. The crate has no dependencies and forbids unsafe code.
 
-## Example
+## Use
 
 ```rust
-use vanilla_test::{TestError, VanillaTest};
+use vanilla_test::VanillaTest;
 
-fn main() -> Result<(), TestError> {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut test = VanillaTest::new();
 
     test.expects("addition preserves the total")?;
@@ -30,50 +34,84 @@ fn main() -> Result<(), TestError> {
     test.done()?;
 
     let result = test.report()?;
-    print!("{}", result.report);
-
-    if !result.ok {
-        std::process::exit(1);
-    }
+    assert!(result.ok);
+    assert_eq!(result.total, 1);
     Ok(())
 }
 ```
 
-The lifecycle is `expects()` → `pass()` or `fail()` → `done()`, repeated as
-needed, then `report()`. Calling `done()` before a decision records a failure.
-If both decision methods are called, the first decision remains. An empty suite
-passes.
+The suite is sequential. One `VanillaTest` instance owns one active case; create separate instances for independent concurrent work.
 
-`report()` returns the same borrowed [`TestResult`](https://docs.rs/vanilla-test/latest/vanilla_test/struct.TestResult.html)
-on every call. Its public fields are:
+## Lifecycle
 
-| Field | Meaning |
+1. `expects(description)` starts one uniquely named case.
+2. `pass()` or `fail()` records the first decision.
+3. `done()` closes the case; no decision means failure.
+4. Repeat as needed.
+5. `report()` seals the suite and returns its cached immutable result.
+
+An empty suite passes. Exact, case-sensitive descriptions are unique within one suite. Reporting while a case is active is an error, and a reported suite cannot start another case.
+
+## API
+
+| Item | Contract |
 | --- | --- |
-| `passed` | Numbered passing descriptions in test order. |
-| `failed` | Numbered failing descriptions in test order. |
-| `total` | Completed test count. |
-| `failure_count` | Failed test count. |
-| `ok` | `true` exactly when `failure_count == 0`. |
-| `report` | Plain-text summary and outcome lists. |
+| `VanillaTest::new()` | Creates an empty isolated suite. |
+| `expects(&str)` | Starts one uniquely described case. |
+| `pass()` | Records the first decision as passed. |
+| `fail()` | Records the first decision as failed. |
+| `done()` | Completes the case, defaulting an undecided case to failed. |
+| `report()` | Seals the suite and returns the same borrowed `TestResult` thereafter. |
+| `TestResult` | Owns passed/failed descriptions, totals, `ok`, and the plain-text report. |
+| `TestError` | A typed lifecycle error that leaves the suite unchanged. |
 
-Lifecycle failures return a typed [`TestError`](https://docs.rs/vanilla-test/latest/vanilla_test/enum.TestError.html)
-without changing the suite.
+`TestError` distinguishes `SuiteAlreadyReported`, `TestAlreadyActive`, `DuplicateDescription`, `NoActiveTest`, and `ActiveTestNotDone`.
 
-Rust uses its own type system, comparison operators, and assertion macros. The
-JavaScript-only `strong-type` validators, Web completion events, busy-loop
-`delay()`, browser support, and V8 coverage CLI are intentionally not wrapped or
-duplicated here.
+Rust intentionally does not copy JavaScript-only runtime validators, completion events, ANSI rendering, busy-loop helpers, or process behavior. The shared value is the lifecycle; the API remains native Rust.
 
-## Development
+## Native tests
 
 ```sh
 cargo fmt --check
-cargo test
+RUSTFLAGS="-D warnings" cargo test
 cargo package
 ```
 
-The JavaScript and Rust packages share major and minor versions. Patch versions
-may advance independently for language-specific fixes. Every GitHub release is
-an aggregate snapshot containing the current package artifact and exact version
-for every supported language. Its numeric tag and title are the monotonically
-increasing repository bundle version within that shared major/minor line.
+Native Cargo is the canonical detailed diagnostic path. Focused unit tests and this README's doctest verify the native contract.
+
+## Browser WebAssembly
+
+Cargo can compile the existing `#[test]` inventory into a browser-loadable libtest harness:
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo test --release --lib --target wasm32-unknown-unknown --no-run
+```
+
+That command compiles the tests but does not execute them. The resulting `target/wasm32-unknown-unknown/release/deps/*.wasm` exports a safe `main()`. A static browser page needs only the native WebAssembly API:
+
+```js
+const { instance } = await WebAssembly.instantiateStreaming(
+    fetch('./vanilla-test-tests.wasm')
+);
+const exitCode = instance.exports.main();
+if (exitCode !== 0) throw new Error(`Rust tests exited with ${exitCode}`);
+```
+
+The repository's deploy workflow resolves that generated artifact, runs it in real Chrome, and publishes it at the [live Rust browser path](https://riaevangelist.github.io/vanilla-test/rust/browser/). The Rust test logic appears once in `src/lib.rs`; native Cargo and browser WASM execute that same unit-test inventory.
+
+The `wasm32-unknown-unknown` target is intentionally minimal. This crate's `String`, `Vec`, `HashSet`, `Arc`, formatting, and result paths are supported. Browser execution provides a pass/fail exit status; native Cargo remains responsible for full libtest diagnostics and doctests. A panic traps the WASM run, and operating-system or thread-dependent tests do not belong in this browser lane.
+
+Serve `.wasm` with `application/wasm` so the browser can compile it while streaming.
+
+## Benchmark
+
+```sh
+cargo bench --bench lifecycle -- 100000 5
+```
+
+The dependency-free harness performs one warmup, records five optimized samples, times `expects()` → `pass()` → `done()` for uniquely named cases, then validates the sealed report outside the timed boundary. Shared results and methodology live in the [project README](https://github.com/RIAEvangelist/vanilla-test#benchmarks).
+
+## Versions and releases
+
+Rust follows the project's shared major/minor line while retaining language-specific patch versions. Every GitHub release contains the current package for every supported language. See the canonical [multi-language release policy](https://github.com/RIAEvangelist/vanilla-test#multi-language-releases).

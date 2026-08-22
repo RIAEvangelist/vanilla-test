@@ -461,9 +461,15 @@ test('Node coverage parent watchdog terminates a synchronous entry', async (cont
 });
 
 test('README and Pages documentation cover the public API, CLI, config, reports, benchmarks, playground, and console cues', async () => {
-    const [readme, home, guide, api, cli, coverage, testing, benchmark, benchmarkScript, example, playground, playgroundScript, siteCss, browserVerification, harness] = await Promise.all([
+    const [readme, javascriptReadme, rustReadme, home, javascript, rust, rustBrowser, rustBrowserScript, guide, api, cli, coverage, testing, benchmark, benchmarkScript, example, playground, playgroundScript, siteCss, browserVerification, harness] = await Promise.all([
         fs.readFile(path.join(projectRoot, 'readme.md'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'JAVASCRIPT.md'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'RUST.md'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'index.html'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'javascript', 'index.html'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'rust', 'index.html'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'rust', 'browser', 'index.html'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'rust', 'browser', 'browser.js'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'guide', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'api', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'cli', 'index.html'), 'utf8'),
@@ -478,11 +484,14 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         fs.readFile(path.join(projectRoot, 'test', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'lib', 'coverage', 'harness.js'), 'utf8')
     ]);
-    const apiDocumentation = `${readme}\n${api}`;
-    const cliDocumentation = `${readme}\n${cli}`;
-    const site = `${home}\n${guide}\n${example}\n${api}\n${playground}\n${cli}\n${testing}\n${benchmark}\n${coverage}`;
+    const apiDocumentation = `${javascriptReadme}\n${api}`;
+    const cliDocumentation = `${javascriptReadme}\n${cli}`;
+    const site = `${home}\n${javascript}\n${rust}\n${rustBrowser}\n${guide}\n${example}\n${api}\n${playground}\n${cli}\n${testing}\n${benchmark}\n${coverage}`;
     const navigationPages = [
-        { page: home, current: 'Overview', rootPage: true },
+        { page: home, current: 'Overview', prefix: './' },
+        { page: javascript, current: 'JavaScript' },
+        { page: rust, current: 'Rust' },
+        { page: rustBrowser, current: 'Rust', prefix: '../../' },
         { page: guide, current: 'Guide' },
         { page: example, current: 'Examples' },
         { page: api, current: 'API' },
@@ -495,6 +504,8 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     ];
     const navigationRoutes = [
         ['', 'Overview'],
+        ['javascript/', 'JavaScript'],
+        ['rust/', 'Rust'],
         ['guide/', 'Guide'],
         ['example/', 'Examples'],
         ['api/', 'API'],
@@ -505,7 +516,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         ['coverage/', 'Coverage']
     ];
 
-    for (const { page, current, rootPage = false } of navigationPages) {
+    for (const { page, current, prefix = '../' } of navigationPages) {
         const navigation = page.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)?.[0];
         assert.ok(navigation, 'A documentation page is missing primary navigation.');
         const actual = [...navigation.matchAll(/<a href="([^"]+)"( aria-current="page")?>([^<]+)<\/a>/g)]
@@ -514,7 +525,6 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
                 label: match[3],
                 current: Boolean(match[2])
             }));
-        const prefix = rootPage ? './' : '../';
         const expected = navigationRoutes.map(([route, label]) => ({
             href: `${prefix}${route}`,
             label,
@@ -589,13 +599,26 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
 
     assert.match(readme, /^# vanilla-test$/m);
     assert.match(readme, /riaevangelist\.github\.io\/vanilla-test/);
-    assert.match(readme, /test-results\.json/);
-    assert.match(readme, /\.vanilla-test-coverage\.json/);
+    assert.match(readme, /npm\/dm\/vanilla-test/);
+    assert.match(readme, /crates\/d\/vanilla-test/);
+    assert.match(readme, /JavaScript · Node/);
+    assert.match(readme, /Rust · browser/);
+    assert.match(readme, /Multi-language releases/);
+    assert.match(javascriptReadme, /test-results\.json/);
+    assert.match(javascriptReadme, /\.vanilla-test-coverage\.json/);
+    assert.match(rustReadme, /wasm32-unknown-unknown/);
+    assert.match(rustReadme, /cargo bench --bench lifecycle/);
+    assert.match(rustBrowser, /same dependency-free Rust unit-test inventory/i);
+    assert.match(rustBrowserScript, /WebAssembly\.instantiateStreaming/);
+    assert.match(rustBrowserScript, /instance\.exports\.main\(\)/);
+    assert.doesNotMatch(rustBrowserScript, /innerHTML/);
     assert.match(coverage, /screenshot-gallery/);
     assert.match(benchmark, /1,000,000 pipeline cases/);
     assert.match(benchmark, /benchmark-core-scaling\.svg/);
     assert.match(benchmark, /benchmark-native-pipelines\.svg/);
     assert.match(benchmark, /data\/scaling\.json/);
+    assert.match(benchmark, /data\/rust-benchmark\.json/);
+    assert.match(benchmark, /7,542,161 cases\/s/);
     assert.match(benchmark, /node:test/);
     assert.match(benchmark, /Mocha/);
     assert.match(benchmark, /Download raw benchmark JSON/);
@@ -611,7 +634,6 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         'vanilla-test-node-coverage-v2.png'
     ];
     for (const image of images) {
-        assert.ok(readme.includes(image), `README does not link ${image}`);
         assert.ok(coverage.includes(image), `Coverage site does not link ${image}`);
         assert.ok(coverage.includes(`${image}" width="1425"`), `Coverage site is missing the stable width for ${image}`);
         assert.doesNotMatch(coverage, new RegExp(`${image.replaceAll('.', '\\.')}.+?height="`), `Coverage site hard-codes a platform-dependent height for ${image}`);

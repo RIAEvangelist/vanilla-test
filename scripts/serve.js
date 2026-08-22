@@ -17,7 +17,8 @@ const TYPES = new Map([
     ['.json', 'application/json; charset=utf-8'],
     ['.mjs', 'text/javascript; charset=utf-8'],
     ['.png', 'image/png'],
-    ['.svg', 'image/svg+xml; charset=utf-8']
+    ['.svg', 'image/svg+xml; charset=utf-8'],
+    ['.wasm', 'application/wasm']
 ]);
 
 // The documentation playground executes user-authored modules from opaque
@@ -29,7 +30,7 @@ const WORKSPACE_SECURITY_HEADERS = Object.freeze({
         .replace("img-src 'self' data: blob:", "img-src 'self' data: blob: https:")
         .replace(
             "script-src 'self' 'unsafe-inline'",
-            "script-src 'self' 'unsafe-inline' blob:"
+            "script-src 'self' 'unsafe-inline' blob: 'wasm-unsafe-eval'"
         )
 });
 

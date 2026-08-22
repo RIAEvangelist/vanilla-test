@@ -1,9 +1,0 @@
-/coverage
-*.tgz
-example
-test
-index.html
-.github
-badges
-scripts
-vanilla-test.config.json

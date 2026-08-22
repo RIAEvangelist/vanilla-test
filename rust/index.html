@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Rust vanilla-test documentation for native Cargo tests and the same tests compiled to browser WebAssembly.">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/rust/">
+    <link rel="stylesheet" href="../assets/site.css">
+    <title>Rust · vanilla-test</title>
+</head>
+<body data-status-url="../data/status.json">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+        <div class="site-shell site-header__inner">
+            <a class="brand" href="../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a>
+            <nav class="site-nav" aria-label="Primary navigation">
+                <ul>
+                    <li><a href="../">Overview</a></li>
+                    <li><a href="../javascript/">JavaScript</a></li>
+                    <li><a href="../rust/" aria-current="page">Rust</a></li>
+                    <li><a href="../guide/">Guide</a></li>
+                    <li><a href="../example/">Examples</a></li>
+                    <li><a href="../api/">API</a></li>
+                    <li><a href="../playground/">Playground</a></li>
+                    <li><a href="../cli/">CLI</a></li>
+                    <li><a href="../testing/">Testing</a></li>
+                    <li><a href="../benchmark/">Benchmarks</a></li>
+                    <li><a href="../coverage/">Coverage</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <header class="site-shell hero--single">
+            <p class="eyebrow">Rust · native + browser WebAssembly</p>
+            <h1>Keep the test source Rust.</h1>
+            <p class="lede">Use the zero-dependency native crate with Cargo, then compile the exact same Rust unit tests into a safe browser WebAssembly harness. No JavaScript test copy, wasm framework, generated glue, or unsafe export is required.</p>
+            <ul class="pill-row" aria-label="Rust support">
+                <li class="pill">Rust ≥ 1.85</li>
+                <li class="pill">Zero dependencies</li>
+                <li class="pill">Unsafe forbidden</li>
+                <li class="pill">Real Chrome WASM</li>
+            </ul>
+            <div class="actions">
+                <a class="button" href="./browser/">Run the browser suite</a>
+                <a class="button button--secondary" href="https://docs.rs/vanilla-test">Open API docs</a>
+                <a class="button button--secondary" href="https://crates.io/crates/vanilla-test">View crates.io</a>
+            </div>
+        </header>
+
+        <section class="section section--bordered">
+            <div class="site-shell grid grid--two">
+                <article class="card">
+                    <span class="card__label">Native</span>
+                    <h2>Cargo owns the native path.</h2>
+                    <div class="code-block"><pre><code>cargo add vanilla-test
+cargo test</code></pre></div>
+                    <p>Native Cargo provides full libtest output, doctests, typed lifecycle errors, formatting checks, and package verification.</p>
+                </article>
+                <article class="card">
+                    <span class="card__label">Browser</span>
+                    <h2>Cargo compiles the same tests.</h2>
+                    <div class="code-block"><pre><code>rustup target add wasm32-unknown-unknown
+cargo test --release --lib \
+  --target wasm32-unknown-unknown --no-run</code></pre></div>
+                    <p>The deploy workflow calls the generated harness's exported <code>main()</code> with the browser's built-in WebAssembly API and treats zero as passed.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section section--bordered">
+            <div class="site-shell">
+                <div class="section-heading">
+                    <p class="eyebrow">Contract</p>
+                    <h2>A small native state machine.</h2>
+                    <p>One active test, exact unique descriptions, first decision wins, undecided completion fails, and reporting seals the suite. Rust uses ordinary results and its type system instead of copying JavaScript-only runtime behavior.</p>
+                </div>
+                <div class="grid">
+                    <article class="card"><span class="card__label">API</span><h3>Read the crate README</h3><p>Install, lifecycle, result, typed errors, WASM target, and benchmark commands.</p><a class="card__link" href="https://github.com/RIAEvangelist/vanilla-test/blob/main/RUST.md">Open Rust README →</a></article>
+                    <article class="card"><span class="card__label">Reference</span><h3>Generated Rust docs</h3><p>Browse the public types and method documentation for the published crate.</p><a class="card__link" href="https://docs.rs/vanilla-test">Open docs.rs →</a></article>
+                    <article class="card"><span class="card__label">Evidence</span><h3>Native and browser gates</h3><p>CI runs the unit suite and doctest natively, then runs the same unit suite as WebAssembly in Chrome.</p><a class="card__link" href="../testing/">Review testing →</a></article>
+                    <article class="card"><span class="card__label">Performance</span><h3>Dependency-free benchmark</h3><p>Reproduce the optimized lifecycle benchmark with Cargo and review the separate language lanes.</p><a class="card__link" href="../benchmark/">Review benchmarks →</a></article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section--bordered">
+            <div class="site-shell">
+                <div class="callout">
+                    <strong>Browser scope is explicit.</strong>
+                    <p>The minimal <code>wasm32-unknown-unknown</code> target supports this crate's data and formatting paths. Native Cargo remains the detailed diagnostic host; a WASM panic traps the browser run, and OS- or thread-dependent tests remain native-only.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-shell site-footer__inner">
+            <p>Rust · native Cargo + browser WebAssembly</p>
+            <nav aria-label="Project links">
+                <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/RUST.md">Rust README</a>
+                <a href="https://crates.io/crates/vanilla-test">crates.io</a>
+                <a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a>
+            </nav>
+        </div>
+    </footer>
+    <script type="module" src="../assets/site.js"></script>
+</body>
+</html>
