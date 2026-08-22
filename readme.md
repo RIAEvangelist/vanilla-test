@@ -10,6 +10,7 @@
 [![license](https://img.shields.io/github/license/RIAEvangelist/vanilla-test.svg)](https://github.com/RIAEvangelist/vanilla-test/blob/main/licence)
 [![Node.js >=22.12](https://img.shields.io/badge/Node.js-%3E%3D22.12-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Google Chrome](https://img.shields.io/badge/Chrome-native%20V8%20coverage-4285F4?logo=googlechrome&logoColor=white)](https://www.google.com/chrome/)
+[![Rust >=1.85](https://img.shields.io/badge/Rust-%3E%3D1.85-000000?logo=rust&logoColor=white)](https://crates.io/crates/vanilla-test)
 [![Quality gates](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fquality.json)](https://riaevangelist.github.io/vanilla-test/testing/)
 [![Node core tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fnode-tests.json)](https://riaevangelist.github.io/vanilla-test/testing/)
 [![Chrome core tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fchrome-tests.json)](https://riaevangelist.github.io/vanilla-test/testing/)
@@ -17,7 +18,7 @@
 [![Node core coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fnode-coverage.json)](https://github.com/RIAEvangelist/vanilla-test/actions/workflows/ci.yml)
 [![Chrome core coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fchrome-coverage.json)](https://github.com/RIAEvangelist/vanilla-test/actions/workflows/ci.yml)
 
-Minimal, extensible testing for JavaScript that runs directly in Node.js and the browser. The core speaks Web standards: the same untransformed ES module can execute in both runtimes, without a bundle, transpiler, or host-specific branch.
+Minimal, extensible testing for JavaScript in Node.js and the browser, plus native Rust. The JavaScript core speaks Web standards: the same untransformed ES module can execute in both runtimes, without a bundle, transpiler, or host-specific branch. The parallel Rust crate keeps the same lifecycle goals with no dependencies or unsafe code.
 
 `vanilla-test` uses `EventTarget`, `CustomEvent`, and listener-aware microtasks for completion. The shared core does not import Node modules, inspect `process`, or decide a process exit code. Host tooling adapts around the test result.
 
@@ -29,13 +30,19 @@ You still get strict runtime assertions, first-decision lifecycle guards, immuta
 
 ## Install
 
+JavaScript:
+
 ```sh
 npm install vanilla-test
 ```
 
-Check the terminal for the install result.
+Rust:
 
-Node.js 22.12 or newer is required.
+```sh
+cargo add vanilla-test
+```
+
+Check the terminal for the install result. Node.js 22.12 or newer and Rust 1.85 or newer are supported.
 
 ## One test module, two runtimes
 
@@ -148,7 +155,11 @@ Browsers resolve package names through an import map. No source rewrite is neede
 
 Serve the project over HTTP; browsers do not treat a `file:` URL like a web origin. This repository's example server is available with `npm start`. Check the terminal for the local URL.
 
-## API
+## Native Rust
+
+Rust is a separate native implementation, not a wrapper around Node and not a WebAssembly build. It preserves the core sequential lifecycle and immutable result while using Rust's type system and ordinary return values in place of JavaScript runtime validators and completion events. See the compact [Rust guide and API](RUST.md).
+
+## JavaScript API
 
 ### Imports and exports
 
@@ -277,7 +288,7 @@ The normal sequence is `expects()` → assertion → `pass()` or `fail()` → `d
 
 The core has no before/after hooks and never changes `process.exitCode`. Use ordinary functions for setup/cleanup, promises for asynchronous coordination, and `onComplete()` for final notification.
 
-## Native V8 coverage CLI
+## JavaScript native V8 coverage CLI
 
 `vanilla-test` measures the source that each runtime actually executes. Node writes its built-in V8 coverage data; Chrome is launched directly through the Chrome DevTools Protocol and returns precise V8 coverage. The project-owned reporter then writes HTML, LCOV, and JSON summary files.
 
@@ -650,6 +661,8 @@ Both coverage images show the project-owned native V8 reporter. Earlier third-pa
 
 ## Development
 
+JavaScript:
+
 ```sh
 npm ci
 npm test
@@ -657,9 +670,21 @@ npm run coverage
 npm start
 ```
 
+Rust:
+
+```sh
+cargo fmt --check
+cargo test
+cargo package
+```
+
 Check the terminal for test output, coverage results, and the local server URL.
 
-GitHub Actions tests the minimum Node 22.12 runtime and current Node 24 LTS, runs the independent Node and real-Chrome coverage gates on Node 24, verifies the packed npm artifact, and uploads the generated reports and screenshots.
+GitHub Actions tests the minimum Node 22.12 runtime and current Node 24 LTS, tests and packages Rust, runs the independent Node and real-Chrome coverage gates on Node 24, verifies the packed npm artifact, and uploads the generated reports and screenshots.
+
+### Multi-language releases
+
+Every language package shares the same major and minor version. Patch versions may advance independently when a change affects only one language. Every numeric GitHub release is an aggregate repository snapshot: its assets and notes include the current package artifact and exact registry version for every supported language. The GitHub tag and title are the monotonically increasing repository bundle version within that shared major/minor line. New language implementations follow the same rule.
 
 See the [v2 migration guide](https://github.com/RIAEvangelist/vanilla-test/blob/main/MIGRATION.md) when upgrading from v1 and the [changelog](https://github.com/RIAEvangelist/vanilla-test/blob/main/CHANGELOG.md) for release details.
 

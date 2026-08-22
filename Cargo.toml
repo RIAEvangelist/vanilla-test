@@ -1,0 +1,13 @@
+[package]
+name = "vanilla-test"
+version = "2.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Minimal, dependency-free testing for native Rust"
+license = "MIT"
+authors = ["Roshi _ _"]
+readme = "RUST.md"
+repository = "https://github.com/RIAEvangelist/vanilla-test"
+keywords = ["testing", "test", "minimal", "zero-dependency", "development"]
+categories = ["development-tools::testing"]
+include = ["/src/**", "/Cargo.toml", "/RUST.md", "/licence"]

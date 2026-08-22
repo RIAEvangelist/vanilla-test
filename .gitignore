@@ -1,5 +1,7 @@
 npm-debug.log
 node_modules/
+/target/
+/Cargo.lock
 /coverage/
 !/coverage/
 /coverage/*

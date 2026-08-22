@@ -42,6 +42,41 @@ jobs:
       - name: Run tests
         run: npm test
 
+  rust:
+    name: Test / Rust 1.85
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RUSTUP_TOOLCHAIN: 1.85.0
+      RUSTFLAGS: -D warnings
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install Rust 1.85
+        run: |
+          rustup toolchain install 1.85.0 --profile minimal --component rustfmt
+          rustc --version
+          cargo --version
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Run tests
+        run: cargo test
+
+      - name: Package crate
+        run: cargo package
+
+      - name: Upload packed Rust crate
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: packed-rust-crate
+          path: target/package/*.crate
+          if-no-files-found: error
+          retention-days: 14
+
   coverage:
     name: Native V8 coverage / Node 24 + Chrome
     runs-on: ubuntu-latest
@@ -224,6 +259,7 @@ jobs:
     if: github.event_name != 'pull_request'
     needs:
       - test
+      - rust
       - coverage
       - package-smoke
     permissions:
