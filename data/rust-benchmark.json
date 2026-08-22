@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-08-22T22:13:59.694Z",
+  "generatedAt": "2026-08-22T22:31:18.267Z",
   "publishable": true,
   "source": {
     "packageVersion": "2.1.0",
-    "commit": "0c3d752e0ce8639ecdc70c7bbf1c95e0e5df8fc6",
+    "commit": "363b7129fc890ca1fce817f952fb6d88f8c36ca5",
     "dirty": false,
     "harness": "benches/lifecycle.rs"
   },
@@ -14,7 +14,7 @@
     "warmups": 1,
     "measuredSamples": 5,
     "profile": "bench",
-    "boundary": "VanillaTest construction plus expects, pass, and done are timed; report construction and exact-result validation follow the timer",
+    "boundary": "VanillaTest construction, unique-description formatting, expects, pass, and done are timed; report construction and exact-result validation follow the timer",
     "workload": "uniquely named synchronous passing cases in one VanillaTest instance"
   },
   "machine": {
@@ -37,8 +37,9 @@
       "host": "x86_64-pc-windows-msvc"
     }
   },
+  "samplesMs": [12.880, 13.278, 14.095, 12.879, 14.239],
   "result": {
-    "medianMs": 13.496,
-    "medianCasesPerSecond": 7409822
+    "medianMs": 13.278,
+    "medianCasesPerSecond": 7531368
   }
 }

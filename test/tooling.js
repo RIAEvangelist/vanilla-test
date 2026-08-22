@@ -630,6 +630,11 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(rustBenchmark.source.commit, /^[0-9a-f]{40}$/);
     assert.equal(rustBenchmark.protocol.id, 'rust-native-lifecycle-v1');
     assert.equal(rustBenchmark.protocol.measuredSamples, 5);
+    assert.match(rustBenchmark.protocol.boundary, /construction, unique-description formatting, expects, pass, and done are timed/);
+    assert.equal(rustBenchmark.samplesMs.length, rustBenchmark.protocol.measuredSamples);
+    assert.ok(rustBenchmark.samplesMs.every((sample) => Number.isFinite(sample) && sample > 0));
+    const sortedRustSamples = [...rustBenchmark.samplesMs].sort((left, right) => left - right);
+    assert.equal(sortedRustSamples[Math.floor(sortedRustSamples.length / 2)], rustBenchmark.result.medianMs);
     const rustMedian = `${rustBenchmark.result.medianMs.toFixed(3)} ms`;
     const rustThroughput = `${rustBenchmark.result.medianCasesPerSecond.toLocaleString('en-US')} cases/s`;
     for (const documentation of [readme, benchmark]) {
