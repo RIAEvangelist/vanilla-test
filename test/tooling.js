@@ -461,7 +461,7 @@ test('Node coverage parent watchdog terminates a synchronous entry', async (cont
 });
 
 test('README and Pages documentation cover the public API, CLI, config, reports, benchmarks, playground, and console cues', async () => {
-    const [readme, javascriptReadme, rustReadme, home, javascript, rust, rustBrowser, rustBrowserScript, guide, api, cli, coverage, testing, benchmark, benchmarkScript, example, playground, playgroundScript, siteCss, browserVerification, harness] = await Promise.all([
+    const [readme, javascriptReadme, rustReadme, home, javascript, rust, rustBrowser, rustBrowserScript, guide, api, cli, coverage, testing, benchmark, benchmarkScript, rustBenchmarkSource, example, playground, playgroundScript, siteCss, browserVerification, harness] = await Promise.all([
         fs.readFile(path.join(projectRoot, 'readme.md'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'JAVASCRIPT.md'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'RUST.md'), 'utf8'),
@@ -477,6 +477,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         fs.readFile(path.join(projectRoot, 'testing', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'benchmark', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'benchmark', 'site.js'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'data', 'rust-benchmark.json'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'example', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'playground', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'playground', 'playground.js'), 'utf8'),
@@ -487,6 +488,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     const apiDocumentation = `${javascriptReadme}\n${api}`;
     const cliDocumentation = `${javascriptReadme}\n${cli}`;
     const site = `${home}\n${javascript}\n${rust}\n${rustBrowser}\n${guide}\n${example}\n${api}\n${playground}\n${cli}\n${testing}\n${benchmark}\n${coverage}`;
+    const rustBenchmark = JSON.parse(rustBenchmarkSource);
     const navigationPages = [
         { page: home, current: 'Overview', prefix: './' },
         { page: javascript, current: 'JavaScript' },
@@ -618,7 +620,18 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(benchmark, /benchmark-native-pipelines\.svg/);
     assert.match(benchmark, /data\/scaling\.json/);
     assert.match(benchmark, /data\/rust-benchmark\.json/);
-    assert.match(benchmark, /7,542,161 cases\/s/);
+    assert.equal(rustBenchmark.schemaVersion, 1);
+    assert.equal(rustBenchmark.publishable, true);
+    assert.equal(rustBenchmark.source.dirty, false);
+    assert.match(rustBenchmark.source.commit, /^[0-9a-f]{40}$/);
+    assert.equal(rustBenchmark.protocol.id, 'rust-native-lifecycle-v1');
+    assert.equal(rustBenchmark.protocol.measuredSamples, 5);
+    const rustMedian = `${rustBenchmark.result.medianMs.toFixed(3)} ms`;
+    const rustThroughput = `${rustBenchmark.result.medianCasesPerSecond.toLocaleString('en-US')} cases/s`;
+    for (const documentation of [readme, benchmark]) {
+        assert.ok(documentation.includes(rustMedian), `Rust benchmark median is stale: ${rustMedian}.`);
+        assert.ok(documentation.includes(rustThroughput), `Rust benchmark throughput is stale: ${rustThroughput}.`);
+    }
     assert.match(benchmark, /node:test/);
     assert.match(benchmark, /Mocha/);
     assert.match(benchmark, /Download raw benchmark JSON/);

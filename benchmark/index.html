@@ -114,7 +114,7 @@
                     <div class="table-wrap"><table class="benchmark-table">
                         <caption>Rust native lifecycle benchmark on the recorded machine</caption>
                         <thead><tr><th scope="col">Cases</th><th scope="col">Median</th><th scope="col">Median throughput</th><th scope="col">Dependencies</th><th scope="col">Unsafe</th></tr></thead>
-                        <tbody><tr><td>100,000</td><td>13.259 ms</td><td>7,542,161 cases/s</td><td>0</td><td>Forbidden</td></tr></tbody>
+                        <tbody><tr><td>100,000</td><td>13.496 ms</td><td>7,409,822 cases/s</td><td>0</td><td>Forbidden</td></tr></tbody>
                     </table></div>
                     <div class="code-block"><pre><code>cargo bench --bench lifecycle -- 100000 5</code></pre></div>
                     <p>This is a native Rust lifecycle result, not a ranking against the JavaScript end-to-end pipelines. <a href="../data/rust-benchmark.json">Download the Rust benchmark record.</a> <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/benches/lifecycle.rs">Inspect the exact harness.</a></p>

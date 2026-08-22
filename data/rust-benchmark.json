@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-08-22T22:08:52.986Z",
-  "publishable": false,
+  "generatedAt": "2026-08-22T22:13:59.694Z",
+  "publishable": true,
   "source": {
     "packageVersion": "2.1.0",
-    "commit": null,
-    "dirty": true,
+    "commit": "0c3d752e0ce8639ecdc70c7bbf1c95e0e5df8fc6",
+    "dirty": false,
     "harness": "benches/lifecycle.rs"
   },
   "protocol": {
@@ -38,7 +38,7 @@
     }
   },
   "result": {
-    "medianMs": 13.259,
-    "medianCasesPerSecond": 7542161
+    "medianMs": 13.496,
+    "medianCasesPerSecond": 7409822
   }
 }

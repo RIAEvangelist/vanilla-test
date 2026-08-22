@@ -111,7 +111,7 @@ Benchmarks are separate by language and protocol. They describe observed work on
 | --- | --- | ---: | ---: |
 | JavaScript · Node 24.18 | 1,000,000 passing cases across 1,000 suites, lifecycle + report | 2,589.836 ms | 386,125 cases/s |
 | JavaScript · Chrome 151 | The same 1,000,000-case browser workload | 2,074.900 ms | 481,951 cases/s |
-| Rust 1.85 · native optimized | 100,000 uniquely named passing cases, lifecycle timed and report validated | 13.259 ms | 7,542,161 cases/s |
+| Rust 1.85 · native optimized | 100,000 uniquely named passing cases, lifecycle timed and report validated | 13.496 ms | 7,409,822 cases/s |
 
 The JavaScript figures are five-sample medians from the [published native-pipeline dataset](data/benchmarks.json), including exact runtime, memory, source, and machine provenance. The Rust figure is a five-sample median after one warmup on the same Intel Core Ultra 9 275HX machine; reporting is validated after the timed lifecycle boundary.
 
