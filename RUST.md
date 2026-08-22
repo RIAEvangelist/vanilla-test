@@ -85,10 +85,19 @@ Cargo can compile the existing `#[test]` inventory into a browser-loadable libte
 
 ```sh
 rustup target add wasm32-unknown-unknown
+cargo install vanilla-test --version 2.1.0
+cargo vanilla-test --browser
+```
+
+`cargo vanilla-test --browser` compiles the selected package's existing library tests and emits a deployable `dist/vanilla-test/` directory containing `index.html`, `browser.js`, and `vanilla-test-tests.wasm`. Use `--out-dir PATH` to change the destination or `--manifest-path crates/name/Cargo.toml` to select a workspace member.
+
+Under the hood, the dependency-free Cargo subcommand runs:
+
+```sh
 cargo test --release --lib --target wasm32-unknown-unknown --no-run
 ```
 
-That command compiles the tests but does not execute them. The resulting `target/wasm32-unknown-unknown/release/deps/*.wasm` exports a safe `main()`. A static browser page needs only the native WebAssembly API:
+That standard Cargo command compiles the tests but does not execute them. The generated harness exports a safe `main()`; the emitted page needs only the native WebAssembly API:
 
 ```js
 const { instance } = await WebAssembly.instantiateStreaming(
@@ -102,7 +111,7 @@ The repository's deploy workflow resolves that generated artifact, runs it in re
 
 The `wasm32-unknown-unknown` target is intentionally minimal. This crate's `String`, `Vec`, `HashSet`, `Arc`, formatting, and result paths are supported. Browser execution provides a pass/fail exit status; native Cargo remains responsible for full libtest diagnostics and doctests. A panic traps the WASM run, and operating-system or thread-dependent tests do not belong in this browser lane.
 
-Serve `.wasm` with `application/wasm` so the browser can compile it while streaming.
+Deploy the output directory to any static HTTP host. Serve `.wasm` with `application/wasm` so the browser can compile it while streaming.
 
 ## Benchmark
 
@@ -110,7 +119,7 @@ Serve `.wasm` with `application/wasm` so the browser can compile it while stream
 cargo bench --bench lifecycle -- 100000 5
 ```
 
-The dependency-free harness performs one warmup, records five optimized samples, times `expects()` → `pass()` → `done()` for uniquely named cases, then validates the sealed report outside the timed boundary. Shared results and methodology live in the [project README](https://github.com/RIAEvangelist/vanilla-test#benchmarks).
+The dependency-free harness performs one warmup, records and prints five optimized samples, times suite construction plus unique-description formatting and `expects()` → `pass()` → `done()`, then validates the sealed report outside the timed boundary. Shared results and methodology live in the [project README](https://github.com/RIAEvangelist/vanilla-test#benchmarks).
 
 ## Versions and releases
 

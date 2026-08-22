@@ -85,10 +85,11 @@ Native Rust uses ordinary results and the type system. The browser lane compiles
 
 ```sh
 rustup target add wasm32-unknown-unknown
-cargo test --release --lib --target wasm32-unknown-unknown --no-run
+cargo install vanilla-test --version 2.1.0
+cargo vanilla-test --browser
 ```
 
-The deploy page uses the browser's built-in `WebAssembly` API to call the generated harness's safe exported `main()`. A zero status passes; a panic or nonzero status fails. [Run the current Rust suite in the browser](https://riaevangelist.github.io/vanilla-test/rust/browser/).
+The Cargo subcommand builds the current package's existing library tests and emits `dist/vanilla-test/` with the WASM harness and static loader. The deploy page uses the browser's built-in `WebAssembly` API to call the generated harness's safe exported `main()`. A zero status passes; a panic or nonzero status fails. [Run the current Rust suite in the browser](https://riaevangelist.github.io/vanilla-test/rust/browser/).
 
 ## Why Vanilla Test
 
@@ -97,7 +98,7 @@ Vanilla is a control-surface choice: keep fewer test-specific layers between sou
 - **One language end to end.** Choose JavaScript for Node + browser or Rust for native + browser WASM.
 - **One test inventory per language.** Runtime adapters execute the same source instead of maintaining browser copies.
 - **Native execution.** Node and Chrome run the JavaScript module directly; Cargo and the browser run Rust and WebAssembly directly.
-- **No build framework.** JavaScript needs no bundle or transpiler. Rust browser tests use Cargo's standard target support with no wasm framework or generated glue.
+- **No build framework.** JavaScript needs no bundle or transpiler. The dependency-free Cargo subcommand uses Cargo's standard target support with no wasm framework or generated glue.
 - **Small contracts.** One active test, exact unique descriptions, first decision wins, undecided completion fails, and reporting seals the suite.
 - **Auditable evidence.** CI publishes runtime-specific tests, native V8 coverage for JavaScript, package smoke checks, a real-Chrome Rust WASM run, and reproducible benchmarks.
 
@@ -130,7 +131,7 @@ See [benchmark methodology and raw JavaScript samples](benchmark/README.md) and 
 | --- | --- | --- |
 | JavaScript · Node | 45 shared-core cases; 41 tooling cases; packed npm install/import/CLI smoke | Node 22.12 and Node 24 jobs |
 | JavaScript · browser | The same 45 shared-core cases in real Chrome; independent 100% native V8 gates | Chrome coverage job and live browser page |
-| Rust · native | 6 unit tests + 1 doctest; formatting; warning denial; package verification | Rust 1.85 job |
+| Rust · native | 6 library tests + 3 browser-build CLI tests + 1 doctest; formatting; warning denial; package verification | Rust 1.85 job |
 | Rust · browser | The same 6 Rust unit tests compiled as a zero-import WASM harness and executed in real Chrome | Rust browser artifact and live browser page |
 
 [![Quality gates](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fquality.json)](https://riaevangelist.github.io/vanilla-test/testing/)
@@ -162,7 +163,7 @@ npm test
 npm run coverage
 cargo fmt --check
 cargo test
-cargo test --release --lib --target wasm32-unknown-unknown --no-run
+cargo run --bin cargo-vanilla-test -- --browser
 cargo package
 ```
 

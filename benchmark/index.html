@@ -110,7 +110,7 @@
 
                 <section aria-labelledby="rust-benchmark-heading">
                     <div class="benchmark-heading"><div><p class="eyebrow">Optimized native Rust</p><h2 id="rust-benchmark-heading">Dependency-free lifecycle</h2></div><p>Rust 1.85 · five measured samples</p></div>
-                    <p>The Rust harness performs one warmup, then puts 100,000 uniquely named passing cases through <code>expects()</code>, <code>pass()</code>, and <code>done()</code>. The sealed report is built and validated after the timed lifecycle boundary.</p>
+                    <p>The Rust harness performs one warmup, then records five raw samples while putting 100,000 uniquely named passing cases through suite construction, description formatting, <code>expects()</code>, <code>pass()</code>, and <code>done()</code>. The sealed report is built and validated after the timed lifecycle boundary.</p>
                     <div class="table-wrap"><table class="benchmark-table">
                         <caption>Rust native lifecycle benchmark on the recorded machine</caption>
                         <thead><tr><th scope="col">Cases</th><th scope="col">Median</th><th scope="col">Median throughput</th><th scope="col">Dependencies</th><th scope="col">Unsafe</th></tr></thead>

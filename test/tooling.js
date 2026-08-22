@@ -461,7 +461,7 @@ test('Node coverage parent watchdog terminates a synchronous entry', async (cont
 });
 
 test('README and Pages documentation cover the public API, CLI, config, reports, benchmarks, playground, and console cues', async () => {
-    const [readme, javascriptReadme, rustReadme, home, javascript, rust, rustBrowser, rustBrowserScript, guide, api, cli, coverage, testing, benchmark, benchmarkScript, rustBenchmarkSource, example, playground, playgroundScript, siteCss, browserVerification, harness] = await Promise.all([
+    const [readme, javascriptReadme, rustReadme, home, javascript, rust, rustBrowser, rustBrowserScript, rustBrowserRunner, guide, api, cli, coverage, testing, benchmark, benchmarkScript, rustBenchmarkSource, example, playground, playgroundScript, siteCss, browserVerification, harness] = await Promise.all([
         fs.readFile(path.join(projectRoot, 'readme.md'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'JAVASCRIPT.md'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'RUST.md'), 'utf8'),
@@ -470,6 +470,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         fs.readFile(path.join(projectRoot, 'rust', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'rust', 'browser', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'rust', 'browser', 'browser.js'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'rust', 'browser', 'runner.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'guide', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'api', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'cli', 'index.html'), 'utf8'),
@@ -609,11 +610,14 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(javascriptReadme, /test-results\.json/);
     assert.match(javascriptReadme, /\.vanilla-test-coverage\.json/);
     assert.match(rustReadme, /wasm32-unknown-unknown/);
+    assert.match(readme, /cargo vanilla-test --browser/);
+    assert.match(rustReadme, /cargo vanilla-test --browser/);
     assert.match(rustReadme, /cargo bench --bench lifecycle/);
     assert.match(rustBrowser, /same dependency-free Rust unit-test inventory/i);
     assert.match(rustBrowserScript, /WebAssembly\.instantiateStreaming/);
     assert.match(rustBrowserScript, /instance\.exports\.main\(\)/);
     assert.doesNotMatch(rustBrowserScript, /innerHTML/);
+    assert.match(rustBrowserRunner, /src="\.\/browser\.js"/);
     assert.match(coverage, /screenshot-gallery/);
     assert.match(benchmark, /1,000,000 pipeline cases/);
     assert.match(benchmark, /benchmark-core-scaling\.svg/);

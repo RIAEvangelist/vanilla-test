@@ -61,11 +61,11 @@ cargo test</code></pre></div>
                 </article>
                 <article class="card">
                     <span class="card__label">Browser</span>
-                    <h2>Cargo compiles the same tests.</h2>
+                    <h2>One command emits the browser test.</h2>
                     <div class="code-block"><pre><code>rustup target add wasm32-unknown-unknown
-cargo test --release --lib \
-  --target wasm32-unknown-unknown --no-run</code></pre></div>
-                    <p>The deploy workflow calls the generated harness's exported <code>main()</code> with the browser's built-in WebAssembly API and treats zero as passed.</p>
+cargo install vanilla-test --version 2.1.0
+cargo vanilla-test --browser</code></pre></div>
+                    <p>The dependency-free Cargo subcommand compiles the same library tests and emits a deployable static directory. Its loader calls the generated harness's exported <code>main()</code> and treats zero as passed.</p>
                 </article>
             </div>
         </section>
@@ -80,7 +80,7 @@ cargo test --release --lib \
                 <div class="grid">
                     <article class="card"><span class="card__label">API</span><h3>Read the crate README</h3><p>Install, lifecycle, result, typed errors, WASM target, and benchmark commands.</p><a class="card__link" href="https://github.com/RIAEvangelist/vanilla-test/blob/main/RUST.md">Open Rust README →</a></article>
                     <article class="card"><span class="card__label">Reference</span><h3>Generated Rust docs</h3><p>Browse the public types and method documentation for the published crate.</p><a class="card__link" href="https://docs.rs/vanilla-test">Open docs.rs →</a></article>
-                    <article class="card"><span class="card__label">Evidence</span><h3>Native and browser gates</h3><p>CI runs the unit suite and doctest natively, then runs the same unit suite as WebAssembly in Chrome.</p><a class="card__link" href="../testing/">Review testing →</a></article>
+                    <article class="card"><span class="card__label">Evidence</span><h3>Native and browser gates</h3><p>CI tests the native library and browser-build CLI, then uses that CLI to run the same library suite as WebAssembly in Chrome.</p><a class="card__link" href="../testing/">Review testing →</a></article>
                     <article class="card"><span class="card__label">Performance</span><h3>Dependency-free benchmark</h3><p>Reproduce the optimized lifecycle benchmark with Cargo and review the separate language lanes.</p><a class="card__link" href="../benchmark/">Review benchmarks →</a></article>
                 </div>
             </div>

@@ -167,7 +167,7 @@ npm run coverage:chrome</code></pre></div>
                         <table>
                             <thead><tr><th>Gate</th><th>Runtime</th><th>Evidence</th><th>Failure means</th></tr></thead>
                             <tbody>
-                                <tr><td>Rust unit + documentation tests</td><td>Rust 1.85 native</td><td>6 lifecycle/result/error/Unicode/thread-safety unit tests + 1 README doctest</td><td>The native Rust API or documented usage is broken.</td></tr>
+                                <tr><td>Rust native tests</td><td>Rust 1.85 native</td><td>6 lifecycle/result/error/Unicode/thread-safety library tests + 3 browser-build CLI tests + 1 README doctest</td><td>The native Rust API, browser builder, or documented usage is broken.</td></tr>
                                 <tr><td>Rust browser harness</td><td>Real Chrome WebAssembly</td><td>The same 6 unit tests compiled by Cargo with zero host imports; status <code>0</code> passes</td><td>The safe Rust implementation does not execute correctly on the minimal browser target.</td></tr>
                                 <tr><td>Rust package</td><td>Cargo package verifier</td><td>Explicit crate allowlist, dependency-free build, formatting, and warnings denied</td><td>The crates.io artifact or minimum-toolchain contract is broken.</td></tr>
                             </tbody>
@@ -175,8 +175,7 @@ npm run coverage:chrome</code></pre></div>
                     </div>
                     <div class="code-block"><pre><code>cargo fmt --check
 RUSTFLAGS="-D warnings" cargo test
-cargo test --release --lib \
-  --target wasm32-unknown-unknown --no-run
+cargo run --bin cargo-vanilla-test -- --browser
 cargo package</code></pre></div>
                     <div class="callout">
                         <strong>Count the Rust cases once.</strong>

@@ -67,14 +67,7 @@ jobs:
         run: cargo test
 
       - name: Build the same Rust tests for browsers
-        shell: bash
-        run: |
-          cargo test --release --lib --target wasm32-unknown-unknown --no-run
-          WASM_PATH="$(find target/wasm32-unknown-unknown/release/deps -maxdepth 1 -type f -name 'vanilla_test-*.wasm' -print -quit)"
-          test -n "$WASM_PATH"
-          mkdir rust-browser
-          cp "$WASM_PATH" rust-browser/vanilla-test-tests.wasm
-          cp rust/browser/index.html rust/browser/browser.js rust-browser/
+        run: cargo run --bin cargo-vanilla-test -- --browser --out-dir rust-browser
 
       - name: Run the Rust WebAssembly tests in Chrome
         shell: bash

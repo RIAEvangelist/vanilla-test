@@ -18,6 +18,13 @@ fn main() {
 
     run(cases);
     let mut durations: Vec<_> = (0..samples).map(|_| run(cases)).collect();
+    for (index, duration) in durations.iter().enumerate() {
+        println!(
+            "sample_{}_ms={:.3}",
+            index + 1,
+            duration.as_secs_f64() * 1_000.0
+        );
+    }
     durations.sort_unstable();
     let median = durations[durations.len() / 2];
     let seconds = median.as_secs_f64();
@@ -29,8 +36,8 @@ fn main() {
 }
 
 fn run(cases: usize) -> Duration {
-    let mut test = VanillaTest::new();
     let started = Instant::now();
+    let mut test = VanillaTest::new();
     for index in 0..cases {
         test.expects(&format!("case {index}")).unwrap();
         test.pass().unwrap();
