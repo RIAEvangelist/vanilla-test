@@ -148,12 +148,12 @@ The six rows below now use one timing contract, not merely the same logical work
 
 | Language/runtime | Verified workload | Median | Throughput |
 | --- | --- | ---: | ---: |
-| JavaScript · Node 24.18 | 1,000,000 passing cases across 1,000 suites, lifecycle + report | 2,589.836 ms | 386,125 cases/s |
-| JavaScript · Chrome 151 | The same 1,000,000-case browser workload | 2,074.900 ms | 481,951 cases/s |
-| Rust 1.85 · native optimized | The same logical 1,000,000-case workload, implemented in Rust | 251.664 ms | 3,973,552 cases/s |
-| Rust 1.85 · Chrome 151 WASM | The exact same Rust function as the native Rust row | 159.300 ms | 6,277,464 cases/s |
-| .NET 10.0.11 · native Release | The same logical 1,000,000-case workload, implemented in C# | 95.730 ms | 10,446,046 cases/s |
-| .NET 10.0.11 · Chrome 151 WASM | The exact same C# pipeline as the native C# row | 555.100 ms | 1,801,477 cases/s |
+| JavaScript · Node 24.18 | 1,000,000 passing cases across 1,000 suites, lifecycle + report | 2,312.566 ms | 432,420 cases/s |
+| JavaScript · Chrome 151 | The same 1,000,000-case browser workload | 1,676.700 ms | 596,410 cases/s |
+| Rust 1.85 · native optimized | The same logical 1,000,000-case workload, implemented in Rust | 257.576 ms | 3,882,349 cases/s |
+| Rust 1.85 · Chrome 151 WASM | The exact same Rust function as the native Rust row | 148.200 ms | 6,747,638 cases/s |
+| .NET 10.0.11 · native Release | The same logical 1,000,000-case workload, implemented in C# | 110.395 ms | 9,058,381 cases/s |
+| .NET 10.0.11 · Chrome 151 WASM | The exact same C# pipeline as the native C# row | 630.800 ms | 1,585,289 cases/s |
 
 All browser lanes reuse one initialized page/runtime and call a resolved runner entry; all native lanes reuse one initialized process. Every measured call recreates the logical workload state. The [JavaScript record](data/javascript-benchmark.json), [Rust record](data/rust-benchmark.json), and [C# record](data/csharp-benchmark.json) are generated together on one machine from one source commit and carry the same timing-contract ID. The older [JavaScript framework pipeline dataset](data/benchmarks.json) remains separate because it intentionally measures cold startup, coverage, report files, and teardown for within-JavaScript runner comparisons.
 

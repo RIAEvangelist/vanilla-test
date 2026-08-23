@@ -693,6 +693,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         'test:regression',
         'test:tooling',
         'benchmark',
+        'benchmark:languages',
         'benchmark:smoke',
         'benchmark:scale',
         'benchmark:charts',
@@ -720,10 +721,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(readme, /JavaScript · Node/);
     assert.match(readme, /Rust · browser/);
     assert.match(readme, /C# · browser/);
-    assert.match(readme, /95\.730 ms/);
-    assert.match(readme, /10,446,046 cases\/s/);
-    assert.match(readme, /555\.100 ms/);
-    assert.match(readme, /1,801,477 cases\/s/);
+    assert.match(readme, /six rows below now use one timing contract/i);
     assert.match(readme, /Multi-language releases/);
     assert.match(releaseWorkflow, /cargo metadata --no-deps --format-version 1/);
     assert.doesNotMatch(releaseWorkflow, /cargo pkgid/);

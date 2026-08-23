@@ -137,7 +137,11 @@ test('published language records were generated together with identical timing f
                 lane.result.medianCasesPerSecond,
                 Math.round(record.protocol.caseCount / (lane.result.medianMs / 1_000))
             );
-            assert.ok(readme.includes(`${lane.result.medianMs.toFixed(3)} ms`));
+            const median = lane.result.medianMs.toLocaleString('en-US', {
+                minimumFractionDigits: 3,
+                maximumFractionDigits: 3
+            });
+            assert.ok(readme.includes(`${median} ms`));
             assert.ok(readme.includes(`${lane.result.medianCasesPerSecond.toLocaleString('en-US')} cases/s`));
             assert.deepEqual({
                 contract: lane.timing.timingContractId,

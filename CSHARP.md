@@ -188,8 +188,8 @@ dotnet vanilla-test --browser --bench \
 
 | Runtime | Median | Throughput |
 | --- | ---: | ---: |
-| .NET 10.0.11 · native Release | 95.730 ms | 10,446,046 cases/s |
-| .NET 10.0.11 · Chrome 151 WebAssembly | 555.100 ms | 1,801,477 cases/s |
+| .NET 10.0.11 · native Release | 110.395 ms | 9,058,381 cases/s |
+| .NET 10.0.11 · Chrome 151 WebAssembly | 630.800 ms | 1,585,289 cases/s |
 
 The exact shared workload runs 1,000,000 globally named passing cases across 1,000 fresh suites. It includes the resolved runner-entry invocation, arithmetic and wrapping-checksum work, `Expects()` → `Pass()` → `Done()`, report materialization, per-suite checks, final aggregate validation, and any runtime-managed work triggered during the call. Both lanes initialize first, discard one warmup, and retain five samples. The browser resolves the managed export and reuses one .NET runtime while every measured call creates fresh workload state. This is the same measured boundary used by the JavaScript and Rust rows; startup, module loading, initial module compilation or instantiation, runtime initialization, coverage, memory probes, report encoding and file output, warmup, and teardown stay outside every timer. The [raw record](https://github.com/RIAEvangelist/vanilla-test/blob/main/data/csharp-benchmark.json) preserves both sample sets, runtime and browser provenance, exact source commit, and timing-contract ID. You can also [run the C# browser benchmark interactively](https://riaevangelist.github.io/vanilla-test/benchmark/#csharp-wasm-benchmark).
 
