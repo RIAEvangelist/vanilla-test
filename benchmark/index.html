@@ -140,9 +140,14 @@
                 <section aria-labelledby="csharp-benchmark-heading" data-language-content="csharp" hidden>
                     <div class="benchmark-heading"><div><p class="eyebrow">Optimized native C#</p><h2 id="csharp-benchmark-heading">Dependency-free .NET lifecycle</h2></div><p>.NET 10 · five measured samples</p></div>
                     <p>The C# harness performs one warmup, then records five raw samples while putting 100,000 uniquely named passing cases through suite construction, description formatting, <code>Expects()</code>, <code>Pass()</code>, and <code>Done()</code>. <code>Report()</code> is built and validated after the timed lifecycle boundary.</p>
+                    <div class="table-wrap"><table class="benchmark-table">
+                        <caption>C# native lifecycle benchmark on the recorded machine</caption>
+                        <thead><tr><th scope="col">Cases</th><th scope="col">Median</th><th scope="col">Median throughput</th><th scope="col">Package dependencies</th></tr></thead>
+                        <tbody><tr><td>100,000</td><td>28.841 ms</td><td>3,467,274 cases/s</td><td>0</td></tr></tbody>
+                    </table></div>
                     <div class="code-block"><pre><code>dotnet run --project dotnet/benchmarks/VanillaTest.Benchmarks -c Release -- 100000 5</code></pre></div>
-                    <div class="callout"><strong>Publish only a clean, anchored run.</strong><p>The numeric record is added after the implementation commit is clean and identified. This is a native .NET lifecycle protocol, not a ranking against JavaScript pipelines or optimized Rust.</p></div>
-                    <p><a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/dotnet/benchmarks/VanillaTest.Benchmarks/Program.cs">Inspect the exact C# harness.</a></p>
+                    <div class="callout"><strong>Read this result inside its own protocol.</strong><p>The record is anchored to the clean implementation commit and includes every raw sample. This is a native .NET lifecycle result, not a ranking against JavaScript pipelines or optimized Rust.</p></div>
+                    <p><a href="../data/csharp-benchmark.json">Download the C# benchmark record.</a> <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/dotnet/benchmarks/VanillaTest.Benchmarks/Program.cs">Inspect the exact C# harness.</a></p>
                 </section>
 
                 <section aria-labelledby="method-heading" data-language-content="javascript">
@@ -231,7 +236,7 @@
                     <li>Report built and validated</li>
                     <li>Zero runtime dependencies</li>
                 </ul>
-                <p>Use the commit-anchored record for results, runtime, and machine provenance.</p>
+                <p><a href="../data/csharp-benchmark.json">Download exact C# provenance.</a></p>
             </aside>
         </div>
     </main>

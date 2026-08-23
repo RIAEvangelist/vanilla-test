@@ -196,7 +196,7 @@ dotnet vanilla-test --browser \
                     <div class="code-block"><pre><code>dotnet run \
   --project dotnet/benchmarks/VanillaTest.Benchmarks/VanillaTest.Benchmarks.csproj \
   --configuration Release -- 100000 5</code></pre></div>
-                    <p>The first number is the case count and the second is the measured sample count. The harness warms up once and validates the report after each timed lifecycle run. Publication is pending, so this site does not present a C# timing or throughput figure.</p>
+                    <p>The first number is the case count and the second is the measured sample count. The harness warms up once and validates the report after each timed lifecycle run. The published .NET 10 Release record has a 28.841 ms median for 100,000 cases; <a href="../../data/csharp-benchmark.json">inspect its five raw samples and provenance</a>.</p>
                 </section>
             </article>
 

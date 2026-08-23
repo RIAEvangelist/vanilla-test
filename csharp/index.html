@@ -96,8 +96,8 @@ dotnet vanilla-test --browser</code></pre></div>
                     <p>Stable MSTest 4.3.3 does not provide the Microsoft.Testing.Platform browser path this lane requires. The tool does not run MTP. It generates a compact reflection host for public, parameterless <code>[TestMethod]</code> methods and leaves full adapter services on the native path.</p>
                 </div>
                 <div class="callout">
-                    <strong>No C# benchmark claim yet.</strong>
-                    <p>A reproducible Release harness exists, but the C# benchmark record is pending publication. This documentation intentionally reports no timing or throughput number until a provenance-bearing dataset is published.</p>
+                    <strong>Commit-anchored native benchmark.</strong>
+                    <p>The .NET 10 Release harness recorded a 28.841 ms median for 100,000 uniquely named passing cases, or 3,467,274 cases/s. <a href="../data/csharp-benchmark.json">Inspect every sample and the exact source/runtime provenance.</a></p>
                 </div>
             </div>
         </section>

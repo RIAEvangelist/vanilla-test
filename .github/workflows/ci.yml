@@ -723,7 +723,7 @@ jobs:
           cp example/index.html example/basic.js _site/example/
           cp example/img/vanilla-test-*-v2.png _site/example/img/
           cp assets/ansi-console.js assets/site.css assets/site.js assets/og.png assets/benchmark-core-scaling.svg assets/benchmark-native-pipelines.svg _site/assets/
-          cp data/status.json data/benchmarks.json data/scaling.json data/rust-benchmark.json _site/data/
+          cp data/status.json data/benchmarks.json data/scaling.json data/rust-benchmark.json data/csharp-benchmark.json _site/data/
           cp badges/*.json _site/badges/
           cp index.js _site/
           cp node_modules/ansi-colors-es6/index.js _site/node_modules/ansi-colors-es6/
@@ -732,9 +732,6 @@ jobs:
           cp --recursive coverage/chrome _site/reports/chrome
           cp --recursive rust-coverage/. _site/reports/rust/
           cp --recursive csharp-coverage/. _site/reports/csharp/
-          if [[ -f data/csharp-benchmark.json ]]; then
-            cp data/csharp-benchmark.json _site/data/
-          fi
 
           test -f _site/index.html
           test -f _site/javascript/index.html
@@ -779,6 +776,7 @@ jobs:
           test -f _site/data/benchmarks.json
           test -f _site/data/scaling.json
           test -f _site/data/rust-benchmark.json
+          test -f _site/data/csharp-benchmark.json
           test -f _site/example/index.html
           test -f _site/example/basic.js
           test -f _site/example/img/vanilla-test-chrome-v2.png
@@ -795,9 +793,6 @@ jobs:
           test -f _site/reports/rust/lcov.info
           test -f _site/reports/csharp/coverage-summary.json
           test -f _site/reports/csharp/coverage.cobertura.xml
-          if [[ -f data/csharp-benchmark.json ]]; then
-            test -f _site/data/csharp-benchmark.json
-          fi
           test -f _site/node_modules/ansi-colors-es6/index.js
           test -f _site/node_modules/strong-type/index.js
 

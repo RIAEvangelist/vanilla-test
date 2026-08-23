@@ -513,6 +513,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         csharpToolTemplates,
         csharpBenchmarkProject,
         csharpBenchmarkProgram,
+        csharpBenchmarkSource,
         csharpCoverageScript,
         dotnetSolution,
         globalJson
@@ -536,6 +537,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         fs.readFile(path.join(projectRoot, 'dotnet', 'tools', 'VanillaTest.Tool', 'BrowserTemplates.cs'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'dotnet', 'benchmarks', 'VanillaTest.Benchmarks', 'VanillaTest.Benchmarks.csproj'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'dotnet', 'benchmarks', 'VanillaTest.Benchmarks', 'Program.cs'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'data', 'csharp-benchmark.json'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'dotnet', 'scripts', 'build-coverage-report.js'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'dotnet', 'VanillaTest.slnx'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'global.json'), 'utf8')
@@ -544,6 +546,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     const cliDocumentation = `${javascriptReadme}\n${cli}`;
     const site = `${home}\n${javascript}\n${rust}\n${csharp}\n${rustBrowser}\n${csharpBrowser}\n${rustApi}\n${csharpApi}\n${rustGuide}\n${csharpGuide}\n${rustExample}\n${csharpExample}\n${rustCoverage}\n${csharpCoverage}\n${guide}\n${example}\n${api}\n${playground}\n${cli}\n${testing}\n${benchmark}\n${coverage}`;
     const rustBenchmark = JSON.parse(rustBenchmarkSource);
+    const csharpBenchmark = JSON.parse(csharpBenchmarkSource);
     const navigationPages = [
         { page: home, current: 'Overview', prefix: './' },
         { page: javascript, current: 'JavaScript' },
@@ -702,6 +705,8 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(readme, /JavaScript · Node/);
     assert.match(readme, /Rust · browser/);
     assert.match(readme, /C# · browser/);
+    assert.match(readme, /28\.841 ms/);
+    assert.match(readme, /3,467,274 cases\/s/);
     assert.match(readme, /Multi-language releases/);
     assert.match(releaseWorkflow, /cargo metadata --no-deps --format-version 1/);
     assert.doesNotMatch(releaseWorkflow, /cargo pkgid/);
@@ -937,6 +942,25 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(csharpBenchmarkProgram, /100_000/);
     assert.match(csharpBenchmarkProgram, /Stopwatch\.GetTimestamp\(\)/);
     assert.match(csharpBenchmarkProgram, /TestResult result = test\.Report\(\)/);
+    assert.equal(csharpBenchmark.schemaVersion, 1);
+    assert.equal(csharpBenchmark.publishable, true);
+    assert.equal(csharpBenchmark.source.packageVersion, '2.1.0');
+    assert.match(csharpBenchmark.source.commit, /^[0-9a-f]{40}$/);
+    assert.equal(csharpBenchmark.source.dirty, false);
+    assert.equal(csharpBenchmark.protocol.id, 'csharp-native-lifecycle-v1');
+    assert.equal(csharpBenchmark.protocol.cases, 100_000);
+    assert.equal(csharpBenchmark.protocol.warmups, 1);
+    assert.equal(csharpBenchmark.protocol.measuredSamples, 5);
+    assert.equal(csharpBenchmark.protocol.configuration, 'Release');
+    assert.equal(csharpBenchmark.protocol.targetFramework, 'net10.0');
+    assert.equal(csharpBenchmark.machine.dotnet.sdk, '10.0.400');
+    assert.equal(csharpBenchmark.machine.dotnet.runtime, '10.0.11');
+    assert.equal(csharpBenchmark.samplesMs.length, 5);
+    assert.ok(csharpBenchmark.samplesMs.every((sample) => Number.isFinite(sample) && sample > 0));
+    assert.equal([...csharpBenchmark.samplesMs].sort((left, right) => left - right)[2], csharpBenchmark.result.medianMs);
+    assert.equal(csharpBenchmark.result.medianCasesPerSecond, 3_467_274);
+    assert.match(benchmark, /data\/csharp-benchmark\.json/);
+    assert.match(ciWorkflow, /data\/csharp-benchmark\.json/);
     assert.match(csharpCoverageScript, /C# .* coverage/);
     assert.match(csharpCoverageScript, /expected 100%/);
     for (const project of [

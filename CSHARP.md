@@ -182,7 +182,7 @@ dotnet run \
   --configuration Release -- 100000 5
 ```
 
-It performs one warmup, records five measured samples by default, times suite construction plus unique-description formatting and `Expects()` → `Pass()` → `Done()`, and validates the sealed result outside the timed boundary. The C# benchmark is pending publication; no C# timing or throughput number is claimed yet.
+It performs one warmup, records five measured samples by default, times suite construction plus unique-description formatting and `Expects()` → `Pass()` → `Done()`, and validates the sealed result outside the timed boundary. The clean commit-anchored .NET 10 Release run recorded a 28.841 ms median, or 3,467,274 cases/s. The [raw record](https://github.com/RIAEvangelist/vanilla-test/blob/main/data/csharp-benchmark.json) preserves all samples, the exact source commit, SDK/runtime, machine, and protocol; compare it only within this C# lane.
 
 ## Tool options
 
