@@ -261,6 +261,7 @@ function enableLanguageSwitchers() {
                 }
             });
         }
+        select('javascript');
         selectHashLanguage();
         addEventListener('hashchange', selectHashLanguage);
     }

@@ -675,6 +675,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(siteScript, /element\.hidden = element\.dataset\.languageContent !== language/);
     assert.match(siteScript, /link\.setAttribute\('href', link\.getAttribute\(`data-language-href-\$\{language\}`\) \?\? javascriptHref\)/);
     assert.match(siteScript, /return id \? document\.getElementById\(id\) : null/);
+    assert.match(siteScript, /select\('javascript'\);\s+selectHashLanguage\(\);/);
     assert.match(siteScript, /addEventListener\('hashchange', selectHashLanguage\)/);
     assert.match(siteScript, /requestAnimationFrame\(\(\) => target\.scrollIntoView\(\)\)/);
     assert.match(siteScript, /history\.replaceState\(null, '', `\$\{location\.pathname\}\$\{location\.search\}`\)/);
