@@ -4,6 +4,15 @@ const provenance = document.querySelector('[data-benchmark-provenance]');
 const scalingState = document.querySelector('[data-scaling-state]');
 const scalingProvenance = document.querySelector('[data-scaling-provenance]');
 const scalingBody = document.querySelector('[data-scaling-points]');
+const rustState = document.querySelector('[data-rust-benchmark-state]');
+const rustResults = document.querySelector('[data-rust-benchmark-results]');
+const rustLive = {
+    button: document.querySelector('[data-rust-wasm-benchmark-run]'),
+    state: document.querySelector('[data-rust-wasm-benchmark-state]'),
+    samples: document.querySelector('[data-rust-wasm-benchmark-samples]'),
+    median: document.querySelector('[data-rust-wasm-benchmark-median]'),
+    throughput: document.querySelector('[data-rust-wasm-benchmark-throughput]')
+};
 const dialog = document.querySelector('[data-source-dialog]');
 const sourceCode = dialog?.querySelector('[data-source-code]');
 const sourceTitle = dialog?.querySelector('[data-source-title]');
@@ -11,6 +20,9 @@ const sourceStatus = dialog?.querySelector('[data-source-status]');
 const sourceLink = dialog?.querySelector('[data-source-github]');
 let benchmark;
 let currentSource = '';
+let rustBenchmarkPromise;
+let rustWasmModulePromise;
+let rustWasmRunPromise;
 
 function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -27,6 +39,16 @@ function duration(milliseconds) {
 function throughput(value) {
     if (!Number.isFinite(value)) return '—';
     return `${Math.round(value).toLocaleString()} /s`;
+}
+
+function preciseDuration(milliseconds) {
+    if (!Number.isFinite(milliseconds)) return '—';
+    return `${milliseconds.toFixed(3)} ms`;
+}
+
+function casesPerSecond(value) {
+    if (!Number.isFinite(value)) return '—';
+    return `${Math.round(value).toLocaleString()} cases/s`;
 }
 
 function bytes(value) {
@@ -111,6 +133,142 @@ function renderScaling(value) {
     }
 }
 
+function validateRustBenchmark(value) {
+    const protocol = value?.protocol;
+    if (value?.schemaVersion !== 2 || !protocol || !value.source || !value.lanes) {
+        throw new Error('Rust benchmark data has an unsupported schema.');
+    }
+    if (protocol.caseCount !== 1_000_000 || protocol.batchSize !== 1_000
+        || protocol.batchCount !== 1_000 || protocol.warmups !== 1
+        || protocol.measuredSamples !== 5) {
+        throw new Error('Rust benchmark data does not describe the one-million-case protocol.');
+    }
+    for (const name of ['native', 'browser']) {
+        const lane = value.lanes[name];
+        if (!lane || !Array.isArray(lane.samplesMs)
+            || lane.samplesMs.length !== protocol.measuredSamples
+            || lane.samplesMs.some((sample) => !Number.isFinite(sample) || sample <= 0)
+            || !Number.isFinite(lane.result?.medianMs) || lane.result.medianMs <= 0
+            || !Number.isFinite(lane.result?.medianCasesPerSecond)
+            || lane.result.medianCasesPerSecond <= 0) {
+            throw new Error(`Rust ${name} benchmark data is incomplete.`);
+        }
+        const sorted = [...lane.samplesMs].sort((left, right) => left - right);
+        if (sorted[Math.floor(sorted.length / 2)] !== lane.result.medianMs) {
+            throw new Error(`Rust ${name} benchmark median does not match its raw samples.`);
+        }
+    }
+    return value;
+}
+
+function loadRustBenchmark() {
+    rustBenchmarkPromise ??= fetch('../data/rust-benchmark.json', { cache: 'no-store' })
+        .then((response) => {
+            if (!response.ok) throw new Error(`Rust benchmark data request returned ${response.status}.`);
+            return response.json();
+        })
+        .then(validateRustBenchmark);
+    return rustBenchmarkPromise;
+}
+
+function rustRuntimeLabel(name, value, lane) {
+    if (lane.runtime?.label) return lane.runtime.label;
+    const version = lane.runtime?.rustc?.version ?? value.machine?.rustc?.version ?? '1.85';
+    if (name === 'native') return `Rust ${version} · native optimized`;
+    const browser = typeof lane.runtime?.browser === 'string'
+        ? lane.runtime.browser
+        : lane.runtime?.browser?.product ?? lane.runtime?.browser?.name ?? 'browser';
+    return `Rust ${version} · ${browser} WASM`;
+}
+
+function renderRustBenchmark(value) {
+    rustResults?.replaceChildren();
+    for (const name of ['native', 'browser']) {
+        const lane = value.lanes[name];
+        const row = document.createElement('tr');
+        const runtime = document.createElement('th');
+        runtime.scope = 'row';
+        runtime.textContent = rustRuntimeLabel(name, value, lane);
+        const workload = element(
+            'td',
+            '',
+            `${value.protocol.caseCount.toLocaleString()} cases · ${value.protocol.batchCount.toLocaleString()} suites`
+        );
+        const samples = element('td', '', lane.samplesMs.map((sample) => preciseDuration(sample)).join(', '));
+        const median = element('td', 'metric-value', preciseDuration(lane.result.medianMs));
+        const rate = element('td', '', casesPerSecond(lane.result.medianCasesPerSecond));
+        row.append(runtime, workload, samples, median, rate);
+        rustResults?.append(row);
+    }
+    const generated = new Date(value.generatedAt);
+    const commit = value.source.commit?.slice(0, 12) ?? 'unknown';
+    if (rustState) {
+        rustState.textContent = `${value.publishable ? 'Verified publishable run' : 'Preview run'} · ${generated.toLocaleString()} · commit ${commit}`;
+    }
+}
+
+function rustSample(module) {
+    const instance = new WebAssembly.Instance(module);
+    const main = instance.exports.main;
+    if (typeof main !== 'function') throw new TypeError('Rust benchmark main() is not exported.');
+    const started = performance.now();
+    const status = main();
+    const elapsed = performance.now() - started;
+    if (status !== 0) throw new Error(`Rust benchmark returned status ${status}.`);
+    if (!Number.isFinite(elapsed) || elapsed <= 0) throw new Error('Rust benchmark returned an invalid duration.');
+    return elapsed;
+}
+
+function compileRustBenchmark() {
+    rustWasmModulePromise ??= WebAssembly.compileStreaming(
+        fetch('../rust/browser/vanilla-test-benchmark.wasm', { cache: 'no-store' })
+    );
+    return rustWasmModulePromise;
+}
+
+function setRustLiveState(state, message) {
+    document.documentElement.dataset.rustWasmBenchmark = state;
+    if (rustLive.state) rustLive.state.textContent = message;
+}
+
+async function executeRustBenchmark() {
+    const data = await loadRustBenchmark();
+    const module = await compileRustBenchmark();
+    for (let index = 0; index < data.protocol.warmups; index += 1) rustSample(module);
+    const samples = [];
+    for (let index = 0; index < data.protocol.measuredSamples; index += 1) {
+        samples.push(rustSample(module));
+    }
+    const sorted = [...samples].sort((left, right) => left - right);
+    const median = sorted[Math.floor(sorted.length / 2)];
+    const rate = data.protocol.caseCount / (median / 1_000);
+    if (rustLive.samples) rustLive.samples.textContent = samples.map((sample) => preciseDuration(sample)).join(', ');
+    if (rustLive.median) rustLive.median.textContent = preciseDuration(median);
+    if (rustLive.throughput) rustLive.throughput.textContent = casesPerSecond(rate);
+    setRustLiveState('passed', `Passed · ${data.protocol.caseCount.toLocaleString()} Rust cases · status 0 for one warmup and five measured samples.`);
+}
+
+function runRustBenchmark() {
+    if (rustWasmRunPromise) return rustWasmRunPromise;
+    setRustLiveState('running', 'Running one warmup and five measured samples…');
+    if (rustLive.button) {
+        rustLive.button.disabled = true;
+        rustLive.button.setAttribute('aria-busy', 'true');
+    }
+    rustWasmRunPromise = executeRustBenchmark()
+        .catch((error) => {
+            setRustLiveState('failed', `Failed · ${error?.message || String(error)}`);
+        })
+        .finally(() => {
+            if (rustLive.button) {
+                rustLive.button.disabled = false;
+                rustLive.button.removeAttribute('aria-busy');
+            }
+            rustWasmRunPromise = undefined;
+        });
+    return rustWasmRunPromise;
+}
+
 async function loadSource(pathname) {
     sourceTitle.textContent = pathname;
     sourceCode.textContent = 'Loading source…';
@@ -189,3 +347,23 @@ try {
     row.append(cell);
     scalingBody?.replaceChildren(row);
 }
+
+void loadRustBenchmark()
+    .then(renderRustBenchmark)
+    .catch((error) => {
+        if (rustState) rustState.textContent = `Rust benchmark data unavailable: ${error?.message || error}`;
+        const row = document.createElement('tr');
+        const cell = element('td', '', 'No verified native and browser Rust data is available yet.');
+        cell.colSpan = 5;
+        row.append(cell);
+        rustResults?.replaceChildren(row);
+    });
+
+rustLive.button?.addEventListener('click', () => void runRustBenchmark());
+
+function runHashRustBenchmark() {
+    if (location.hash === '#rust-wasm-benchmark') void runRustBenchmark();
+}
+
+runHashRustBenchmark();
+addEventListener('hashchange', runHashRustBenchmark);

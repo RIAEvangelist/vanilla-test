@@ -168,24 +168,25 @@ npm run coverage:chrome</code></pre></div>
 
                 <section id="rust-tests" data-language-content="rust" hidden>
                     <h2>Rust native + browser topology</h2>
-                    <p>Rust's six focused unit tests live once in <code>src/lib.rs</code>. Native Cargo runs them with full names and diagnostics; the browser deploy runs declarative site checks and its WebAssembly delivery contract, compiles that exact libtest harness to <code>wasm32-unknown-unknown</code>, and calls its safe exported <code>main()</code> once in real Chrome.</p>
+                    <p>Rust's six focused <code>#[test]</code> functions live once in <code>src/lib.rs</code>. Native Cargo runs them with full names and diagnostics. The browser compiles those exact same six functions to <code>wasm32-unknown-unknown</code>; a separate host adapter performs passive rendered-text and delivery checks before calling the safe exported harness <code>main()</code> once in real Chrome.</p>
                     <div class="table-wrap">
                         <table>
                             <thead><tr><th>Gate</th><th>Runtime</th><th>Evidence</th><th>Failure means</th></tr></thead>
                             <tbody>
                                 <tr><td>Rust native tests</td><td>Rust 1.85 native</td><td>6 lifecycle/result/error/Unicode/thread-safety library tests + 3 browser-build CLI tests + 1 README doctest</td><td>The native Rust API, browser builder, or documented usage is broken.</td></tr>
-                                <tr><td>Rust browser harness</td><td>Real Chrome WebAssembly</td><td>Visible browser/site-delivery checks plus 1 aggregate check that executes the same 6 unit tests with zero host imports; status <code>0</code> passes</td><td>The browser page, WASM delivery, safe export, or Rust implementation is broken.</td></tr>
+                                <tr><td>Rust browser harness</td><td>Real Chrome WebAssembly</td><td>Passive rendered-text/delivery checks plus 1 aggregate check that executes the same 6 unit tests with zero host imports; status <code>0</code> passes</td><td>The browser page, WASM delivery, safe export, or Rust implementation is broken.</td></tr>
                                 <tr><td>Rust package</td><td>Cargo package verifier</td><td>Explicit crate allowlist, dependency-free build, formatting, and warnings denied</td><td>The crates.io artifact or minimum-toolchain contract is broken.</td></tr>
                             </tbody>
                         </table>
                     </div>
+                    <p>The six focused Rust functions collectively cover the shared lifecycle/report behavior: exact unique descriptions and numbering, one active case, active-case guards, pass/fail recording, repeated same and opposing decisions with first-decision wins, undecided failure, reporting preconditions, ordered results, empty and nonempty cached reports, finality, and suite isolation. Rust's <code>&amp;str</code> and borrowed result types enforce several JavaScript runtime checks at compile time; typed errors, Unicode isolation, and <code>Send</code>/<code>Sync</code> are Rust-specific guarantees.</p>
                     <div class="code-block"><pre><code>cargo fmt --check
 RUSTFLAGS="-D warnings" cargo test
 cargo run --bin cargo-vanilla-test -- --browser
 cargo package</code></pre></div>
                     <div class="callout">
                         <strong>Count the Rust cases once.</strong>
-                        <p>Native and WASM are two executions of the same six unit tests, not twelve unique tests. Browser-side delivery checks execute once in that lane, and the final row is explicitly the aggregate Rust harness result. Native Cargo also runs the separate README doctest and remains the detailed diagnostic host.</p>
+                        <p>Native and WASM are two executions of the same six unit tests, not twelve unique tests. The zero-import Rust module cannot call JavaScript or the DOM; JavaScript validators, events, console/ANSI behavior, helpers, functions, and direct DOM interactions remain in the JavaScript lane. Browser-side passive page and delivery checks execute once in the host adapter, and native Cargo remains the detailed diagnostic path.</p>
                     </div>
                     <div class="actions">
                         <a class="button" href="../rust/browser/">Run the Rust suite in this browser</a>

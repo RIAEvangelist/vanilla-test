@@ -103,6 +103,8 @@ cargo vanilla-test --browser
 
 The Cargo subcommand builds the current package's existing library tests and emits `dist/vanilla-test/` with the WASM harness and static loader. That page checks its visible browser UI, canonical `wasm32-unknown-unknown` target label, artifact response, WASM MIME type, streaming instantiation, and `main()` export before calling the generated Rust harness once. Every check appears on-page and in DevTools. Pass `--page tests/browser.html` to use a compatible site page whose marked visible-text checks run alongside the Rust harness. A zero harness status passes; a panic or nonzero status fails. Native `cargo test` prints the individual Rust names and assertion diagnostics because the bare browser target has no stdout. [Run and inspect the current Rust browser example](https://riaevangelist.github.io/vanilla-test/rust/browser/).
 
+Boundary: Rust WASM runs Rust tests; the JavaScript host performs passive rendered-text and delivery checks. The zero-import Rust module cannot call JavaScript functions or the DOM. Test JavaScript functions in the JavaScript lane; this Rust browser path can only observe text they rendered before its adapter started.
+
 ### C#
 
 ```csharp
@@ -141,26 +143,29 @@ The JavaScript package deliberately keeps its runtime validation and ANSI render
 
 ## Benchmarks
 
-Benchmarks are separate by language and protocol. They describe observed work on one recorded machine; they are not a claim that unlike runtimes or workloads are interchangeable.
+The four rows below use the same logical protocol in their own language: 1,000,000 globally named passing cases across 1,000 fresh suites, the same arithmetic and wrapping checksum, every lifecycle call, report materialization and validation, one warmup, and five measured samples. Native Rust and Rust browser WASM call the exact same Rust function.
 
 | Language/runtime | Verified workload | Median | Throughput |
 | --- | --- | ---: | ---: |
 | JavaScript · Node 24.18 | 1,000,000 passing cases across 1,000 suites, lifecycle + report | 2,589.836 ms | 386,125 cases/s |
 | JavaScript · Chrome 151 | The same 1,000,000-case browser workload | 2,074.900 ms | 481,951 cases/s |
-| Rust 1.85 · native optimized | 100,000 uniquely named passing cases, lifecycle timed and report validated | 13.278 ms | 7,531,368 cases/s |
-| C# · .NET 10 native Release | 100,000 uniquely named passing cases, lifecycle timed and report validated | 28.841 ms | 3,467,274 cases/s |
+| Rust 1.85 · native optimized | The same logical 1,000,000-case workload, implemented in Rust | 251.664 ms | 3,973,552 cases/s |
+| Rust 1.85 · Chrome 151 WASM | The exact same Rust function as the native Rust row | 159.300 ms | 6,277,464 cases/s |
 
-The JavaScript figures are five-sample medians from the [published native-pipeline dataset](data/benchmarks.json), including exact runtime, memory, source, and machine provenance. The Rust and C# figures are separate five-sample medians after one warmup on the same Intel Core Ultra 9 275HX machine. Their [Rust record](data/rust-benchmark.json) and [C# record](data/csharp-benchmark.json) preserve raw samples, exact runtime and source-commit provenance, the timed boundary, and post-timer report validation.
+The JavaScript and Rust results remain separate runtime measurements: JavaScript host startup, coverage, and report-file phases are not part of the Rust boundary, while safe bare WASM keeps Rust's final aggregate validation inside each timed `main()`. The [JavaScript dataset](data/benchmarks.json) and [Rust record](data/rust-benchmark.json) preserve raw samples, exact runtime and source provenance, and timing boundaries.
+
+C# currently retains its separate native 100,000-case protocol: .NET 10 Release measured **28.841 ms** and **3,467,274 cases/s**. Its [C# record](data/csharp-benchmark.json) keeps that result out of the aligned million-case comparison.
 
 Reproduce them independently:
 
 ```sh
 npm run benchmark
-cargo bench --bench lifecycle -- 100000 5
+cargo bench --bench lifecycle
+cargo vanilla-test --browser --bench lifecycle
 dotnet run --project dotnet/benchmarks/VanillaTest.Benchmarks -c Release -- 100000 5
 ```
 
-See [benchmark methodology and raw JavaScript samples](benchmark/README.md), the [raw Rust record](data/rust-benchmark.json), the [raw C# record](data/csharp-benchmark.json), the [C# benchmark harness](dotnet/benchmarks/VanillaTest.Benchmarks/Program.cs), and the [benchmark site](https://riaevangelist.github.io/vanilla-test/benchmark/). Results should be compared within a lane and protocol, not used as a cross-language contest.
+See [benchmark methodology and raw JavaScript samples](benchmark/README.md), the [raw Rust record](data/rust-benchmark.json), the [raw C# record](data/csharp-benchmark.json), the [C# benchmark harness](dotnet/benchmarks/VanillaTest.Benchmarks/Program.cs), and the [benchmark site](https://riaevangelist.github.io/vanilla-test/benchmark/). Aligned workloads make the work auditable; runtime differences still make this evidence, not a language contest.
 
 ## Test and support evidence
 
@@ -169,7 +174,7 @@ See [benchmark methodology and raw JavaScript samples](benchmark/README.md), the
 | JavaScript · Node | 45 shared-core cases; 41 tooling cases; packed npm install/import/CLI smoke | Node 22.12 and Node 24 jobs |
 | JavaScript · browser | The same 45 shared-core cases in real Chrome; independent 100% native V8 gates | Chrome coverage job and live browser page |
 | Rust · native | 6 library tests + 3 browser-build CLI tests + 1 doctest; LLVM region/line/function coverage; formatting; warning denial; package verification | Rust 1.85 job and [Rust coverage report](https://riaevangelist.github.io/vanilla-test/rust/coverage/) |
-| Rust · browser | Visible browser/site-delivery checks plus one aggregate check that executes the same 6 Rust unit tests as a zero-import WASM harness in real Chrome | Rust browser artifact, on-page result list, DevTools output, and live browser example |
+| Rust · browser | Passive rendered-text/delivery checks plus one aggregate check that executes the same 6 Rust unit tests as a zero-import WASM harness in real Chrome | Rust browser artifact, on-page result list, DevTools output, and live browser example |
 | C# · native | 6 shared library tests + 3 browser-tool tests; 100% native line and branch gates; clean library/tool package smoke | .NET 10 test and package job plus [C# coverage](https://riaevangelist.github.io/vanilla-test/csharp/coverage/) |
 | C# · browser | The same 6 parameterless MSTest methods plus 5 visible page/AppBundle checks in real Chrome | Complete AppBundle artifact, on-page and console output, and [live browser example](https://riaevangelist.github.io/vanilla-test/csharp/browser/) |
 

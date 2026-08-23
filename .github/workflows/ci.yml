@@ -102,8 +102,8 @@ jobs:
       - name: Run README doctest
         run: cargo test --doc
 
-      - name: Build the same Rust tests for browsers
-        run: cargo run --bin cargo-vanilla-test -- --browser --out-dir rust-browser
+      - name: Build the same Rust tests and lifecycle benchmark for browsers
+        run: cargo run --bin cargo-vanilla-test -- --browser --bench lifecycle --out-dir rust-browser
 
       - name: Run the Rust WebAssembly tests in Chrome
         shell: bash
@@ -138,11 +138,13 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload Rust browser tests
+      - name: Upload Rust browser tests and benchmark
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: rust-browser-tests
-          path: rust-browser/vanilla-test-tests.wasm
+          path: |
+            rust-browser/vanilla-test-tests.wasm
+            rust-browser/vanilla-test-benchmark.wasm
           if-no-files-found: error
           retention-days: 14
 
@@ -699,7 +701,7 @@ jobs:
           cp index.html _site/
           cp javascript/index.html _site/javascript/
           cp rust/index.html _site/rust/
-          cp rust/browser/index.html rust/browser/browser.js rust-browser/vanilla-test-tests.wasm _site/rust/browser/
+          cp rust/browser/index.html rust/browser/browser.js rust-browser/vanilla-test-tests.wasm rust-browser/vanilla-test-benchmark.wasm _site/rust/browser/
           cp rust/api/index.html _site/rust/api/
           cp rust/example/index.html _site/rust/example/
           cp rust/guide/index.html _site/rust/guide/
@@ -739,6 +741,7 @@ jobs:
           test -f _site/rust/browser/index.html
           test -f _site/rust/browser/browser.js
           test -f _site/rust/browser/vanilla-test-tests.wasm
+          test -f _site/rust/browser/vanilla-test-benchmark.wasm
           test -f _site/rust/api/index.html
           test -f _site/rust/example/index.html
           test -f _site/rust/guide/index.html
@@ -795,6 +798,29 @@ jobs:
           test -f _site/reports/csharp/coverage.cobertura.xml
           test -f _site/node_modules/ansi-colors-es6/index.js
           test -f _site/node_modules/strong-type/index.js
+
+      - name: Run the interactive Rust WebAssembly benchmark in real Chrome
+        shell: bash
+        run: |
+          CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || true)"
+          test -n "$CHROME_PATH"
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory _site > "$RUNNER_TEMP/rust-benchmark-server.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for ATTEMPT in {1..50}; do
+            if curl --silent --fail http://127.0.0.1:4175/ > /dev/null; then break; fi
+            if [[ "$ATTEMPT" == 50 ]]; then exit 1; fi
+            sleep 0.1
+          done
+          "$CHROME_PATH" \
+            --headless=new \
+            --no-sandbox \
+            --disable-gpu \
+            --disable-dev-shm-usage \
+            --virtual-time-budget=30000 \
+            --dump-dom \
+            http://127.0.0.1:4175/benchmark/#rust-wasm-benchmark > "$RUNNER_TEMP/rust-wasm-benchmark-result.html"
+          grep --fixed-strings --quiet 'data-rust-wasm-benchmark="passed"' "$RUNNER_TEMP/rust-wasm-benchmark-result.html"
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6

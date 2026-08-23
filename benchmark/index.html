@@ -48,7 +48,7 @@
             </div>
             <p class="eyebrow">Auditable performance evidence</p>
             <h1>Benchmarks stay inside their language lanes.</h1>
-            <p class="lede">JavaScript measures core scaling plus one million cases through Node and real-Chrome pipelines. Rust and C# each measure their optimized native lifecycle with a dependency-free harness. Every lane publishes its own boundary and provenance; unlike workloads are never collapsed into one leaderboard.</p>
+            <p class="lede">JavaScript measures core scaling plus one million cases through Node and real-Chrome pipelines. Rust runs the same one-million-case Rust harness natively and as browser WebAssembly. C# measures its optimized native lifecycle separately. Every lane publishes its own boundary and provenance; unlike workloads are never collapsed into one leaderboard.</p>
             <ul class="pill-row" aria-label="JavaScript benchmark protocol summary" data-language-content="javascript">
                 <li class="pill">250–16,000 core cases</li>
                 <li class="pill">1,000,000 pipeline cases</li>
@@ -56,10 +56,11 @@
                 <li class="pill">5 measured samples</li>
             </ul>
             <ul class="pill-row" aria-label="Rust benchmark protocol summary" data-language-content="rust" hidden>
-                <li class="pill">100,000 Rust cases</li>
+                <li class="pill">1,000,000 Rust cases</li>
+                <li class="pill">1,000 × 1,000 suites</li>
+                <li class="pill">Native + browser WASM</li>
                 <li class="pill">1 warmup</li>
                 <li class="pill">5 measured samples</li>
-                <li class="pill">0 dependencies</li>
             </ul>
             <ul class="pill-row" aria-label="C# benchmark protocol summary" data-language-content="csharp" hidden>
                 <li class="pill">100,000 C# cases</li>
@@ -126,15 +127,33 @@
                 </section>
 
                 <section aria-labelledby="rust-benchmark-heading" data-language-content="rust" hidden>
-                    <div class="benchmark-heading"><div><p class="eyebrow">Optimized native Rust</p><h2 id="rust-benchmark-heading">Dependency-free lifecycle</h2></div><p>Rust 1.85 · five measured samples</p></div>
-                    <p>The Rust harness performs one warmup, then records five raw samples while putting 100,000 uniquely named passing cases through suite construction, description formatting, <code>expects()</code>, <code>pass()</code>, and <code>done()</code>. The sealed report is built and validated after the timed lifecycle boundary.</p>
+                    <div class="benchmark-heading"><div><p class="eyebrow">Native Rust + browser WebAssembly</p><h2 id="rust-benchmark-heading">One Rust harness, two runtimes</h2></div><p>Rust 1.85 · one warmup + five measured samples</p></div>
+                    <p>The native and browser lanes execute the exact same Rust pipeline: 1,000,000 globally named passing cases across 1,000 fresh suites, the shared arithmetic and checksum workload, every lifecycle call, report materialization, and final validation. Each lane stays separate because its runtime and clock differ.</p>
+                    <p class="status-provenance" data-rust-benchmark-state aria-live="polite">Loading published Rust benchmark data…</p>
                     <div class="table-wrap"><table class="benchmark-table">
-                        <caption>Rust native lifecycle benchmark on the recorded machine</caption>
-                        <thead><tr><th scope="col">Cases</th><th scope="col">Median</th><th scope="col">Median throughput</th><th scope="col">Dependencies</th><th scope="col">Unsafe</th></tr></thead>
-                        <tbody><tr><td>100,000</td><td>13.278 ms</td><td>7,531,368 cases/s</td><td>0</td><td>Forbidden</td></tr></tbody>
+                        <caption>Published Rust results; compare native and browser as separate runtime lanes</caption>
+                        <thead><tr><th scope="col">Runtime</th><th scope="col">Verified workload</th><th scope="col">Raw samples</th><th scope="col">Median</th><th scope="col">Throughput</th></tr></thead>
+                        <tbody data-rust-benchmark-results><tr><td colspan="5">Loading Rust samples…</td></tr></tbody>
                     </table></div>
-                    <div class="code-block"><pre><code>cargo bench --bench lifecycle -- 100000 5</code></pre></div>
-                    <p>This is a native Rust lifecycle result, not a ranking against the JavaScript end-to-end pipelines. <a href="../data/rust-benchmark.json">Download the Rust benchmark record.</a> <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/benches/lifecycle.rs">Inspect the exact harness.</a></p>
+
+                    <section id="rust-wasm-benchmark" aria-labelledby="rust-wasm-benchmark-heading">
+                        <div class="benchmark-heading"><div><p class="eyebrow">Run the published artifact locally</p><h3 id="rust-wasm-benchmark-heading">Rust browser-WASM benchmark</h3></div><p>Compilation and fresh-instance setup stay outside the timer</p></div>
+                        <p>The browser compiles the zero-import module once, discards one warmup, then times the safe exported <code>main()</code> on five fresh WebAssembly instances. Status <code>0</code> and five finite timings are required to pass.</p>
+                        <div class="actions">
+                            <button class="button" type="button" data-rust-wasm-benchmark-run>Run Rust browser benchmark</button>
+                        </div>
+                        <p class="status-provenance" role="status" aria-live="polite" aria-atomic="true" data-rust-wasm-benchmark-state>Ready to run in this browser.</p>
+                        <div class="table-wrap"><table class="benchmark-table">
+                            <caption>Live result from this browser; no result is written back to published provenance</caption>
+                            <thead><tr><th scope="col">Raw samples</th><th scope="col">Median</th><th scope="col">Throughput</th></tr></thead>
+                            <tbody><tr><td data-rust-wasm-benchmark-samples>—</td><td data-rust-wasm-benchmark-median>—</td><td data-rust-wasm-benchmark-throughput>—</td></tr></tbody>
+                        </table></div>
+                    </section>
+
+                    <div class="code-block"><pre><code>cargo bench --bench lifecycle
+cargo vanilla-test --browser --bench lifecycle</code></pre></div>
+                    <div class="callout"><strong>Aligned work, separate measurements.</strong><p>The Rust lanes use the same logical one-million-case workload as the JavaScript runner phase, but they do not include JavaScript host startup, coverage collection, or report-file output. This is evidence by runtime, not a universal language ranking.</p></div>
+                    <p><a href="../data/rust-benchmark.json">Download the native and browser Rust record.</a> <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/benches/lifecycle.rs">Inspect the exact shared harness.</a></p>
                 </section>
 
                 <section aria-labelledby="csharp-benchmark-heading" data-language-content="csharp" hidden>
@@ -215,11 +234,14 @@
                 <strong>Rust protocol</strong>
                 <ul>
                     <li>Rust 1.85 release profile</li>
-                    <li>100,000 unique cases</li>
+                    <li>1,000,000 unique cases</li>
+                    <li>1,000 fresh suites</li>
+                    <li>Same Rust code natively and in WASM</li>
                     <li>One warmup</li>
                     <li>Five raw samples</li>
                     <li>No outlier deletion</li>
-                    <li>Report built and validated</li>
+                    <li>Checksum and reports validated</li>
+                    <li>WASM compilation and instantiation excluded</li>
                     <li>Zero dependencies</li>
                     <li>Unsafe code forbidden</li>
                 </ul>

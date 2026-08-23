@@ -38,7 +38,7 @@
             <div>
                 <p class="eyebrow">Live runtime verification</p>
                 <h1 data-rust-browser-site-check="browser site renders the Rust test heading" data-rust-browser-expected="Rust tests in this browser">Rust tests in this browser</h1>
-                <p class="lede">Cargo compiled the same dependency-free Rust unit-test inventory used by the native CI lane into <code data-rust-browser-target data-rust-browser-site-check="browser site names the canonical Rust target" data-rust-browser-expected="wasm32-unknown-unknown">wasm32-unknown-unknown</code>. This page also tests its browser delivery contract.</p>
+                <p class="lede">Cargo compiled the same dependency-free Rust unit-test inventory—the same six <code>#[test]</code> functions used by the native CI lane—into <code data-rust-browser-target data-rust-browser-site-check="browser site names the canonical Rust target" data-rust-browser-expected="wasm32-unknown-unknown">wasm32-unknown-unknown</code>. A separate host adapter checks passive page output and WebAssembly delivery.</p>
             </div>
             <span class="runtime-badge">Rust · WebAssembly</span>
         </header>
@@ -64,9 +64,19 @@
             </ul>
 
             <div class="callout">
-                <strong>Browser contract plus one Rust test inventory.</strong>
-                <p>The heading and target rows come from this page's declarative site-check markers; <code>--page</code> uses the same path with a compatible site page. The adapter then checks delivery, instantiation, and the exported <code>main()</code> before calling that safe entry point once. Every row is also logged to DevTools. Harness result: <code data-rust-browser-harness>not run</code>.</p>
+                <strong>Host checks plus one real Rust inventory.</strong>
+                <p>The named heading, target, and delivery rows are browser-host checks, not Rust tests. The final aggregate row calls the real Cargo-generated harness once; native Cargo and WASM execute the exact same six Rust functions. Harness result: <code data-rust-browser-harness>not run</code>.</p>
             </div>
+        </section>
+
+        <section class="section prose" aria-labelledby="rust-browser-boundary-title">
+            <p class="eyebrow">Exact boundary</p>
+            <h2 id="rust-browser-boundary-title">What this browser path can test</h2>
+            <div class="table-wrap"><table><thead><tr><th>Layer</th><th>Supported</th><th>Not supported</th></tr></thead><tbody>
+                <tr><td>Rust WASM</td><td>Target-compatible Rust logic in the same library <code>#[test]</code> functions; safe aggregate <code>main()</code> status.</td><td>JavaScript functions, DOM or console APIs, individual browser diagnostics, and OS- or thread-dependent tests.</td></tr>
+                <tr><td>Host adapter</td><td>One snapshot of connected, visible, nonempty rendered text with optional exact matching; fetch, MIME, instantiation, export, and status checks.</td><td>Clicks, typing, focus, navigation, arbitrary properties, custom network assertions, waits, or retries.</td></tr>
+            </tbody></table></div>
+            <div class="callout"><strong>Rust does not call the page.</strong><p>This repository's module has zero host imports, and the browser supplies no import object. Test JavaScript functions directly in the JavaScript lane; this adapter can only observe text they rendered before <code>browser.js</code> started. See the <a href="../api/#browser-boundary">complete browser contract</a>.</p></div>
         </section>
 
         <section class="section prose" aria-labelledby="basic-rust-suite-title">
@@ -105,8 +115,8 @@
             <div class="code-block"><pre><code>cargo test
 cargo vanilla-test --browser</code></pre></div>
             <div class="callout">
-                <strong>Why the split?</strong>
-                <p>Bare <code>wasm32-unknown-unknown</code> has no browser DOM or console host API. Keeping the Rust crate dependency-free and unsafe-free means the host adapter tests browser delivery, while the generated Rust libtest harness runs the crate's own tests. Nothing is copied or run twice in one lane.</p>
+                <strong>Why aggregate status?</strong>
+                <p>Bare <code>wasm32-unknown-unknown</code> has no stdout host. The browser shows the host checks and the real Rust harness status; native Cargo prints each Rust test name and assertion diagnostic.</p>
             </div>
         </section>
 

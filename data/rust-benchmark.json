@@ -1,21 +1,29 @@
 {
-  "schemaVersion": 1,
-  "generatedAt": "2026-08-22T22:31:18.267Z",
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-23T06:47:20.928Z",
   "publishable": true,
   "source": {
     "packageVersion": "2.1.0",
-    "commit": "363b7129fc890ca1fce817f952fb6d88f8c36ca5",
+    "commit": "9836f77c0bd4efdba0a866c0f98b5baab99bd74a",
     "dirty": false,
     "harness": "benches/lifecycle.rs"
   },
   "protocol": {
-    "id": "rust-native-lifecycle-v1",
-    "cases": 100000,
+    "id": "rust-million-sync-pass-lifecycle-v2",
+    "logicalWorkloadId": "million-sync-pass-1000x1000-v1",
+    "caseCount": 1000000,
+    "batchSize": 1000,
+    "batchCount": 1000,
     "warmups": 1,
     "measuredSamples": 5,
-    "profile": "bench",
-    "boundary": "VanillaTest construction, unique-description formatting, expects, pass, and done are timed; report construction and exact-result validation follow the timer",
-    "workload": "uniquely named synchronous passing cases in one VanillaTest instance"
+    "boundary": "Each sample includes 1,000 fresh VanillaTest suites, one million globally named cases, computation and wrapping checksum updates, expects, pass, done, report materialization, per-suite result checks, and final aggregate validation",
+    "workload": {
+      "offset": 17,
+      "mask": 1515870810,
+      "checksumSeed": 2166136261,
+      "checksumPrime": 16777619,
+      "expectedChecksum": 1910647429
+    }
   },
   "machine": {
     "model": "Alienware 18 Area-51 AA18250",
@@ -37,9 +45,42 @@
       "host": "x86_64-pc-windows-msvc"
     }
   },
-  "samplesMs": [12.880, 13.278, 14.095, 12.879, 14.239],
-  "result": {
-    "medianMs": 13.278,
-    "medianCasesPerSecond": 7531368
+  "lanes": {
+    "native": {
+      "runtime": {
+        "label": "Rust 1.85 · native optimized",
+        "target": "x86_64-pc-windows-msvc",
+        "profile": "bench"
+      },
+      "timing": {
+        "clock": "std::time::Instant",
+        "processStartupIncluded": false
+      },
+      "samplesMs": [253.205, 254.950, 251.472, 250.178, 251.664],
+      "result": {
+        "medianMs": 251.664,
+        "medianCasesPerSecond": 3973552
+      }
+    },
+    "browser": {
+      "runtime": {
+        "label": "Rust 1.85 · Chrome 151 WASM",
+        "target": "wasm32-unknown-unknown",
+        "browser": {
+          "product": "Google Chrome 151.0.7922.138"
+        }
+      },
+      "timing": {
+        "clock": "performance.now()",
+        "compilationIncluded": false,
+        "instantiationIncluded": false,
+        "freshInstancePerRun": true
+      },
+      "samplesMs": [157.100, 159.300, 170.800, 158.400, 165.000],
+      "result": {
+        "medianMs": 159.300,
+        "medianCasesPerSecond": 6277464
+      }
+    }
   }
 }

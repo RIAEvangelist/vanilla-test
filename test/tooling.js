@@ -461,7 +461,7 @@ test('Node coverage parent watchdog terminates a synchronous entry', async (cont
 });
 
 test('README and Pages documentation cover the public API, CLI, config, reports, benchmarks, playground, and console cues', async () => {
-    const [readme, javascriptReadme, rustReadme, home, javascript, rust, rustBrowser, rustApi, rustGuide, rustExample, rustCoverage, rustBrowserScript, rustBrowserRunner, guide, api, cli, coverage, testing, benchmark, benchmarkScript, rustBenchmarkSource, releaseWorkflow, ciWorkflow, example, playground, playgroundScript, siteCss, siteScript, browserVerification, harness] = await Promise.all([
+    const [readme, javascriptReadme, rustReadme, home, javascript, rust, rustBrowser, rustApi, rustGuide, rustExample, rustCoverage, rustBrowserScript, rustBrowserRunner, guide, api, cli, coverage, testing, benchmark, benchmarkScript, rustBenchmarkSource, rustBenchmarkHarness, rustBrowserBuilder, releaseWorkflow, ciWorkflow, example, playground, playgroundScript, siteCss, siteScript, browserVerification, harness] = await Promise.all([
         fs.readFile(path.join(projectRoot, 'readme.md'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'JAVASCRIPT.md'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'RUST.md'), 'utf8'),
@@ -483,6 +483,8 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         fs.readFile(path.join(projectRoot, 'benchmark', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'benchmark', 'site.js'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'data', 'rust-benchmark.json'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'benches', 'lifecycle.rs'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'src', 'bin', 'cargo-vanilla-test.rs'), 'utf8'),
         fs.readFile(path.join(projectRoot, '.github', 'workflows', 'release.yml'), 'utf8'),
         fs.readFile(path.join(projectRoot, '.github', 'workflows', 'ci.yml'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'example', 'index.html'), 'utf8'),
@@ -788,8 +790,13 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     for (const rustApiContract of ['VanillaTest::new()', 'TestResult', 'TestError', 'SuiteAlreadyReported', 'ActiveTestNotDone']) {
         assert.ok(rustApi.includes(rustApiContract), `Rust API reference is missing ${rustApiContract}.`);
     }
+    assert.match(rustApi, /zero host imports/i);
+    assert.match(rustApi, /cannot call JavaScript functions, the DOM, browser APIs, or the console/i);
+    assert.match(rustApi, /Clicks, typing, focus, navigation/);
+    assert.match(rustReadme, /does not parse or validate the HTML, copy referenced assets, call JavaScript functions, or wait for dynamic content/);
+    assert.match(testing, /six focused <code>#\[test\]<\/code> functions/i);
     assert.match(rustGuide, /cargo vanilla-test --browser --page tests\/browser\.html/);
-    assert.match(rustExample, /Complete custom site-test page/);
+    assert.match(rustExample, /Complete passive rendered-text page/);
     assert.match(rustExample, /data-rust-browser-site-check/);
     for (const metric of ['regions', 'lines', 'functions']) {
         assert.match(rustCoverage, new RegExp(`data-rust-coverage-metric="${metric}\\.percent"`));
@@ -852,6 +859,8 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(ciWorkflow, /cp --recursive csharp-coverage\/\. _site\/reports\/csharp\//);
     assert.match(cli, /Rust browser builder/);
     assert.match(cli, /--page &lt;path&gt;/);
+    assert.match(cli, /copy it byte-for-byte as <code>index\.html<\/code>/);
+    assert.match(cli, /--bench &lt;name&gt;/);
     assert.match(rustBrowser, /same dependency-free Rust unit-test inventory/i);
     assert.match(rustBrowser, /A basic Rust suite/);
     assert.match(rustBrowser, /data-rust-browser-site-check/);
@@ -983,23 +992,82 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(benchmark, /benchmark-native-pipelines\.svg/);
     assert.match(benchmark, /data\/scaling\.json/);
     assert.match(benchmark, /data\/rust-benchmark\.json/);
-    assert.equal(rustBenchmark.schemaVersion, 1);
+    assert.equal(rustBenchmark.schemaVersion, 2);
     assert.equal(rustBenchmark.publishable, true);
     assert.equal(rustBenchmark.source.dirty, false);
     assert.match(rustBenchmark.source.commit, /^[0-9a-f]{40}$/);
-    assert.equal(rustBenchmark.protocol.id, 'rust-native-lifecycle-v1');
+    assert.equal(rustBenchmark.protocol.id, 'rust-million-sync-pass-lifecycle-v2');
+    assert.equal(rustBenchmark.protocol.logicalWorkloadId, 'million-sync-pass-1000x1000-v1');
+    assert.equal(rustBenchmark.protocol.caseCount, 1_000_000);
+    assert.equal(rustBenchmark.protocol.batchSize, 1_000);
+    assert.equal(rustBenchmark.protocol.batchCount, 1_000);
+    assert.equal(rustBenchmark.protocol.warmups, 1);
     assert.equal(rustBenchmark.protocol.measuredSamples, 5);
-    assert.match(rustBenchmark.protocol.boundary, /construction, unique-description formatting, expects, pass, and done are timed/);
-    assert.equal(rustBenchmark.samplesMs.length, rustBenchmark.protocol.measuredSamples);
-    assert.ok(rustBenchmark.samplesMs.every((sample) => Number.isFinite(sample) && sample > 0));
-    const sortedRustSamples = [...rustBenchmark.samplesMs].sort((left, right) => left - right);
-    assert.equal(sortedRustSamples[Math.floor(sortedRustSamples.length / 2)], rustBenchmark.result.medianMs);
-    const rustMedian = `${rustBenchmark.result.medianMs.toFixed(3)} ms`;
-    const rustThroughput = `${rustBenchmark.result.medianCasesPerSecond.toLocaleString('en-US')} cases/s`;
-    for (const documentation of [readme, benchmark]) {
+    assert.match(rustBenchmark.protocol.boundary, /report materialization/);
+    assert.deepEqual(rustBenchmark.protocol.workload, {
+        offset: 17,
+        mask: 1_515_870_810,
+        checksumSeed: 2_166_136_261,
+        checksumPrime: 16_777_619,
+        expectedChecksum: 1_910_647_429
+    });
+    for (const laneName of ['native', 'browser']) {
+        const lane = rustBenchmark.lanes[laneName];
+        assert.equal(lane.samplesMs.length, rustBenchmark.protocol.measuredSamples);
+        assert.ok(lane.samplesMs.every((sample) => Number.isFinite(sample) && sample > 0));
+        const sorted = [...lane.samplesMs].sort((left, right) => left - right);
+        assert.equal(sorted[Math.floor(sorted.length / 2)], lane.result.medianMs);
+        assert.equal(
+            lane.result.medianCasesPerSecond,
+            Math.round(rustBenchmark.protocol.caseCount / (lane.result.medianMs / 1_000))
+        );
+    }
+    assert.equal(rustBenchmark.lanes.native.runtime.target, 'x86_64-pc-windows-msvc');
+    assert.equal(rustBenchmark.lanes.browser.runtime.target, 'wasm32-unknown-unknown');
+    assert.equal(rustBenchmark.lanes.browser.timing.compilationIncluded, false);
+    assert.equal(rustBenchmark.lanes.browser.timing.instantiationIncluded, false);
+    assert.equal(rustBenchmark.lanes.browser.timing.freshInstancePerRun, true);
+    for (const laneName of ['native', 'browser']) {
+        const lane = rustBenchmark.lanes[laneName];
+        const rustMedian = `${lane.result.medianMs.toFixed(3)} ms`;
+        const rustThroughput = `${lane.result.medianCasesPerSecond.toLocaleString('en-US')} cases/s`;
+        const documentation = readme;
         assert.ok(documentation.includes(rustMedian), `Rust benchmark median is stale: ${rustMedian}.`);
         assert.ok(documentation.includes(rustThroughput), `Rust benchmark throughput is stale: ${rustThroughput}.`);
     }
+    for (const sourceContract of [
+        /const CASES: usize = 1_000_000;/,
+        /const BATCH_SIZE: usize = 1_000;/,
+        /const EXPECTED_CHECKSUM: u32 = 1_910_647_429;/,
+        /fn run_pipeline\(\)/,
+        /#\[cfg\(target_arch = "wasm32"\)\][\s\S]*fn main\(\) \{\s*run_pipeline\(\);\s*\}/
+    ]) {
+        assert.match(rustBenchmarkHarness, sourceContract);
+    }
+    assert.match(rustBrowserBuilder, /--bench NAME/);
+    assert.match(rustBrowserBuilder, /wasm_artifact\(&output\.stdout, "bench"\)/);
+    for (const selector of [
+        'data-rust-benchmark-results',
+        'id="rust-wasm-benchmark"',
+        'data-rust-wasm-benchmark-run',
+        'data-rust-wasm-benchmark-state',
+        'data-rust-wasm-benchmark-samples',
+        'data-rust-wasm-benchmark-median',
+        'data-rust-wasm-benchmark-throughput'
+    ]) {
+        assert.ok(benchmark.includes(selector), `Rust browser benchmark UI is missing ${selector}.`);
+    }
+    assert.equal([...benchmarkScript.matchAll(/WebAssembly\.compileStreaming/g)].length, 1);
+    const instanceIndex = benchmarkScript.indexOf('const instance = new WebAssembly.Instance(module);');
+    const timerIndex = benchmarkScript.indexOf('const started = performance.now();', instanceIndex);
+    const mainIndex = benchmarkScript.indexOf('const status = main();', timerIndex);
+    assert.ok(instanceIndex >= 0 && timerIndex > instanceIndex && mainIndex > timerIndex);
+    assert.match(benchmarkScript, /dataset\.rustWasmBenchmark = state/);
+    assert.match(benchmarkScript, /location\.hash === '#rust-wasm-benchmark'/);
+    assert.match(ciWorkflow, /--browser --bench lifecycle --out-dir rust-browser/);
+    assert.match(ciWorkflow, /rust-browser\/vanilla-test-benchmark\.wasm/);
+    assert.match(ciWorkflow, /benchmark\/#rust-wasm-benchmark/);
+    assert.match(ciWorkflow, /data-rust-wasm-benchmark="passed"/);
     assert.match(benchmark, /node:test/);
     assert.match(benchmark, /Mocha/);
     assert.match(benchmark, /Download raw benchmark JSON/);

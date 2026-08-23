@@ -95,15 +95,15 @@ cargo install vanilla-test --version 2.1.0
 cargo vanilla-test --browser
 ```
 
-`cargo vanilla-test --browser` compiles the selected package's existing library tests and emits a deployable `dist/vanilla-test/` directory containing `index.html`, `browser.js`, and `vanilla-test-tests.wasm`. Use `--out-dir PATH` to change the destination or `--manifest-path crates/name/Cargo.toml` to select a workspace member. The generated page is a working example: it verifies visible document text (including the canonical target label), result hooks, artifact response, WASM MIME type, streaming instantiation, and `main()` export, then runs the Rust harness. The same lines are written to the page and the browser console.
+`cargo vanilla-test --browser` compiles the selected package's existing library tests and emits a deployable `dist/vanilla-test/` directory containing `index.html`, `browser.js`, and `vanilla-test-tests.wasm`. Use `--out-dir PATH` to change the destination or `--manifest-path crates/name/Cargo.toml` to select a workspace member. The generated page performs passive rendered-text and WebAssembly delivery checks, then calls the Cargo-generated Rust harness once. Those named browser rows are host checks, not copies of the Rust tests.
 
-Use a compatible custom page when the browser site itself is part of the test:
+Add passive rendered-text checks to a compatible custom page when observable page output is part of the test:
 
 ```sh
 cargo vanilla-test --browser --page tests/browser.html
 ```
 
-`--page` validates and copies that file into the deployable directory as `index.html`. Start from the [built-in runner](https://github.com/RIAEvangelist/vanilla-test/blob/main/rust/browser/runner.html), keep its result hooks and `./browser.js` module, then mark any visible text that the page should verify:
+`--page` reads the file relative to the selected package directory, or from an absolute path, and copies its bytes into the deployable directory as `index.html`. It does not parse or validate the HTML, copy referenced assets, call JavaScript functions, or wait for dynamic content. Start from the [built-in runner](https://github.com/RIAEvangelist/vanilla-test/blob/main/rust/browser/runner.html), keep its `./browser.js` module and the `data-rust-browser-result`, `data-rust-browser-status`, `data-rust-browser-detail`, `data-rust-browser-score`, `data-rust-browser-target`, `data-rust-browser-checks`, `data-rust-browser-passed`, `data-rust-browser-failed`, `data-rust-browser-skipped`, and `data-rust-browser-harness` result hooks, then mark visible text:
 
 ```html
 <h1
@@ -112,7 +112,9 @@ cargo vanilla-test --browser --page tests/browser.html
 >Dashboard</h1>
 ```
 
-Each marked element becomes one named browser check without another library or JavaScript test wrapper. Site-check failures are reported but do not suppress the Rust harness; a failed WASM delivery step skips only the browser steps that depend on it.
+For each marker, the host adapter takes one snapshot when `browser.js` starts. It requires a connected element with a layout rectangle, computed visibility `visible`, opacity other than `0`, and nonempty `innerText.trim()`. `data-rust-browser-expected` adds an exact, case-sensitive text match. Site-check failures do not suppress the Rust harness; a failed WASM delivery step skips only the dependent delivery checks.
+
+This adapter does not click, type, focus, navigate, wait, retry, make custom network assertions, or call JavaScript functions from Rust. Test JavaScript functions directly in the JavaScript lane; Rust browser mode can only observe text they rendered before the adapter started.
 
 Under the hood, the dependency-free Cargo subcommand runs:
 
@@ -120,7 +122,7 @@ Under the hood, the dependency-free Cargo subcommand runs:
 cargo test --release --lib --target wasm32-unknown-unknown --no-run
 ```
 
-That standard Cargo command compiles the tests but does not execute them. The generated harness exports a safe `main()`; the emitted page needs only the native WebAssembly API:
+That standard Cargo command compiles the tests but does not execute them. `--bench lifecycle` adds the named benchmark to that same Cargo invocation and copies its artifact as `vanilla-test-benchmark.wasm`; it does not create a wrapper crate. The generated harness exports a safe `main()`; the emitted page needs only the native WebAssembly API:
 
 ```js
 const { instance } = await WebAssembly.instantiateStreaming(
@@ -130,19 +132,20 @@ const exitCode = instance.exports.main();
 if (exitCode !== 0) throw new Error(`Rust tests exited with ${exitCode}`);
 ```
 
-The repository's deploy workflow resolves that generated artifact, runs it in real Chrome, verifies the visible checks, and publishes it at the [live Rust browser path](https://riaevangelist.github.io/vanilla-test/rust/browser/). That page also contains a copy-ready basic Rust suite. The Rust test logic appears once in `src/lib.rs`; native Cargo and browser WASM execute that same unit-test inventory.
+The repository's deploy workflow resolves that generated artifact, runs it in real Chrome, verifies the visible checks, and publishes it at the [live Rust browser path](https://riaevangelist.github.io/vanilla-test/rust/browser/). The project's six focused Rust `#[test]` functions appear once in `src/lib.rs`; native Cargo and browser WASM execute those exact same functions.
 
-The exact target name is `wasm32-unknown-unknown`. It is intentionally minimal and provides no browser DOM or console host API; standard output is inert, so the generated libtest harness exposes aggregate status rather than per-test console lines. The adapter does not copy or pretend to recover Rust test names: it reports its browser-side checks and the real Rust harness status. Native Cargo remains responsible for individual Rust test names, full libtest diagnostics, and doctests. This crate's `String`, `Vec`, `HashSet`, `Arc`, formatting, and result paths are supported; a panic traps the WASM run, and operating-system or thread-dependent tests do not belong in this browser lane. See Rust's [`wasm32-unknown-unknown` target documentation](https://doc.rust-lang.org/stable/rustc/platform-support/wasm32-unknown-unknown.html).
+The exact target name is `wasm32-unknown-unknown`. This repository's module has zero host imports, and the browser supplies no import object, so Rust cannot call JavaScript, the DOM, the browser console, or other browser APIs. Standard output is inert, and the generated libtest harness exposes aggregate status rather than per-test console lines. The adapter reports its own browser checks separately from the real Rust harness status; native Cargo remains responsible for individual Rust test names, full libtest diagnostics, and doctests. This crate's `String`, `Vec`, `HashSet`, `Arc`, formatting, and result paths are supported; a panic traps the WASM run, and operating-system or thread-dependent tests do not belong in this browser lane. See Rust's [`wasm32-unknown-unknown` target documentation](https://doc.rust-lang.org/stable/rustc/platform-support/wasm32-unknown-unknown.html).
 
 Deploy the output directory and any assets referenced by a custom page to the same static HTTP host. Serve `.wasm` with `application/wasm` so the browser can compile it while streaming.
 
 ## Benchmark
 
 ```sh
-cargo bench --bench lifecycle -- 100000 5
+cargo bench --bench lifecycle
+cargo vanilla-test --browser --bench lifecycle
 ```
 
-The dependency-free harness performs one warmup, records and prints five optimized samples, times suite construction plus unique-description formatting and `expects()` → `pass()` → `done()`, then validates the sealed report outside the timed boundary. Shared results and methodology live in the [project README](https://github.com/RIAEvangelist/vanilla-test#benchmarks).
+One shared Rust function executes 1,000,000 globally named passing cases across 1,000 fresh suites, including the arithmetic/checksum workload, `expects()` → `pass()` → `done()`, report materialization, and validation. Native Rust and browser WASM each discard one warmup and record five samples. The browser compiles the module once and creates a fresh instance outside each timed `main()` call. Shared results and methodology live in the [project README](https://github.com/RIAEvangelist/vanilla-test#benchmarks).
 
 ## Versions and releases
 

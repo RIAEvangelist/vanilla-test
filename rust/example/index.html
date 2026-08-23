@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Complete Rust vanilla-test examples for native Cargo tests, lifecycle errors, reports, and browser WebAssembly site checks.">
+    <meta name="description" content="Complete Rust vanilla-test examples for native Cargo tests, lifecycle errors, reports, and passive browser WebAssembly text checks.">
     <meta name="color-scheme" content="dark">
     <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/rust/example/">
     <link rel="stylesheet" href="../../assets/site.css">
@@ -20,7 +20,7 @@
             <nav class="language-switcher" aria-label="Example language"><a href="../../example/">JavaScript</a><a href="./" aria-current="page">Rust</a><a href="../../csharp/example/">C#</a></nav>
             <p class="eyebrow">Rust examples</p>
             <h1>Complete files for native and browser tests.</h1>
-            <p class="lede">Copy an ordinary Rust suite, inspect typed lifecycle failures, or deploy the same test inventory as browser WebAssembly beside declarative site checks.</p>
+            <p class="lede">Copy an ordinary Rust suite, inspect typed lifecycle failures, or deploy the same test inventory as browser WebAssembly beside passive rendered-text checks.</p>
             <div class="actions"><a class="button" href="../browser/">Run the live Rust browser example</a><a class="button button--secondary" href="../guide/">Follow the Rust guide</a></div>
         </header>
 
@@ -76,9 +76,9 @@ fn typed_lifecycle_error() {
 
                 <section id="browser"><h2>Build the same tests for the browser</h2><div class="code-block"><pre><code>rustup target add wasm32-unknown-unknown
 cargo install vanilla-test --version 2.1.0
-cargo vanilla-test --browser</code></pre></div><p>Serve <code>dist/vanilla-test/</code> over HTTP. The generated page reports its site and delivery checks on-page and in DevTools, then calls the safe exported Rust harness <code>main()</code> once.</p></section>
+cargo vanilla-test --browser</code></pre></div><p>Serve <code>dist/vanilla-test/</code> over HTTP. The host adapter reports passive page and delivery checks on-page and in DevTools, then calls the safe exported Rust harness <code>main()</code> once. This repository's same six Rust <code>#[test]</code> functions run natively and in WASM.</p></section>
 
-                <section id="site"><h2>Complete custom site-test page</h2><p>Save this as <code>tests/browser.html</code>. The result hooks are the adapter contract; the two marked elements become named visible-text checks.</p><div class="code-block"><pre><code>&lt;!doctype html&gt;
+                <section id="site"><h2>Complete passive rendered-text page</h2><p>This page supports passive rendered-text checks only. Save it as <code>tests/browser.html</code>; the result hooks are the adapter contract, and the two marked elements become named host checks.</p><div class="code-block"><pre><code>&lt;!doctype html&gt;
 &lt;html lang="en"&gt;
 &lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;Rust browser tests&lt;/title&gt;&lt;/head&gt;
 &lt;body&gt;
@@ -105,10 +105,10 @@ cargo vanilla-test --browser</code></pre></div><p>Serve <code>dist/vanilla-test/
   &lt;/main&gt;
   &lt;script type="module" src="./browser.js"&gt;&lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;</code></pre></div><div class="code-block"><pre><code>cargo vanilla-test --browser --page tests/browser.html</code></pre></div><div class="callout"><strong>One Rust inventory, one browser contract.</strong><p>The adapter does not copy the Rust assertions. It verifies the page and WASM delivery, then runs the generated libtest harness once.</p></div></section>
+&lt;/html&gt;</code></pre></div><div class="code-block"><pre><code>cargo vanilla-test --browser --page tests/browser.html</code></pre></div><div class="callout"><strong>One Rust inventory, one explicit browser boundary.</strong><p><code>--page</code> copies this file's bytes without validating the HTML, copying assets, or waiting for dynamic content. The adapter checks one snapshot of connected, visible, nonempty rendered text and optional exact text; it does not click, type, navigate, retry, or call JavaScript from Rust. Test JavaScript functions in the JavaScript lane.</p></div></section>
             </article>
 
-            <aside class="page-aside" aria-label="Rust example index"><strong>Examples</strong><ul><li><a href="#basic">Basic suite</a></li><li><a href="#failure">Failed result</a></li><li><a href="#errors">Lifecycle error</a></li><li><a href="#browser">Browser build</a></li><li><a href="#site">Custom site page</a></li></ul></aside>
+            <aside class="page-aside" aria-label="Rust example index"><strong>Examples</strong><ul><li><a href="#basic">Basic suite</a></li><li><a href="#failure">Failed result</a></li><li><a href="#errors">Lifecycle error</a></li><li><a href="#browser">Browser build</a></li><li><a href="#site">Passive-text page</a></li></ul></aside>
         </div>
     </main>
 

@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+### Added
+
+- An aligned one-million-case Rust benchmark that mirrors the JavaScript logical workload across 1,000 fresh suites and executes one shared Rust pipeline natively and as zero-import browser WebAssembly.
+- `cargo vanilla-test --browser --bench lifecycle`, which emits the existing Rust test harness and benchmark WASM from one Cargo invocation without a wrapper crate or added dependency.
+- A live Rust browser-WASM benchmark with raw samples, median throughput, one warmup, five fresh-instance measurements, and real-Chrome CI verification.
+
+### Changed
+
+- Rust lifecycle coverage now explicitly verifies repeated same-direction decisions and cached nonempty reports while keeping the same six native/browser test functions.
+- Rust browser documentation now distinguishes Rust assertions from passive host-adapter checks and states the zero-import JavaScript/DOM boundary precisely.
+
 ## [2.1.3] - 2026-08-22
 
 Package snapshot: JavaScript/npm `2.1.3`; Rust/crates.io `2.1.0`; C#/NuGet library and tool `2.1.0`.

@@ -66,7 +66,7 @@ cargo test</code></pre></div>
                     <div class="code-block"><pre><code>rustup target add wasm32-unknown-unknown
 cargo install vanilla-test --version 2.1.0
 cargo vanilla-test --browser</code></pre></div>
-                    <p>The dependency-free Cargo subcommand emits a deployable example that shows the canonical target and visibly checks its site UI, fetch, MIME, instantiation, and export. It then calls the same Rust library harness once and treats zero as passed. Every result appears on-page and in DevTools. Add <code>--page tests/browser.html</code> to run declarative checks from a compatible site page beside that harness.</p>
+                    <p>The dependency-free Cargo subcommand emits a deployable example with passive rendered-text, fetch, MIME, instantiation, and export checks. It then calls the same Rust library harness once and treats zero as passed. Every result appears on-page and in DevTools. Add <code>--page tests/browser.html</code> to inspect already-rendered text from a compatible page beside that harness.</p>
                 </article>
             </div>
         </section>
@@ -79,8 +79,8 @@ cargo vanilla-test --browser</code></pre></div>
                     <p>One active test, exact unique descriptions, first decision wins, undecided completion fails, and reporting seals the suite. Rust uses ordinary results and its type system instead of copying JavaScript-only runtime behavior.</p>
                 </div>
                 <div class="grid">
-                    <article class="card"><span class="card__label">Start</span><h3>Rust guide</h3><p>Install, run native tests, build browser WebAssembly, add site checks, and deploy the output.</p><a class="card__link" href="./guide/">Open the Rust guide →</a></article>
-                    <article class="card"><span class="card__label">Copy</span><h3>Rust examples</h3><p>Complete native suites, typed-error handling, browser commands, and a custom test page.</p><a class="card__link" href="./example/">Open Rust examples →</a></article>
+                    <article class="card"><span class="card__label">Start</span><h3>Rust guide</h3><p>Install, run native tests, build browser WebAssembly, add passive rendered-text checks, and deploy the output.</p><a class="card__link" href="./guide/">Open the Rust guide →</a></article>
+                    <article class="card"><span class="card__label">Copy</span><h3>Rust examples</h3><p>Complete native suites, typed-error handling, browser commands, and a passive-text page.</p><a class="card__link" href="./example/">Open Rust examples →</a></article>
                     <article class="card"><span class="card__label">API</span><h3>Rust API reference</h3><p>Public types, methods, result fields, lifecycle errors, and a complete program.</p><a class="card__link" href="./api/">Open the Rust API →</a></article>
                     <article class="card"><span class="card__label">Coverage</span><h3>LLVM source coverage</h3><p>Review native region, executable-line, and function evidence without conflating browser compatibility.</p><a class="card__link" href="./coverage/">Open Rust coverage →</a></article>
                     <article class="card"><span class="card__label">Reference</span><h3>Generated crate docs</h3><p>Browse the public types and method documentation for the published crate.</p><a class="card__link" href="https://docs.rs/vanilla-test">Open docs.rs →</a></article>
@@ -93,7 +93,7 @@ cargo vanilla-test --browser</code></pre></div>
             <div class="site-shell">
                 <div class="callout">
                     <strong>Browser scope is explicit.</strong>
-                    <p>The exact minimal target is <code>wasm32-unknown-unknown</code>. It has no DOM or console host API, so the dependency-free, unsafe-free lane keeps browser delivery checks in the tiny generated adapter and runs the crate's real Rust tests through the aggregate libtest status. Native Cargo prints individual Rust names and diagnostics; a WASM panic traps the browser run, and OS- or thread-dependent tests remain native-only.</p>
+                    <p>The exact minimal target is <code>wasm32-unknown-unknown</code>. This repository's module has zero host imports, so Rust cannot call JavaScript functions, the DOM, the console, or other browser APIs. The tiny host adapter performs passive page and delivery checks, then runs the same six Rust <code>#[test]</code> functions through aggregate libtest status. Native Cargo prints individual Rust names and diagnostics; a WASM panic traps the browser run, and OS- or thread-dependent tests remain native-only.</p>
                 </div>
             </div>
         </section>

@@ -96,6 +96,21 @@
                     <div class="callout"><strong>Assertion failures are not lifecycle errors.</strong><p>Call <code>fail()</code> to record a failed expectation. <code>TestError</code> means the runner was used in an invalid state.</p></div>
                 </section>
 
+                <section id="browser-boundary">
+                    <p class="eyebrow">Browser contract</p>
+                    <h2>Rust stays Rust; the host adapter stays JavaScript</h2>
+                    <p><code>cargo vanilla-test --browser</code> compiles the selected package's existing library <code>#[test]</code> functions into a Cargo-generated libtest harness. This repository has six focused Rust test functions; native Cargo and browser WebAssembly execute those exact same six functions, with no JavaScript copy of their assertions.</p>
+                    <div class="table-wrap"><table><thead><tr><th>Layer</th><th>Supported</th><th>Not supported</th></tr></thead><tbody>
+                        <tr><td>Rust harness</td><td>Target-compatible Rust logic and aggregate status from safe exported <code>main()</code>.</td><td>JavaScript or DOM calls, browser console output, per-test browser diagnostics, and OS- or thread-dependent tests.</td></tr>
+                        <tr><td>Browser host adapter</td><td>Passive rendered-text checks, artifact response, exact WASM MIME type, streaming instantiation, export validation, and status <code>0</code>.</td><td>Clicks, typing, focus, navigation, arbitrary property assertions, custom network assertions, waits, or retries.</td></tr>
+                        <tr><td>JavaScript lane</td><td>Direct JavaScript function, DOM, event, and interaction tests.</td><td>It is not executed by the Rust harness.</td></tr>
+                    </tbody></table></div>
+                    <h3>Passive page contract</h3>
+                    <p>For every <code>data-rust-browser-site-check</code> marker, <code>browser.js</code> takes one snapshot when it starts. The element must be connected, have a layout rectangle, have computed visibility <code>visible</code> and opacity other than <code>0</code>, and contain nonempty <code>innerText.trim()</code>. Optional <code>data-rust-browser-expected</code> adds an exact, case-sensitive text match.</p>
+                    <p>A custom page keeps <code>&lt;script type="module" src="./browser.js"&gt;&lt;/script&gt;</code> and the <code>data-rust-browser-result</code>, <code>data-rust-browser-status</code>, <code>data-rust-browser-detail</code>, <code>data-rust-browser-score</code>, <code>data-rust-browser-target</code>, <code>data-rust-browser-checks</code>, <code>data-rust-browser-passed</code>, <code>data-rust-browser-failed</code>, <code>data-rust-browser-skipped</code>, and <code>data-rust-browser-harness</code> result hooks. <code>--page</code> copies the HTML bytes without parsing or validation; it does not copy referenced assets or wait for dynamic content.</p>
+                    <div class="callout"><strong>No hidden Rust-to-JavaScript bridge.</strong><p>This repository's <code>wasm32-unknown-unknown</code> module has zero host imports, and the browser supplies no import object. Rust cannot call JavaScript functions, the DOM, browser APIs, or the console. Test JavaScript functions in the JavaScript lane; Rust browser mode can only observe text they rendered before the adapter started.</p></div>
+                </section>
+
                 <section id="complete-example">
                     <p class="eyebrow">Complete example</p>
                     <h2>Use the result as the assertion boundary</h2>
@@ -117,7 +132,7 @@ fn arithmetic_suite() {
                 </section>
             </article>
 
-            <aside class="page-aside" aria-label="Rust API sections"><strong>On this page</strong><ul><li><a href="#crate-surface">Public types</a></li><li><a href="#lifecycle">Lifecycle</a></li><li><a href="#methods">Methods</a></li><li><a href="#result">TestResult</a></li><li><a href="#errors">TestError</a></li><li><a href="#complete-example">Complete example</a></li></ul><p>The crate forbids unsafe code and has no dependencies.</p></aside>
+            <aside class="page-aside" aria-label="Rust API sections"><strong>On this page</strong><ul><li><a href="#crate-surface">Public types</a></li><li><a href="#lifecycle">Lifecycle</a></li><li><a href="#methods">Methods</a></li><li><a href="#result">TestResult</a></li><li><a href="#errors">TestError</a></li><li><a href="#browser-boundary">Browser boundary</a></li><li><a href="#complete-example">Complete example</a></li></ul><p>The crate forbids unsafe code and has no dependencies.</p></aside>
         </div>
     </main>
 
