@@ -12,10 +12,12 @@ All notable changes to this project are documented here.
 - Explicit native `cargo test` and `dotnet test` commands in the Rust and C# CLI documentation before their browser-builder paths.
 - An aligned one-million-case Rust benchmark that mirrors the JavaScript logical workload across 1,000 fresh suites and executes one shared Rust pipeline natively and as zero-import browser WebAssembly.
 - `cargo vanilla-test --browser --bench lifecycle`, which emits the existing Rust test harness and benchmark WASM from one Cargo invocation without a wrapper crate or added dependency.
-- A live Rust browser-WASM benchmark with raw samples, median throughput, one warmup, five fresh-instance measurements, and real-Chrome CI verification.
+- A live Rust browser-WASM benchmark with raw samples, median throughput, one warmup, five repeat calls on one initialized instance, and real-Chrome CI verification.
 
 ### Changed
 
+- JavaScript, Rust, and C# native/browser benchmark rows now share one initialized-runtime timing contract: one discarded warmup, five fresh timed lifecycle pipelines, and identical inclusions/exclusions. A single recorder publishes all six lanes from one machine and source commit.
+- The Rust browser benchmark now reuses one compiled and instantiated module through a repeat-call-safe workload export instead of creating a fresh instance for every sample.
 - Rust lifecycle coverage now explicitly verifies repeated same-direction decisions and cached nonempty reports while keeping the same six native/browser test functions.
 - Rust browser documentation now distinguishes Rust assertions from passive host-adapter checks and states the zero-import JavaScript/DOM boundary precisely.
 
@@ -25,7 +27,7 @@ Package snapshot: JavaScript/npm `2.1.3`; Rust/crates.io `2.1.0`; C#/NuGet libra
 
 ### Added
 
-- A dependency-free, unsafe-free native Rust crate with the same single-active-test lifecycle, first-decision behavior, unique descriptions, automatic undecided failure, immutable results, and cached reporting as the JavaScript core.
+- A dependency-free, unsafe-free core Rust library with the same single-active-test lifecycle, first-decision behavior, unique descriptions, automatic undecided failure, immutable results, and cached reporting as the JavaScript core.
 - Focused Rust lifecycle, result, error, Unicode, thread-safety, documentation, formatting, and package verification.
 - A zero-dependency Rust browser lane that compiles the same six unit tests into a zero-import `wasm32-unknown-unknown` harness, executes it in real Chrome, and deploys the verified artifact to GitHub Pages.
 - A dependency-free `cargo vanilla-test --browser` subcommand that turns a consumer package's existing library tests into a deployable static WebAssembly test directory.

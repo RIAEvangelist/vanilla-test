@@ -65,6 +65,8 @@ public sealed class BrowserToolTests
             StringAssert.Contains(generatedProgram, "[JSExport]");
             StringAssert.Contains(generatedProgram, "--browser-sample");
             StringAssert.Contains(generatedProgram, "Assembly.Load(\"Sample.Benchmarks\")");
+            StringAssert.Contains(generatedProgram, "CreateDelegate");
+            Assert.IsFalse(generatedProgram.Contains("EntryPoint.Invoke", StringComparison.Ordinal));
 
             ToolException pageConflict = Assert.ThrowsExactly<ToolException>(
                 () => BrowserOptions.Parse(

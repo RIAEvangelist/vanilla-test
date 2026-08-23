@@ -199,7 +199,7 @@ dotnet vanilla-test --browser \
 
 dotnet vanilla-test --browser --bench \
   --project dotnet/benchmarks/VanillaTest.Benchmarks/VanillaTest.Benchmarks.csproj</code></pre></div>
-                    <p>Both commands execute the exact same fixed workload: 1,000,000 cases across 1,000 fresh suites, with the arithmetic/checksum work, lifecycle calls, report materialization, and validation inside each sample. The harness warms up once and records five samples in each runtime; <a href="../../data/csharp-benchmark.json">inspect both raw sample sets and their provenance</a> or <a href="../../benchmark/#csharp-wasm-benchmark">run the browser lane here</a>.</p>
+                    <p>Both commands execute the exact same fixed workload: 1,000,000 cases across 1,000 fresh suites, with the resolved runner-entry invocation, arithmetic/checksum work, lifecycle calls, report materialization, per-suite checks, final validation, and runtime-managed work inside each sample. Each runtime initializes first, discards one warmup, and records five samples; startup, module loading, initial module compilation or instantiation, runtime initialization, coverage, memory probes, encoding, file output, and teardown remain outside every timer. This is the same boundary used by the JavaScript and Rust rows. <a href="../../data/csharp-benchmark.json">Inspect both raw sample sets and their provenance</a> or <a href="../../benchmark/#csharp-wasm-benchmark">run the browser lane here</a>.</p>
                 </section>
             </article>
 

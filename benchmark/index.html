@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Reproducible JavaScript, Rust, and C# vanilla-test benchmarks with separate protocols, raw samples, and machine provenance.">
+    <meta name="description" content="Reproducible JavaScript, Rust, and C# vanilla-test benchmarks with one equivalent timing contract, raw samples, and machine provenance.">
     <meta name="color-scheme" content="dark">
     <meta property="og:title" content="JavaScript, Rust, and C# benchmarks · vanilla-test">
     <meta property="og:description" content="Separate reproducible benchmark lanes for JavaScript, optimized native Rust, and native .NET.">
@@ -47,8 +47,8 @@
                 <button type="button" data-language-option="csharp" aria-pressed="false">C#</button>
             </div>
             <p class="eyebrow">Auditable performance evidence</p>
-            <h1>Benchmarks stay inside their language lanes.</h1>
-            <p class="lede">JavaScript measures core scaling plus one million cases through Node and real-Chrome pipelines. Rust and C# each run one shared one-million-case language-native harness in their native runtime and browser WebAssembly. Every lane publishes its own boundary and provenance; unlike runtimes are never collapsed into one leaderboard.</p>
+            <h1>One lifecycle boundary across three languages.</h1>
+            <p class="lede">JavaScript, Rust, and C# each run the same one-million-case lifecycle shape natively and in browser WebAssembly where applicable. All six rows share one initialized-runtime timing contract and publish raw samples from one machine and source commit. The separate JavaScript framework tables retain their own cold-pipeline protocol.</p>
             <ul class="pill-row" aria-label="JavaScript benchmark protocol summary" data-language-content="javascript">
                 <li class="pill">250–16,000 core cases</li>
                 <li class="pill">1,000,000 pipeline cases</li>
@@ -73,11 +73,25 @@
 
         <div class="site-shell page-layout">
             <article class="prose">
+                <section aria-labelledby="language-benchmark-heading">
+                    <div class="benchmark-heading"><div><p class="eyebrow">Equivalent JavaScript, Rust, and C# timing</p><h2 id="language-benchmark-heading">Six runtimes, one measured boundary</h2></div><p>One warmup + five measured pipelines</p></div>
+                    <p>Every row initializes its host and language runtime first, discards one warmup, then times five fresh executions of the same 1,000,000-case, 1,000-suite lifecycle pipeline. The resolved runner-entry invocation, case naming, arithmetic, the wrapping checksum, lifecycle calls, report materialization, per-suite checks, final validation, and runtime-managed work triggered during the call are inside every timer. Startup, module loading, initial module compilation or instantiation, coverage, memory probes, report encoding and file output, and teardown are outside every timer.</p>
+                    <p class="status-provenance" data-language-benchmark-state aria-live="polite">Loading equivalent language benchmark data…</p>
+                    <div class="table-wrap"><table class="benchmark-table">
+                        <caption>Equivalent language benchmark results; lower time is better</caption>
+                        <thead><tr><th scope="col">Language / runtime</th><th scope="col">Five raw samples</th><th scope="col">Median</th><th scope="col">Throughput</th></tr></thead>
+                        <tbody data-language-benchmark-results><tr><td colspan="4">Loading six equivalent runtime lanes…</td></tr></tbody>
+                    </table></div>
+                    <div class="callout"><strong>The boundary is now directly comparable.</strong><p>Runtime implementation, clock, garbage collection, and host architecture still differ naturally; the work included by the timer no longer does.</p></div>
+                    <p><a href="../data/javascript-benchmark.json">JavaScript record</a> · <a href="../data/rust-benchmark.json">Rust record</a> · <a href="../data/csharp-benchmark.json">C# record</a></p>
+                </section>
+
                 <section aria-labelledby="result-heading" data-language-content="javascript">
                     <div class="status-band__header">
-                        <h2 id="result-heading">Published native-pipeline run</h2>
+                        <div><p class="eyebrow">Separate JavaScript framework protocol</p><h2 id="result-heading">Cold-pipeline run and machine</h2></div>
                         <p class="status-provenance" data-benchmark-state aria-live="polite">Loading signed-off benchmark data…</p>
                     </div>
+                    <p>This machine card and the scaling/framework sections below come from the separate JavaScript datasets, not the six-row initialized-runtime record above.</p>
                     <div class="benchmark-machine" data-benchmark-machine></div>
                 </section>
 
@@ -97,6 +111,18 @@
                         <tbody data-scaling-points><tr><td colspan="6">Loading core-scaling samples…</td></tr></tbody>
                     </table></div>
                     <p class="status-provenance" data-scaling-provenance>Waiting for scaling provenance…</p>
+                </section>
+
+                <section id="javascript-browser-benchmark" aria-labelledby="javascript-browser-benchmark-heading" data-language-content="javascript">
+                    <div class="benchmark-heading"><div><p class="eyebrow">Run the equivalent browser lane here</p><h2 id="javascript-browser-benchmark-heading">JavaScript browser benchmark</h2></div><p>Page and modules initialize before timing</p></div>
+                    <p>This page loads the JavaScript runner first, discards one warmup, then times five fresh calls to the shared lifecycle pipeline with <code>performance.now()</code>. It uses the same contract as all six published rows.</p>
+                    <div class="actions"><button class="button" type="button" data-javascript-browser-benchmark-run>Run JavaScript browser benchmark</button></div>
+                    <p class="status-provenance" role="status" aria-live="polite" aria-atomic="true" data-javascript-browser-benchmark-state>Ready to run in this browser.</p>
+                    <div class="table-wrap"><table class="benchmark-table">
+                        <caption>Live result from this browser; no result is written back to published provenance</caption>
+                        <thead><tr><th scope="col">Raw samples</th><th scope="col">Median</th><th scope="col">Throughput</th></tr></thead>
+                        <tbody><tr><td data-javascript-browser-benchmark-samples>—</td><td data-javascript-browser-benchmark-median>—</td><td data-javascript-browser-benchmark-throughput>—</td></tr></tbody>
+                    </table></div>
                 </section>
 
                 <section aria-labelledby="pipeline-chart-heading" data-language-content="javascript">
@@ -124,7 +150,7 @@
                         <tbody data-benchmark-lane="browser"><tr><td colspan="6">Loading browser samples…</td></tr></tbody>
                     </table></div>
                     <p>Node peak is sampled process RSS; Chrome peak is sampled renderer JavaScript heap. Treat them as host-specific context, not a cross-runtime memory ranking.</p>
-                    <div class="callout"><strong>No cross-runtime leaderboard.</strong><p>Node and Chrome have different startup and host costs. They are independent native lanes, never numbers in one ranking.</p></div>
+                    <div class="callout"><strong>Keep this cold-pipeline table host-local.</strong><p>Its Node and Chrome rows include different startup and host costs, so compare frameworks only within the same host panel. The six-language table above uses the separate aligned boundary.</p></div>
                 </section>
 
                 <section aria-labelledby="rust-benchmark-heading" data-language-content="rust" hidden>
@@ -138,8 +164,8 @@
                     </table></div>
 
                     <section id="rust-wasm-benchmark" aria-labelledby="rust-wasm-benchmark-heading">
-                        <div class="benchmark-heading"><div><p class="eyebrow">Run the published artifact locally</p><h3 id="rust-wasm-benchmark-heading">Rust browser-WASM benchmark</h3></div><p>Compilation and fresh-instance setup stay outside the timer</p></div>
-                        <p>The browser compiles the zero-import module once, discards one warmup, then times the safe exported <code>main()</code> on five fresh WebAssembly instances. Status <code>0</code> and five finite timings are required to pass.</p>
+                        <div class="benchmark-heading"><div><p class="eyebrow">Run the published artifact locally</p><h3 id="rust-wasm-benchmark-heading">Rust browser-WASM benchmark</h3></div><p>Compilation and instantiation stay outside the timer</p></div>
+                        <p>The browser compiles and instantiates the zero-import module once, resolves the namespaced repeat-call-safe <code>vanilla_test_benchmark_run_v1()</code> export, discards one warmup, then times five calls on that initialized instance. Every call recreates all logical workload state.</p>
                         <div class="actions">
                             <button class="button" type="button" data-rust-wasm-benchmark-run>Run Rust browser benchmark</button>
                         </div>
@@ -153,7 +179,7 @@
 
                     <div class="code-block"><pre><code>cargo bench --bench lifecycle
 cargo vanilla-test --browser --bench lifecycle</code></pre></div>
-                    <div class="callout"><strong>Aligned work, separate measurements.</strong><p>The Rust lanes use the same logical one-million-case workload as the JavaScript runner phase, but they do not include JavaScript host startup, coverage collection, or report-file output. This is evidence by runtime, not a universal language ranking.</p></div>
+                    <div class="callout"><strong>The same timing contract.</strong><p>Rust native and browser rows include the same pipeline boundary as JavaScript and C#: initialized runtime, one discarded warmup, five fresh timed workloads, and no startup, coverage, memory probes, encoding, or file output.</p></div>
                     <p><a href="../data/rust-benchmark.json">Download the native and browser Rust record.</a> <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/benches/lifecycle.rs">Inspect the exact shared harness.</a></p>
                 </section>
 
@@ -183,7 +209,7 @@ cargo vanilla-test --browser --bench lifecycle</code></pre></div>
 
                     <div class="code-block"><pre><code>dotnet run --project dotnet/benchmarks/VanillaTest.Benchmarks -c Release
 dotnet vanilla-test --browser --bench --project dotnet/benchmarks/VanillaTest.Benchmarks/VanillaTest.Benchmarks.csproj</code></pre></div>
-                    <div class="callout"><strong>Aligned work, separate measurements.</strong><p>The C# lanes use the same logical one-million-case workload as the Rust and JavaScript runner phases, but they do not inherit another runtime's startup, compilation, coverage, or report-file boundary. This is auditable evidence by runtime, not a universal language ranking.</p></div>
+                    <div class="callout"><strong>The same timing contract.</strong><p>C# native and browser rows include the same pipeline boundary as JavaScript and Rust: initialized runtime, one discarded warmup, five fresh timed workloads, and no startup, coverage, memory probes, encoding, or file output.</p></div>
                     <p><a href="../data/csharp-benchmark.json">Download the native and browser C# record.</a> <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/dotnet/benchmarks/VanillaTest.Benchmarks/Program.cs">Inspect the exact shared C# harness.</a></p>
                 </section>
 
@@ -219,6 +245,10 @@ dotnet vanilla-test --browser --bench --project dotnet/benchmarks/VanillaTest.Be
                         <button class="button button--secondary" type="button" data-benchmark-source="scale.js">Scaling coordinator</button>
                         <button class="button button--secondary" type="button" data-benchmark-source="scale-worker.js">Scaling worker</button>
                         <button class="button button--secondary" type="button" data-benchmark-source="charts.js">Chart generator</button>
+                        <button class="button button--secondary" type="button" data-benchmark-source="language-contract.js">Aligned timing contract</button>
+                        <button class="button button--secondary" type="button" data-benchmark-source="javascript-lifecycle.js">Aligned JavaScript lifecycle</button>
+                        <button class="button button--secondary" type="button" data-benchmark-source="rust-lifecycle.js">Aligned Rust browser lifecycle</button>
+                        <button class="button button--secondary" type="button" data-benchmark-source="record-languages.js">Aligned recorder</button>
                         <button class="button button--secondary" type="button" data-benchmark-source="run.js">Coordinator</button>
                         <button class="button button--secondary" type="button" data-benchmark-source="runners/vanilla-node.js">vanilla-test · Node</button>
                         <button class="button button--secondary" type="button" data-benchmark-source="runners/node-test.js">node:test</button>
@@ -231,19 +261,24 @@ dotnet vanilla-test --browser --bench --project dotnet/benchmarks/VanillaTest.Be
             </article>
 
             <aside class="page-aside" aria-label="JavaScript benchmark controls" data-language-content="javascript">
-                <strong>Fairness controls</strong>
+                <strong>Aligned lifecycle controls</strong>
                 <ul>
-                    <li>Separate JavaScript, Rust, and C# protocols</li>
-                    <li>Exact tagged 2.1.1 scaling baseline</li>
-                    <li>Same dependencies for both core versions</li>
+                    <li>One JavaScript, Rust, and C# timing contract</li>
+                    <li>One warmup + five measured calls</li>
                     <li>Same unique names and workload</li>
                     <li>Same 1,000 × 1,000 topology</li>
+                    <li>No startup or instrumentation in timers</li>
+                    <li>Raw samples published together</li>
+                </ul>
+                <strong>JavaScript framework-pipeline controls</strong>
+                <ul>
+                    <li>Exact tagged 2.1.1 scaling baseline</li>
+                    <li>Same dependencies for both core versions</li>
                     <li>Same native coverage scope</li>
                     <li>Same four report formats</li>
                     <li>Serial, randomized order</li>
                     <li>Same 16 GiB Node heap ceiling</li>
                     <li>No outlier deletion</li>
-                    <li>Raw samples published</li>
                     <li>Charts generated from raw JSON</li>
                 </ul>
                 <p data-benchmark-provenance>Waiting for result provenance…</p>
@@ -259,9 +294,10 @@ dotnet vanilla-test --browser --bench --project dotnet/benchmarks/VanillaTest.Be
                     <li>Five raw samples</li>
                     <li>No outlier deletion</li>
                     <li>Checksum and reports validated</li>
-                    <li>WASM compilation and instantiation excluded</li>
+                    <li>Initial WASM compilation and instantiation excluded</li>
+                    <li>One initialized WASM instance reused</li>
                     <li>Zero dependencies</li>
-                    <li>Unsafe code forbidden</li>
+                    <li>Safe workload; explicit WASM export only</li>
                 </ul>
                 <p><a href="../data/rust-benchmark.json">Download exact Rust provenance.</a></p>
             </aside>
@@ -291,6 +327,14 @@ dotnet vanilla-test --browser --bench --project dotnet/benchmarks/VanillaTest.Be
     </dialog>
 
     <footer class="site-footer"><div class="site-shell site-footer__inner"><p>vanilla-test <span data-status-version>v2</span> · MIT licensed</p><nav aria-label="Project links"><a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a><a href="https://www.npmjs.com/package/vanilla-test" data-language-content="javascript">npm</a><a href="https://crates.io/crates/vanilla-test" data-language-content="rust" hidden>crates.io</a><a href="https://www.nuget.org/packages/vanilla-test" data-language-content="csharp" hidden>NuGet</a><a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence">License</a></nav></div></footer>
+    <script type="importmap">
+    {
+        "imports": {
+            "ansi-colors-es6": "../node_modules/ansi-colors-es6/index.js",
+            "strong-type": "../node_modules/strong-type/index.js"
+        }
+    }
+    </script>
     <script type="module" src="../assets/site.js"></script>
     <script type="module" src="./site.js"></script>
 </body>

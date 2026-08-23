@@ -226,14 +226,18 @@ npx --yes node-http-server@9.1.0 --root dist/vanilla-test --port 4173</code></pr
                 </section>
 
                 <section data-language-content="javascript">
-                    <h2>Benchmark the complete native pipeline</h2>
-                    <p>The benchmark is a separate, auditable performance workload—not an inflated correctness-test count. It executes 1,000,000 uniquely named real cases as 1,000 bounded suites of 1,000 in independent Node and real-Chrome lanes, then includes native V8 coverage, validation, JSON, LCOV and standalone HTML report generation, and teardown in the cold-wall result.</p>
+                    <h2>Benchmark the aligned lifecycle and complete pipeline</h2>
+                    <p>The benchmarks are separate, auditable performance workloads—not inflated correctness-test counts. The aligned recorder measures JavaScript, Rust, and C# native/browser lanes with one initialized-runtime boundary. The JavaScript framework pipeline separately retains cold startup, native V8 coverage, validation, JSON, LCOV, standalone HTML generation, and teardown.</p>
                     <div class="code-block"><pre><code>npm ci --prefix benchmark
+<span class="code-comment"># six equivalent language/runtime lanes</span>
+npm run benchmark:languages
+
+<span class="code-comment"># JavaScript framework cold pipelines</span>
 npm run benchmark
 
 <span class="code-comment"># quick end-to-end harness verification</span>
 npm run benchmark:smoke</code></pre></div>
-                    <p>Only the richer built-in <code>node:test</code> runner and pinned Mocha appear as competitors. Raw loops and less capable micro-runners do not enter the visible ranking.</p>
+                    <p>The aligned recorder discards one warmup and retains five fresh million-case lifecycle samples in each initialized runtime. Only the richer built-in <code>node:test</code> runner and pinned Mocha appear as competitors in the separate JavaScript framework pipeline; raw loops and less capable micro-runners do not enter that ranking.</p>
                     <div class="actions"><a class="button" href="../benchmark/">Open benchmarks and machine specs</a><a class="button button--secondary" href="https://github.com/RIAEvangelist/vanilla-test/tree/main/benchmark">Inspect the complete harness</a></div>
                 </section>
 

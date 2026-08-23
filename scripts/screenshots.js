@@ -152,13 +152,19 @@ try {
         await page.waitForFunction(
             () => !document.querySelector('[data-benchmark-state]')?.textContent.includes('Loading')
         );
+        await page.waitForFunction(
+            () => !document.querySelector('[data-language-benchmark-state]')?.textContent.includes('Loading')
+        );
         const benchmark = await page.evaluate(`(() => ({
             rows: document.querySelectorAll('[data-benchmark-lane] tr').length,
             machineFields: document.querySelectorAll('[data-benchmark-machine] .benchmark-machine__item').length,
-            state: document.querySelector('[data-benchmark-state]').textContent
+            state: document.querySelector('[data-benchmark-state]').textContent,
+            languageRows: document.querySelectorAll('[data-language-benchmark-results] tr').length,
+            languageState: document.querySelector('[data-language-benchmark-state]').textContent
         }))()`);
-        if (benchmark.rows !== 5 || benchmark.machineFields < 7 || !/Verified publishable run/.test(benchmark.state)) {
-            throw new Error('The published benchmark page did not render five verified runner rows and machine specifications.');
+        if (benchmark.rows !== 5 || benchmark.machineFields < 7 || !/Verified publishable run/.test(benchmark.state)
+            || benchmark.languageRows !== 6 || !/One timing contract · commit [0-9a-f]{12}/.test(benchmark.languageState)) {
+            throw new Error('The published benchmark page did not render its five framework rows and six aligned runtime rows with verified provenance.');
         }
         await page.evaluate("document.querySelector('[data-benchmark-source=\"run.js\"]').click()");
         await page.waitForFunction(

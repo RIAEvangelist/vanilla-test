@@ -461,7 +461,7 @@ test('Node coverage parent watchdog terminates a synchronous entry', async (cont
 });
 
 test('README and Pages documentation cover the public API, CLI, config, reports, benchmarks, playground, and console cues', async () => {
-    const [readme, javascriptReadme, rustReadme, home, javascript, rust, rustBrowser, rustApi, rustGuide, rustExample, rustCoverage, rustBrowserScript, rustBrowserRunner, guide, api, cli, coverage, testing, benchmark, benchmarkScript, rustBenchmarkSource, rustBenchmarkHarness, rustBrowserBuilder, releaseWorkflow, ciWorkflow, example, playground, playgroundScript, siteCss, siteScript, browserVerification, harness] = await Promise.all([
+    const [readme, javascriptReadme, rustReadme, home, javascript, rust, rustBrowser, rustApi, rustGuide, rustExample, rustCoverage, rustBrowserScript, rustBrowserRunner, guide, api, cli, coverage, testing, benchmark, benchmarkScript, rustBenchmarkSource, rustBenchmarkHarness, rustBenchmarkBrowserHarness, rustBrowserBuilder, releaseWorkflow, ciWorkflow, example, playground, playgroundScript, siteCss, siteScript, browserVerification, harness] = await Promise.all([
         fs.readFile(path.join(projectRoot, 'readme.md'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'JAVASCRIPT.md'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'RUST.md'), 'utf8'),
@@ -484,6 +484,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         fs.readFile(path.join(projectRoot, 'benchmark', 'site.js'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'data', 'rust-benchmark.json'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'benches', 'lifecycle.rs'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'benchmark', 'rust-lifecycle.js'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'src', 'bin', 'cargo-vanilla-test.rs'), 'utf8'),
         fs.readFile(path.join(projectRoot, '.github', 'workflows', 'release.yml'), 'utf8'),
         fs.readFile(path.join(projectRoot, '.github', 'workflows', 'ci.yml'), 'utf8'),
@@ -1002,13 +1003,14 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     ]) {
         assert.match(csharpBenchmarkProgram, sourceContract);
     }
-    assert.equal(csharpBenchmark.schemaVersion, 2);
+    assert.equal(csharpBenchmark.schemaVersion, 3);
     assert.equal(csharpBenchmark.publishable, true);
     assert.equal(csharpBenchmark.source.packageVersion, '2.1.0');
     assert.equal(csharpBenchmark.source.toolVersion, '2.1.0');
     assert.match(csharpBenchmark.source.commit, /^[0-9a-f]{40}$/);
     assert.equal(csharpBenchmark.source.dirty, false);
-    assert.equal(csharpBenchmark.protocol.id, 'csharp-million-sync-pass-lifecycle-v2');
+    assert.equal(csharpBenchmark.protocol.id, 'csharp-million-sync-pass-lifecycle-v3');
+    assert.equal(csharpBenchmark.protocol.timingContractId, 'initialized-runtime-one-warmup-five-pipelines-v1');
     assert.equal(csharpBenchmark.protocol.logicalWorkloadId, 'million-sync-pass-1000x1000-v1');
     assert.equal(csharpBenchmark.protocol.caseCount, 1_000_000);
     assert.equal(csharpBenchmark.protocol.batchSize, 1_000);
@@ -1040,15 +1042,16 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.equal(csharpBenchmark.lanes.native.timing.clock, 'System.Diagnostics.Stopwatch');
     assert.equal(csharpBenchmark.lanes.native.timing.processStartupIncluded, false);
     assert.equal(csharpBenchmark.lanes.browser.runtime.target, 'browser-wasm');
-    assert.match(csharpBenchmark.lanes.browser.runtime.browser.product, /Chrome 151/);
+    assert.match(csharpBenchmark.lanes.browser.runtime.browser.product, /Chrome\/151/);
     assert.equal(csharpBenchmark.lanes.browser.timing.clock, 'performance.now()');
     assert.equal(csharpBenchmark.lanes.browser.timing.runtimeInitializationIncluded, false);
-    assert.equal(csharpBenchmark.lanes.browser.timing.exportResolutionIncluded, false);
-    assert.equal(csharpBenchmark.lanes.browser.timing.freshRuntimePerRun, false);
-    assert.equal(csharpBenchmark.lanes.browser.timing.freshWorkloadPerRun, true);
+    assert.equal(csharpBenchmark.lanes.browser.timing.runnerEntryResolutionIncluded, false);
+    assert.equal(csharpBenchmark.lanes.browser.timing.runtimeReusedAcrossSamples, true);
+    assert.equal(csharpBenchmark.lanes.browser.timing.freshWorkloadPerSample, true);
     assert.match(benchmark, /data\/csharp-benchmark\.json/);
     assert.match(ciWorkflow, /data\/csharp-benchmark\.json/);
     assert.match(csharpBenchmarkBrowserScript, /caseCount: 1_000_000/);
+    assert.match(csharpBenchmarkBrowserScript, /timingContractId: 'initialized-runtime-one-warmup-five-pipelines-v1'/);
     assert.match(csharpBenchmarkBrowserScript, /batchSize: 1_000/);
     assert.match(csharpBenchmarkBrowserScript, /batchCount: 1_000/);
     assert.match(csharpBenchmarkBrowserScript, /warmups: 1/);
@@ -1098,7 +1101,8 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(benchmarkScript, /import\('\.\.\/csharp\/benchmark\/benchmark\.js'\)/);
     assert.match(benchmarkScript, /dataset\.csharpWasmBenchmark = state/);
     assert.match(benchmarkScript, /location\.hash === '#csharp-wasm-benchmark'/);
-    assert.match(benchmarkScript, /result\.protocol\.caseCount !== data\.protocol\.caseCount/);
+    assert.match(benchmarkScript, /function liveProtocolMatches/);
+    assert.match(benchmarkScript, /result\.protocol\.caseCount === data\.protocol\.caseCount/);
     assert.match(ciWorkflow, /--browser[\s\\]*--bench[\s\\]*--project "\$GITHUB_WORKSPACE\/dotnet\/benchmarks\/VanillaTest\.Benchmarks\/VanillaTest\.Benchmarks\.csproj"/);
     assert.match(ciWorkflow, /name: csharp-browser-benchmark-appbundle/);
     assert.match(ciWorkflow, /cp --recursive csharp-benchmark\/\. _site\/csharp\/benchmark\//);
@@ -1145,11 +1149,12 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(benchmark, /benchmark-native-pipelines\.svg/);
     assert.match(benchmark, /data\/scaling\.json/);
     assert.match(benchmark, /data\/rust-benchmark\.json/);
-    assert.equal(rustBenchmark.schemaVersion, 2);
+    assert.equal(rustBenchmark.schemaVersion, 3);
     assert.equal(rustBenchmark.publishable, true);
     assert.equal(rustBenchmark.source.dirty, false);
     assert.match(rustBenchmark.source.commit, /^[0-9a-f]{40}$/);
-    assert.equal(rustBenchmark.protocol.id, 'rust-million-sync-pass-lifecycle-v2');
+    assert.equal(rustBenchmark.protocol.id, 'rust-million-sync-pass-lifecycle-v3');
+    assert.equal(rustBenchmark.protocol.timingContractId, 'initialized-runtime-one-warmup-five-pipelines-v1');
     assert.equal(rustBenchmark.protocol.logicalWorkloadId, 'million-sync-pass-1000x1000-v1');
     assert.equal(rustBenchmark.protocol.caseCount, 1_000_000);
     assert.equal(rustBenchmark.protocol.batchSize, 1_000);
@@ -1177,9 +1182,10 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     }
     assert.equal(rustBenchmark.lanes.native.runtime.target, 'x86_64-pc-windows-msvc');
     assert.equal(rustBenchmark.lanes.browser.runtime.target, 'wasm32-unknown-unknown');
-    assert.equal(rustBenchmark.lanes.browser.timing.compilationIncluded, false);
+    assert.equal(rustBenchmark.lanes.browser.timing.initialModuleCompilationIncluded, false);
     assert.equal(rustBenchmark.lanes.browser.timing.instantiationIncluded, false);
-    assert.equal(rustBenchmark.lanes.browser.timing.freshInstancePerRun, true);
+    assert.equal(rustBenchmark.lanes.browser.timing.runtimeReusedAcrossSamples, true);
+    assert.equal(rustBenchmark.lanes.browser.timing.freshWorkloadPerSample, true);
     for (const laneName of ['native', 'browser']) {
         const lane = rustBenchmark.lanes[laneName];
         const rustMedian = `${lane.result.medianMs.toFixed(3)} ms`;
@@ -1193,7 +1199,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         /const BATCH_SIZE: usize = 1_000;/,
         /const EXPECTED_CHECKSUM: u32 = 1_910_647_429;/,
         /fn run_pipeline\(\)/,
-        /#\[cfg\(target_arch = "wasm32"\)\][\s\S]*fn main\(\) \{\s*run_pipeline\(\);\s*\}/
+        /#\[unsafe\(no_mangle\)\][\s\S]*pub extern "C" fn vanilla_test_benchmark_run_v1\(\) -> i32[\s\S]*run_pipeline\(\);\s*0/
     ]) {
         assert.match(rustBenchmarkHarness, sourceContract);
     }
@@ -1210,11 +1216,12 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     ]) {
         assert.ok(benchmark.includes(selector), `Rust browser benchmark UI is missing ${selector}.`);
     }
-    assert.equal([...benchmarkScript.matchAll(/WebAssembly\.compileStreaming/g)].length, 1);
-    const instanceIndex = benchmarkScript.indexOf('const instance = new WebAssembly.Instance(module);');
-    const timerIndex = benchmarkScript.indexOf('const started = performance.now();', instanceIndex);
-    const mainIndex = benchmarkScript.indexOf('const status = main();', timerIndex);
-    assert.ok(instanceIndex >= 0 && timerIndex > instanceIndex && mainIndex > timerIndex);
+    assert.equal([...rustBenchmarkBrowserHarness.matchAll(/WebAssembly\.compileStreaming/g)].length, 1);
+    assert.equal([...rustBenchmarkBrowserHarness.matchAll(/new WebAssembly\.Instance/g)].length, 1);
+    const instanceIndex = rustBenchmarkBrowserHarness.indexOf('const instance = new WebAssembly.Instance(module);');
+    const exportIndex = rustBenchmarkBrowserHarness.indexOf('instance.exports.vanilla_test_benchmark_run_v1', instanceIndex);
+    const measureIndex = rustBenchmarkBrowserHarness.indexOf('measurePipelines(benchmark.run', exportIndex);
+    assert.ok(instanceIndex >= 0 && exportIndex > instanceIndex && measureIndex > exportIndex);
     assert.match(benchmarkScript, /dataset\.rustWasmBenchmark = state/);
     assert.match(benchmarkScript, /location\.hash === '#rust-wasm-benchmark'/);
     assert.match(ciWorkflow, /--browser --bench lifecycle --out-dir rust-browser/);

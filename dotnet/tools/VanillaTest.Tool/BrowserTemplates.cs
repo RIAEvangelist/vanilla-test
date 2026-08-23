@@ -92,7 +92,6 @@ internal static class BrowserTemplates
         return $$"""
             using System;
             using System.Reflection;
-            using System.Runtime.ExceptionServices;
             using System.Runtime.InteropServices.JavaScript;
             using System.Runtime.Versioning;
 
@@ -101,33 +100,38 @@ internal static class BrowserTemplates
             [SupportedOSPlatform("browser")]
             public static partial class VanillaTestBrowserBenchmark
             {
-                private static readonly MethodInfo EntryPoint = ResolveEntryPoint();
+                private static readonly string[] Arguments = new[] { "--browser-sample" };
+                private static readonly Func<int> EntryPoint = ResolveEntryPoint();
 
                 [JSExport]
-                public static int Run()
-                {
-                    try
-                    {
-                        object? returned = EntryPoint.Invoke(null, new object?[] { new[] { "--browser-sample" } });
-                        return returned switch
-                        {
-                            int exitCode => exitCode,
-                            null => 0,
-                            _ => throw new InvalidOperationException("benchmark entry point returned an unsupported value"),
-                        };
-                    }
-                    catch (TargetInvocationException error) when (error.InnerException is not null)
-                    {
-                        ExceptionDispatchInfo.Capture(error.InnerException).Throw();
-                        throw;
-                    }
-                }
+                public static int Run() => EntryPoint();
 
-                private static MethodInfo ResolveEntryPoint()
+                private static Func<int> ResolveEntryPoint()
                 {
                     Assembly assembly = Assembly.Load({{literal}});
-                    return assembly.EntryPoint
+                    MethodInfo entryPoint = assembly.EntryPoint
                         ?? throw new InvalidOperationException("benchmark project has no executable entry point");
+                    ParameterInfo[] parameters = entryPoint.GetParameters();
+                    if (parameters.Length != 1 || parameters[0].ParameterType != typeof(string[]))
+                    {
+                        throw new InvalidOperationException("benchmark entry point must accept string[] arguments");
+                    }
+
+                    if (entryPoint.ReturnType == typeof(int))
+                    {
+                        var run = (Func<string[], int>)entryPoint.CreateDelegate(typeof(Func<string[], int>));
+                        return () => run(Arguments);
+                    }
+                    if (entryPoint.ReturnType == typeof(void))
+                    {
+                        var run = (Action<string[]>)entryPoint.CreateDelegate(typeof(Action<string[]>));
+                        return () =>
+                        {
+                            run(Arguments);
+                            return 0;
+                        };
+                    }
+                    throw new InvalidOperationException("benchmark entry point must return int or void");
                 }
             }
             """;

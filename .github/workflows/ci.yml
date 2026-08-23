@@ -797,7 +797,7 @@ jobs:
           cp guide/index.html _site/guide/
           cp api/index.html _site/api/
           cp testing/index.html _site/testing/
-          cp benchmark/index.html benchmark/site.js benchmark/README.md benchmark/run.js benchmark/workload.js benchmark/scale.js benchmark/scale-worker.js benchmark/charts.js _site/benchmark/
+          cp benchmark/index.html benchmark/site.js benchmark/README.md benchmark/run.js benchmark/workload.js benchmark/scale.js benchmark/scale-worker.js benchmark/charts.js benchmark/language-contract.js benchmark/javascript-lifecycle.js benchmark/javascript-native.js benchmark/rust-lifecycle.js benchmark/record-languages.js benchmark/language-runner.html _site/benchmark/
           cp benchmark/runners/*.js _site/benchmark/runners/
           cp coverage/index.html _site/coverage/
           cp cli/index.html _site/cli/
@@ -807,7 +807,7 @@ jobs:
           cp example/index.html example/basic.js _site/example/
           cp example/img/vanilla-test-*-v2.png _site/example/img/
           cp assets/ansi-console.js assets/site.css assets/site.js assets/og.png assets/benchmark-core-scaling.svg assets/benchmark-native-pipelines.svg _site/assets/
-          cp data/status.json data/benchmarks.json data/scaling.json data/rust-benchmark.json data/csharp-benchmark.json _site/data/
+          cp data/status.json data/benchmarks.json data/scaling.json data/javascript-benchmark.json data/rust-benchmark.json data/csharp-benchmark.json _site/data/
           cp badges/*.json _site/badges/
           cp index.js _site/
           cp node_modules/ansi-colors-es6/index.js _site/node_modules/ansi-colors-es6/
@@ -852,6 +852,12 @@ jobs:
           test -f _site/benchmark/scale.js
           test -f _site/benchmark/scale-worker.js
           test -f _site/benchmark/charts.js
+          test -f _site/benchmark/language-contract.js
+          test -f _site/benchmark/javascript-lifecycle.js
+          test -f _site/benchmark/javascript-native.js
+          test -f _site/benchmark/rust-lifecycle.js
+          test -f _site/benchmark/record-languages.js
+          test -f _site/benchmark/language-runner.html
           test -f _site/benchmark/runners/node-test.js
           test -f _site/coverage/index.html
           test -f _site/cli/index.html
@@ -865,6 +871,7 @@ jobs:
           test -f _site/data/status.json
           test -f _site/data/benchmarks.json
           test -f _site/data/scaling.json
+          test -f _site/data/javascript-benchmark.json
           test -f _site/data/rust-benchmark.json
           test -f _site/data/csharp-benchmark.json
           test -f _site/example/index.html
@@ -885,6 +892,42 @@ jobs:
           test -f _site/reports/csharp/coverage.cobertura.xml
           test -f _site/node_modules/ansi-colors-es6/index.js
           test -f _site/node_modules/strong-type/index.js
+
+      - name: Run the interactive JavaScript benchmark in real Chrome
+        shell: bash
+        run: |
+          VANILLA_TEST_CHROME_NO_SANDBOX=1 node --input-type=module <<'NODE'
+          import { launchChrome } from './lib/coverage/chrome-session.js';
+          import { startWorkspaceServer } from './scripts/serve.js';
+
+          const server = await startWorkspaceServer({ root: '_site', port: 4177 });
+          try {
+            const browser = await launchChrome({ timeoutMs: 30_000 });
+            try {
+              const page = await browser.createPage();
+              await page.goto(`${server.origin}/benchmark/#javascript-browser-benchmark`);
+              await page.waitForFunction(
+                () => ['passed', 'failed'].includes(document.documentElement.dataset.javascriptBrowserBenchmark),
+                { timeoutMs: 60_000 }
+              );
+              const result = await page.evaluate(`(() => ({
+                state: document.documentElement.dataset.javascriptBrowserBenchmark,
+                message: document.querySelector('[data-javascript-browser-benchmark-state]')?.textContent,
+                overviewRows: document.querySelectorAll('[data-language-benchmark-results] tr').length,
+                overviewState: document.querySelector('[data-language-benchmark-state]')?.textContent
+              }))()`);
+              if (result.state !== 'passed') throw new Error(result.message || 'JavaScript browser benchmark failed.');
+              if (result.overviewRows !== 6 || !/One timing contract · commit [0-9a-f]{12}/.test(result.overviewState || '')) {
+                throw new Error(result.overviewState || 'Equivalent six-row benchmark overview failed.');
+              }
+              console.log(result.message);
+            } finally {
+              await browser.close();
+            }
+          } finally {
+            await server.close();
+          }
+          NODE
 
       - name: Run the interactive Rust WebAssembly benchmark in real Chrome
         shell: bash

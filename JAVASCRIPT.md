@@ -174,6 +174,7 @@ npm run test:integration
 npm run test:regression
 npm run test:tooling
 npm run benchmark
+npm run benchmark:languages
 npm run benchmark:smoke
 npm run benchmark:scale
 npm run benchmark:charts
@@ -185,5 +186,7 @@ npm run site:status
 npm run screenshots
 npm start
 ```
+
+`npm run benchmark:languages` records the aligned JavaScript, Rust, and C# native/browser lifecycle lanes together: initialized runtimes, one discarded warmup, five timed fresh workloads, and no startup, coverage, memory probes, encoding, file output, or teardown inside the timers. `npm run benchmark` remains the separate JavaScript framework pipeline with its intentional cold-start, coverage, report-file, and teardown costs.
 
 Check the terminal, browser console, or DevTools for the corresponding result. Shared benchmarks, support evidence, release policy, and version alignment live only in the [project README](readme.md).

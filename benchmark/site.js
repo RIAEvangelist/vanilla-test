@@ -1,6 +1,10 @@
+import { languageTimingContract } from './language-contract.js';
+
 const state = document.querySelector('[data-benchmark-state]');
 const machine = document.querySelector('[data-benchmark-machine]');
 const provenance = document.querySelector('[data-benchmark-provenance]');
+const languageBenchmarkState = document.querySelector('[data-language-benchmark-state]');
+const languageBenchmarkResults = document.querySelector('[data-language-benchmark-results]');
 const scalingState = document.querySelector('[data-scaling-state]');
 const scalingProvenance = document.querySelector('[data-scaling-provenance]');
 const scalingBody = document.querySelector('[data-scaling-points]');
@@ -12,6 +16,13 @@ const rustLive = {
     samples: document.querySelector('[data-rust-wasm-benchmark-samples]'),
     median: document.querySelector('[data-rust-wasm-benchmark-median]'),
     throughput: document.querySelector('[data-rust-wasm-benchmark-throughput]')
+};
+const javascriptLive = {
+    button: document.querySelector('[data-javascript-browser-benchmark-run]'),
+    state: document.querySelector('[data-javascript-browser-benchmark-state]'),
+    samples: document.querySelector('[data-javascript-browser-benchmark-samples]'),
+    median: document.querySelector('[data-javascript-browser-benchmark-median]'),
+    throughput: document.querySelector('[data-javascript-browser-benchmark-throughput]')
 };
 const csharpState = document.querySelector('[data-csharp-benchmark-state]');
 const csharpResults = document.querySelector('[data-csharp-benchmark-results]');
@@ -29,8 +40,9 @@ const sourceStatus = dialog?.querySelector('[data-source-status]');
 const sourceLink = dialog?.querySelector('[data-source-github]');
 let benchmark;
 let currentSource = '';
+let javascriptBenchmarkPromise;
+let javascriptBrowserRunPromise;
 let rustBenchmarkPromise;
-let rustWasmModulePromise;
 let rustWasmRunPromise;
 let csharpBenchmarkPromise;
 let csharpWasmRunPromise;
@@ -144,15 +156,31 @@ function renderScaling(value) {
     }
 }
 
-function validateRustBenchmark(value) {
+const timingContractId = languageTimingContract.timingContractId;
+const logicalWorkloadId = languageTimingContract.logicalWorkloadId;
+const languageWorkload = Object.freeze({
+    offset: 17,
+    mask: 1_515_870_810,
+    checksumSeed: 2_166_136_261,
+    checksumPrime: 16_777_619,
+    expectedChecksum: 1_910_647_429
+});
+
+function validateLanguageBenchmark(value, label, language) {
     const protocol = value?.protocol;
-    if (value?.schemaVersion !== 2 || !protocol || !value.source || !value.lanes) {
-        throw new Error('Rust benchmark data has an unsupported schema.');
+    if (value?.schemaVersion !== 3 || value.publishable !== true
+        || value.source?.dirty !== false || !value.lanes || !value.machine) {
+        throw new Error(`${label} benchmark data has an unsupported schema.`);
     }
-    if (protocol.caseCount !== 1_000_000 || protocol.batchSize !== 1_000
+    if (protocol.id !== `${language}-million-sync-pass-lifecycle-v3`
+        || protocol.timingContractId !== timingContractId
+        || protocol.logicalWorkloadId !== logicalWorkloadId
+        || protocol.caseCount !== 1_000_000 || protocol.batchSize !== 1_000
         || protocol.batchCount !== 1_000 || protocol.warmups !== 1
-        || protocol.measuredSamples !== 5) {
-        throw new Error('Rust benchmark data does not describe the one-million-case protocol.');
+        || protocol.measuredSamples !== 5
+        || protocol.boundary !== languageTimingContract.boundary
+        || JSON.stringify(protocol.workload) !== JSON.stringify(languageWorkload)) {
+        throw new Error(`${label} benchmark data does not describe the equivalent one-million-case protocol.`);
     }
     for (const name of ['native', 'browser']) {
         const lane = value.lanes[name];
@@ -162,14 +190,143 @@ function validateRustBenchmark(value) {
             || !Number.isFinite(lane.result?.medianMs) || lane.result.medianMs <= 0
             || !Number.isFinite(lane.result?.medianCasesPerSecond)
             || lane.result.medianCasesPerSecond <= 0) {
-            throw new Error(`Rust ${name} benchmark data is incomplete.`);
+            throw new Error(`${label} ${name} benchmark data is incomplete.`);
         }
         const sorted = [...lane.samplesMs].sort((left, right) => left - right);
         if (sorted[Math.floor(sorted.length / 2)] !== lane.result.medianMs) {
-            throw new Error(`Rust ${name} benchmark median does not match its raw samples.`);
+            throw new Error(`${label} ${name} benchmark median does not match its raw samples.`);
+        }
+        if (Math.round(protocol.caseCount / (lane.result.medianMs / 1_000))
+            !== lane.result.medianCasesPerSecond) {
+            throw new Error(`${label} ${name} benchmark throughput does not match its median.`);
+        }
+        const timing = lane.timing;
+        if (timing?.timingContractId !== timingContractId
+            || timing.processStartupIncluded !== false
+            || timing.browserStartupIncluded !== false
+            || timing.pageStartupIncluded !== false
+            || timing.hostInitializationIncluded !== false
+            || timing.moduleLoadingIncluded !== false
+            || timing.initialModuleCompilationIncluded !== false
+            || timing.instantiationIncluded !== false
+            || timing.runtimeInitializationIncluded !== false
+            || timing.runnerEntryResolutionIncluded !== false
+            || timing.runnerEntryInvocationIncluded !== true
+            || timing.runtimeManagedWorkIncluded !== true
+            || timing.warmupIncluded !== false
+            || timing.coverageIncluded !== false
+            || timing.memoryInstrumentationIncluded !== false
+            || timing.reportEncodingIncluded !== false
+            || timing.reportFileIoIncluded !== false
+            || timing.teardownIncluded !== false
+            || timing.hostReusedAcrossSamples !== true
+            || timing.runtimeReusedAcrossSamples !== true
+            || timing.freshWorkloadPerSample !== true) {
+            throw new Error(`${label} ${name} benchmark does not use the shared timing contract.`);
         }
     }
     return value;
+}
+
+function validateJavascriptBenchmark(value) {
+    return validateLanguageBenchmark(value, 'JavaScript', 'javascript');
+}
+
+function validateRustBenchmark(value) {
+    return validateLanguageBenchmark(value, 'Rust', 'rust');
+}
+
+function validateCsharpBenchmark(value) {
+    return validateLanguageBenchmark(value, 'C#', 'csharp');
+}
+
+function loadJavascriptBenchmark() {
+    javascriptBenchmarkPromise ??= fetch('../data/javascript-benchmark.json', { cache: 'no-store' })
+        .then((response) => {
+            if (!response.ok) throw new Error(`JavaScript benchmark data request returned ${response.status}.`);
+            return response.json();
+        })
+        .then(validateJavascriptBenchmark);
+    return javascriptBenchmarkPromise;
+}
+
+function liveProtocolMatches(result, data) {
+    return result?.protocol?.timingContractId === data.protocol.timingContractId
+        && result.protocol.logicalWorkloadId === data.protocol.logicalWorkloadId
+        && result.protocol.caseCount === data.protocol.caseCount
+        && result.protocol.batchSize === data.protocol.batchSize
+        && result.protocol.batchCount === data.protocol.batchCount
+        && result.protocol.warmups === data.protocol.warmups
+        && result.protocol.measuredSamples === data.protocol.measuredSamples
+        && result.samplesMs.length === data.protocol.measuredSamples;
+}
+
+function renderLanguageBenchmarkOverview(records) {
+    languageBenchmarkResults?.replaceChildren();
+    for (const [language, value] of records) {
+        for (const laneName of ['native', 'browser']) {
+            const lane = value.lanes[laneName];
+            const row = document.createElement('tr');
+            const runtime = document.createElement('th');
+            runtime.scope = 'row';
+            runtime.append(
+                element('span', 'benchmark-runner', `${language} · ${laneName}`),
+                element('small', '', lane.runtime.label)
+            );
+            const samples = element('td', '', lane.samplesMs.map((sample) => preciseDuration(sample)).join(', '));
+            const median = element('td', 'metric-value', preciseDuration(lane.result.medianMs));
+            const rate = element('td', '', casesPerSecond(lane.result.medianCasesPerSecond));
+            row.append(runtime, samples, median, rate);
+            languageBenchmarkResults?.append(row);
+        }
+    }
+    const generated = new Date(records[0][1].generatedAt);
+    const commit = records[0][1].source.commit.slice(0, 12);
+    const sharedMachine = records[0][1].machine;
+    if (languageBenchmarkState) {
+        languageBenchmarkState.textContent = `One timing contract · commit ${commit} · ${sharedMachine.model} · ${sharedMachine.cpu.model} · ${generated.toLocaleString()}`;
+    }
+}
+
+function setJavascriptLiveState(state, message) {
+    document.documentElement.dataset.javascriptBrowserBenchmark = state;
+    if (javascriptLive.state) javascriptLive.state.textContent = message;
+}
+
+async function executeJavascriptBenchmark() {
+    const [data, browserBenchmark] = await Promise.all([
+        loadJavascriptBenchmark(),
+        import('./javascript-lifecycle.js')
+    ]);
+    const result = await browserBenchmark.runJavascriptBenchmark();
+    if (!liveProtocolMatches(result, data)) {
+        throw new Error('JavaScript live benchmark protocol does not match published provenance.');
+    }
+    if (javascriptLive.samples) javascriptLive.samples.textContent = result.samplesMs.map((sample) => preciseDuration(sample)).join(', ');
+    if (javascriptLive.median) javascriptLive.median.textContent = preciseDuration(result.medianMs);
+    if (javascriptLive.throughput) javascriptLive.throughput.textContent = casesPerSecond(result.medianCasesPerSecond);
+    setJavascriptLiveState('passed', `Passed · ${data.protocol.caseCount.toLocaleString()} JavaScript cases · one warmup and five measured samples in this initialized page.`);
+}
+
+function runJavascriptBenchmark() {
+    if (javascriptBrowserRunPromise) return javascriptBrowserRunPromise;
+    setJavascriptLiveState('running', 'Running one warmup and five measured samples…');
+    if (javascriptLive.button) {
+        javascriptLive.button.disabled = true;
+        javascriptLive.button.setAttribute('aria-busy', 'true');
+    }
+    javascriptBrowserRunPromise = executeJavascriptBenchmark()
+        .catch((error) => {
+            setJavascriptLiveState('failed', `Failed · ${error?.message || String(error)}`);
+        })
+        .finally(() => {
+            if (javascriptLive.button) {
+                javascriptLive.button.disabled = false;
+                javascriptLive.button.removeAttribute('aria-busy');
+            }
+            javascriptBrowserRunPromise = undefined;
+        });
+    return javascriptBrowserRunPromise;
 }
 
 function loadRustBenchmark() {
@@ -218,44 +375,23 @@ function renderRustBenchmark(value) {
     }
 }
 
-function rustSample(module) {
-    const instance = new WebAssembly.Instance(module);
-    const main = instance.exports.main;
-    if (typeof main !== 'function') throw new TypeError('Rust benchmark main() is not exported.');
-    const started = performance.now();
-    const status = main();
-    const elapsed = performance.now() - started;
-    if (status !== 0) throw new Error(`Rust benchmark returned status ${status}.`);
-    if (!Number.isFinite(elapsed) || elapsed <= 0) throw new Error('Rust benchmark returned an invalid duration.');
-    return elapsed;
-}
-
-function compileRustBenchmark() {
-    rustWasmModulePromise ??= WebAssembly.compileStreaming(
-        fetch('../rust/browser/vanilla-test-benchmark.wasm', { cache: 'no-store' })
-    );
-    return rustWasmModulePromise;
-}
-
 function setRustLiveState(state, message) {
     document.documentElement.dataset.rustWasmBenchmark = state;
     if (rustLive.state) rustLive.state.textContent = message;
 }
 
 async function executeRustBenchmark() {
-    const data = await loadRustBenchmark();
-    const module = await compileRustBenchmark();
-    for (let index = 0; index < data.protocol.warmups; index += 1) rustSample(module);
-    const samples = [];
-    for (let index = 0; index < data.protocol.measuredSamples; index += 1) {
-        samples.push(rustSample(module));
+    const [data, browserBenchmark] = await Promise.all([
+        loadRustBenchmark(),
+        import('./rust-lifecycle.js')
+    ]);
+    const result = await browserBenchmark.runRustBrowserBenchmark('../rust/browser/vanilla-test-benchmark.wasm');
+    if (!liveProtocolMatches(result, data)) {
+        throw new Error('Rust live benchmark protocol does not match published provenance.');
     }
-    const sorted = [...samples].sort((left, right) => left - right);
-    const median = sorted[Math.floor(sorted.length / 2)];
-    const rate = data.protocol.caseCount / (median / 1_000);
-    if (rustLive.samples) rustLive.samples.textContent = samples.map((sample) => preciseDuration(sample)).join(', ');
-    if (rustLive.median) rustLive.median.textContent = preciseDuration(median);
-    if (rustLive.throughput) rustLive.throughput.textContent = casesPerSecond(rate);
+    if (rustLive.samples) rustLive.samples.textContent = result.samplesMs.map((sample) => preciseDuration(sample)).join(', ');
+    if (rustLive.median) rustLive.median.textContent = preciseDuration(result.medianMs);
+    if (rustLive.throughput) rustLive.throughput.textContent = casesPerSecond(result.medianCasesPerSecond);
     setRustLiveState('passed', `Passed · ${data.protocol.caseCount.toLocaleString()} Rust cases · status 0 for one warmup and five measured samples.`);
 }
 
@@ -278,34 +414,6 @@ function runRustBenchmark() {
             rustWasmRunPromise = undefined;
         });
     return rustWasmRunPromise;
-}
-
-function validateCsharpBenchmark(value) {
-    const protocol = value?.protocol;
-    if (value?.schemaVersion !== 2 || !protocol || !value.source || !value.lanes) {
-        throw new Error('C# benchmark data has an unsupported schema.');
-    }
-    if (protocol.caseCount !== 1_000_000 || protocol.batchSize !== 1_000
-        || protocol.batchCount !== 1_000 || protocol.warmups !== 1
-        || protocol.measuredSamples !== 5) {
-        throw new Error('C# benchmark data does not describe the one-million-case protocol.');
-    }
-    for (const name of ['native', 'browser']) {
-        const lane = value.lanes[name];
-        if (!lane || !Array.isArray(lane.samplesMs)
-            || lane.samplesMs.length !== protocol.measuredSamples
-            || lane.samplesMs.some((sample) => !Number.isFinite(sample) || sample <= 0)
-            || !Number.isFinite(lane.result?.medianMs) || lane.result.medianMs <= 0
-            || !Number.isFinite(lane.result?.medianCasesPerSecond)
-            || lane.result.medianCasesPerSecond <= 0) {
-            throw new Error(`C# ${name} benchmark data is incomplete.`);
-        }
-        const sorted = [...lane.samplesMs].sort((left, right) => left - right);
-        if (sorted[Math.floor(sorted.length / 2)] !== lane.result.medianMs) {
-            throw new Error(`C# ${name} benchmark median does not match its raw samples.`);
-        }
-    }
-    return value;
 }
 
 function loadCsharpBenchmark() {
@@ -355,10 +463,7 @@ async function executeCsharpBenchmark() {
         import('../csharp/benchmark/benchmark.js')
     ]);
     const result = await browserBenchmark.runBrowserBenchmark();
-    if (result.protocol.caseCount !== data.protocol.caseCount
-        || result.protocol.batchCount !== data.protocol.batchCount
-        || result.protocol.measuredSamples !== data.protocol.measuredSamples
-        || result.samplesMs.length !== data.protocol.measuredSamples) {
+    if (!liveProtocolMatches(result, data)) {
         throw new Error('C# live benchmark protocol does not match published provenance.');
     }
     if (csharpLive.samples) csharpLive.samples.textContent = result.samplesMs.map((sample) => preciseDuration(sample)).join(', ');
@@ -467,6 +572,28 @@ try {
     scalingBody?.replaceChildren(row);
 }
 
+void Promise.all([
+    loadJavascriptBenchmark(),
+    loadRustBenchmark(),
+    loadCsharpBenchmark()
+]).then(([javascript, rust, csharp]) => {
+    const records = [['JavaScript', javascript], ['Rust', rust], ['C#', csharp]];
+    const commits = new Set(records.map(([, value]) => value.source.commit));
+    const generated = new Set(records.map(([, value]) => value.generatedAt));
+    const machines = new Set(records.map(([, value]) => JSON.stringify(value.machine)));
+    if (commits.size !== 1 || generated.size !== 1 || machines.size !== 1) {
+        throw new Error('Language benchmark records were not generated together from one source commit and machine.');
+    }
+    renderLanguageBenchmarkOverview(records);
+}).catch((error) => {
+    if (languageBenchmarkState) languageBenchmarkState.textContent = `Equivalent benchmark data unavailable: ${error?.message || error}`;
+    const row = document.createElement('tr');
+    const cell = element('td', '', 'No verified equivalent language benchmark data is available yet.');
+    cell.colSpan = 4;
+    row.append(cell);
+    languageBenchmarkResults?.replaceChildren(row);
+});
+
 void loadRustBenchmark()
     .then(renderRustBenchmark)
     .catch((error) => {
@@ -489,8 +616,13 @@ void loadCsharpBenchmark()
         csharpResults?.replaceChildren(row);
     });
 
+javascriptLive.button?.addEventListener('click', () => void runJavascriptBenchmark());
 rustLive.button?.addEventListener('click', () => void runRustBenchmark());
 csharpLive.button?.addEventListener('click', () => void runCsharpBenchmark());
+
+function runHashJavascriptBenchmark() {
+    if (location.hash === '#javascript-browser-benchmark') void runJavascriptBenchmark();
+}
 
 function runHashRustBenchmark() {
     if (location.hash === '#rust-wasm-benchmark') void runRustBenchmark();
@@ -500,9 +632,11 @@ function runHashCsharpBenchmark() {
     if (location.hash === '#csharp-wasm-benchmark') void runCsharpBenchmark();
 }
 
+runHashJavascriptBenchmark();
 runHashRustBenchmark();
 runHashCsharpBenchmark();
 addEventListener('hashchange', () => {
+    runHashJavascriptBenchmark();
     runHashRustBenchmark();
     runHashCsharpBenchmark();
 });

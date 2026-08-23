@@ -16,4 +16,5 @@ node_modules/
 /.work/
 /csharp-browser/
 /csharp-benchmark/
+/rust-browser/
 /TestResults/

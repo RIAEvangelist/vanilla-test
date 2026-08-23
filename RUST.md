@@ -7,7 +7,7 @@
 [![Rust >=1.85](https://img.shields.io/badge/Rust-%3E%3D1.85-000000?logo=rust&logoColor=white)](https://doc.rust-lang.org/stable/releases.html)
 [![browser WebAssembly](https://img.shields.io/badge/browser-wasm32--unknown--unknown-654ff0?logo=webassembly&logoColor=white)](https://riaevangelist.github.io/vanilla-test/rust/browser/)
 
-A small, dependency-free, unsafe-free Rust implementation of the Vanilla Test lifecycle. It runs natively with Cargo and compiles the same Rust unit tests into browser WebAssembly without `wasm-bindgen`, generated glue, or a wrapper crate.
+A small, dependency-free Rust implementation of the Vanilla Test lifecycle whose library and CLI forbid unsafe code. It runs natively with Cargo and compiles the same Rust unit tests into browser WebAssembly without `wasm-bindgen`, generated glue, or a wrapper crate.
 
 ## Install
 
@@ -15,7 +15,7 @@ A small, dependency-free, unsafe-free Rust implementation of the Vanilla Test li
 cargo add vanilla-test
 ```
 
-Rust 1.85 or newer is supported. The crate has no dependencies and forbids unsafe code.
+Rust 1.85 or newer is supported. The library and CLI have no dependencies and forbid unsafe code. The optional packaged browser benchmark contains no unsafe blocks; it uses one scoped edition-2024 linkage attribute solely to expose the namespaced, safe `vanilla_test_benchmark_run_v1()` entry.
 
 ## Use
 
@@ -145,7 +145,9 @@ cargo bench --bench lifecycle
 cargo vanilla-test --browser --bench lifecycle
 ```
 
-One shared Rust function executes 1,000,000 globally named passing cases across 1,000 fresh suites, including the arithmetic/checksum workload, `expects()` → `pass()` → `done()`, report materialization, and validation. Native Rust and browser WASM each discard one warmup and record five samples. The browser compiles the module once and creates a fresh instance outside each timed `main()` call. Shared results and methodology live in the [project README](https://github.com/RIAEvangelist/vanilla-test#benchmarks).
+The second command builds `vanilla-test-benchmark.wasm`; the repository recorder and live benchmark page supply the browser timing host that calls its repeat-safe export. Use `npm run benchmark:languages` from this repository to build and record all six equivalent lanes together. The generated Rust test page continues to run the ordinary Cargo test artifact and does not silently mix benchmark timing into correctness results.
+
+One shared Rust function executes 1,000,000 globally named passing cases across 1,000 fresh suites, including the arithmetic/checksum workload, `expects()` → `pass()` → `done()`, report materialization, per-suite checks, and final validation. Native Rust and browser WASM each initialize first, discard one warmup, and record five samples. The browser compiles and instantiates the module once, resolves the namespaced repeat-call-safe `vanilla_test_benchmark_run_v1()` export, and reuses that instance while every call recreates all logical workload state. This is the same measured boundary used by the JavaScript and C# rows; startup, initial module compilation and instantiation, coverage, memory probes, report encoding and file output, warmup, and teardown stay outside every timer. Runtime-managed work triggered during a measured call remains in its elapsed time. Shared results and methodology live in the [project README](https://github.com/RIAEvangelist/vanilla-test#benchmarks).
 
 ## Versions and releases
 

@@ -1,4 +1,4 @@
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::Instant;
@@ -46,6 +46,14 @@ fn main() {
 #[cfg(target_arch = "wasm32")]
 fn main() {
     run_pipeline();
+}
+
+#[cfg(target_arch = "wasm32")]
+#[allow(unsafe_code)]
+#[unsafe(no_mangle)]
+pub extern "C" fn vanilla_test_benchmark_run_v1() -> i32 {
+    run_pipeline();
+    0
 }
 
 fn run_pipeline() {

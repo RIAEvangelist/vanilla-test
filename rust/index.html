@@ -37,11 +37,11 @@
         <header class="site-shell hero--single">
             <p class="eyebrow">Rust · native + browser WebAssembly</p>
             <h1>Keep the test source Rust.</h1>
-            <p class="lede">Use the zero-dependency native crate with Cargo, then compile the exact same Rust unit tests into a safe browser WebAssembly harness. No JavaScript test copy, wasm framework, generated glue, or unsafe export is required.</p>
+            <p class="lede">Use the zero-dependency native crate with Cargo, then compile the exact same Rust unit tests into a safe browser WebAssembly harness. No JavaScript test copy, wasm framework, generated glue, or unsafe block is required; the optional benchmark uses one scoped linkage-only export attribute.</p>
             <ul class="pill-row" aria-label="Rust support">
                 <li class="pill">Rust ≥ 1.85</li>
                 <li class="pill">Zero dependencies</li>
-                <li class="pill">Unsafe forbidden</li>
+                <li class="pill">Core unsafe forbidden</li>
                 <li class="pill">Real Chrome WASM</li>
             </ul>
             <div class="actions">

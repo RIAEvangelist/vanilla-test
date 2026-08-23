@@ -140,11 +140,11 @@ Vanilla is a control-surface choice: keep fewer test-specific layers between sou
 - **Small contracts.** One active test, exact unique descriptions, first decision wins, undecided completion fails, and reporting seals the suite.
 - **Auditable evidence.** CI publishes runtime-specific tests, native V8 coverage for JavaScript, LLVM source coverage for Rust, .NET line/branch coverage for C#, package smoke checks, real-Chrome browser runs, and reproducible benchmarks.
 
-The JavaScript package deliberately keeps its runtime validation and ANSI rendering dependencies focused. The Rust crate has zero dependencies and forbids unsafe code. The C# core library has zero NuGet package dependencies.
+The JavaScript package deliberately keeps its runtime validation and ANSI rendering dependencies focused. The Rust library and CLI have zero dependencies and forbid unsafe code; the packaged browser benchmark uses one scoped edition-2024 linkage attribute to expose a namespaced safe wrapper and contains no unsafe blocks. The C# core library has zero NuGet package dependencies.
 
 ## Benchmarks
 
-The six rows below use the same logical protocol in their own language: 1,000,000 globally named passing cases across 1,000 fresh suites, the same arithmetic and wrapping checksum, every lifecycle call, report materialization and validation, one warmup, and five measured samples. Each language keeps its own native and browser measurements separate; Rust reuses one Rust function and C# reuses one C# pipeline across its two runtimes.
+The six rows below now use one timing contract, not merely the same logical workload. Every lane initializes its host and language runtime first, discards one warmup, and then times five fresh executions of 1,000,000 globally named passing cases across 1,000 suites. The resolved runner-entry invocation, case naming, identical arithmetic and wrapping-checksum work, every lifecycle call, report materialization, per-suite checks, final aggregate validation, and any GC, JIT, or tiering triggered during that call are inside every timer. Startup, imports or module loading, initial module compilation or instantiation, runtime initialization, coverage, memory probes, report encoding and file output, warmup, and teardown are outside every timer.
 
 | Language/runtime | Verified workload | Median | Throughput |
 | --- | --- | ---: | ---: |
@@ -155,19 +155,22 @@ The six rows below use the same logical protocol in their own language: 1,000,00
 | .NET 10.0.11 · native Release | The same logical 1,000,000-case workload, implemented in C# | 95.730 ms | 10,446,046 cases/s |
 | .NET 10.0.11 · Chrome 151 WASM | The exact same C# pipeline as the native C# row | 555.100 ms | 1,801,477 cases/s |
 
-These remain separate runtime measurements. JavaScript host startup, coverage, and report-file phases are not part of the Rust or C# boundaries. Rust keeps final validation inside each timed `main()`; C# keeps .NET initialization and managed-export resolution outside its browser timer, then reuses one initialized runtime while recreating all workload state per sample. The [JavaScript dataset](data/benchmarks.json), [Rust record](data/rust-benchmark.json), and [C# record](data/csharp-benchmark.json) preserve raw samples, exact runtime and source provenance, and timing boundaries.
+All browser lanes reuse one initialized page/runtime and call a resolved runner entry; all native lanes reuse one initialized process. Every measured call recreates the logical workload state. The [JavaScript record](data/javascript-benchmark.json), [Rust record](data/rust-benchmark.json), and [C# record](data/csharp-benchmark.json) are generated together on one machine from one source commit and carry the same timing-contract ID. The older [JavaScript framework pipeline dataset](data/benchmarks.json) remains separate because it intentionally measures cold startup, coverage, report files, and teardown for within-JavaScript runner comparisons.
 
-Reproduce them independently:
+Record the six comparable lanes together, or run/build an individual language harness:
 
 ```sh
 npm run benchmark
+npm run benchmark:languages
 cargo bench --bench lifecycle
 cargo vanilla-test --browser --bench lifecycle
 dotnet run --project dotnet/benchmarks/VanillaTest.Benchmarks -c Release
 dotnet vanilla-test --browser --bench --project dotnet/benchmarks/VanillaTest.Benchmarks/VanillaTest.Benchmarks.csproj
 ```
 
-See [benchmark methodology and raw JavaScript samples](benchmark/README.md), the [raw Rust record](data/rust-benchmark.json), the [raw C# record](data/csharp-benchmark.json), the [C# benchmark harness](dotnet/benchmarks/VanillaTest.Benchmarks/Program.cs), and the [benchmark site](https://riaevangelist.github.io/vanilla-test/benchmark/). Aligned workloads make the work auditable; runtime differences still make this evidence, not a language contest.
+`npm run benchmark:languages` is the authoritative joint recorder. The native commands print their own five samples. The Rust browser command builds the repeat-call-safe WASM artifact consumed by the joint recorder and live page; the C# browser command emits its standalone AppBundle and runners.
+
+See the [benchmark methodology](benchmark/README.md), the [raw JavaScript record](data/javascript-benchmark.json), [raw Rust record](data/rust-benchmark.json), [raw C# record](data/csharp-benchmark.json), the [C# benchmark harness](dotnet/benchmarks/VanillaTest.Benchmarks/Program.cs), and the [benchmark site](https://riaevangelist.github.io/vanilla-test/benchmark/). The included work is now directly comparable; runtime and hardware behavior remain visible rather than normalized away.
 
 ## Test and support evidence
 
