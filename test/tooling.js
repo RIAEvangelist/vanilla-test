@@ -512,9 +512,15 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         csharpException,
         csharpToolProject,
         csharpToolProgram,
+        csharpToolOptions,
+        csharpToolBuilder,
+        csharpToolProjectProperties,
         csharpToolTemplates,
         csharpBenchmarkProject,
         csharpBenchmarkProgram,
+        csharpBenchmarkBrowserScript,
+        csharpBenchmarkBrowserRunner,
+        csharpBenchmarkNodeRunner,
         csharpBenchmarkSource,
         csharpCoverageScript,
         dotnetSolution,
@@ -536,9 +542,15 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         fs.readFile(path.join(projectRoot, 'dotnet', 'src', 'VanillaTest', 'VanillaTestException.cs'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'dotnet', 'tools', 'VanillaTest.Tool', 'VanillaTest.Tool.csproj'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'dotnet', 'tools', 'VanillaTest.Tool', 'Program.cs'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'dotnet', 'tools', 'VanillaTest.Tool', 'BrowserOptions.cs'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'dotnet', 'tools', 'VanillaTest.Tool', 'BrowserBuilder.cs'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'dotnet', 'tools', 'VanillaTest.Tool', 'ProjectProperties.cs'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'dotnet', 'tools', 'VanillaTest.Tool', 'BrowserTemplates.cs'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'dotnet', 'benchmarks', 'VanillaTest.Benchmarks', 'VanillaTest.Benchmarks.csproj'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'dotnet', 'benchmarks', 'VanillaTest.Benchmarks', 'Program.cs'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'csharp', 'benchmark', 'benchmark.js'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'csharp', 'benchmark', 'runner.html'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'csharp', 'benchmark', 'runbenchmark.mjs'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'data', 'csharp-benchmark.json'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'dotnet', 'scripts', 'build-coverage-report.js'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'dotnet', 'VanillaTest.slnx'), 'utf8'),
@@ -707,8 +719,10 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(readme, /JavaScript · Node/);
     assert.match(readme, /Rust · browser/);
     assert.match(readme, /C# · browser/);
-    assert.match(readme, /28\.841 ms/);
-    assert.match(readme, /3,467,274 cases\/s/);
+    assert.match(readme, /95\.730 ms/);
+    assert.match(readme, /10,446,046 cases\/s/);
+    assert.match(readme, /555\.100 ms/);
+    assert.match(readme, /1,801,477 cases\/s/);
     assert.match(readme, /Multi-language releases/);
     assert.match(releaseWorkflow, /cargo metadata --no-deps --format-version 1/);
     assert.doesNotMatch(releaseWorkflow, /cargo pkgid/);
@@ -817,8 +831,13 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(csharpCoverage, /data-csharp-coverage-state/);
     assert.match(siteScript, /function loadCSharpCoverage\(\)/);
     assert.match(siteScript, /for \(const name of \['lines', 'branches'\]\)/);
-    assert.match(cli, /C# browser builder/);
-    assert.match(cli, /complete deployable AppBundle/);
+    assert.match(cli, /C# native tests and browser builder/);
+    assert.match(cli, /dotnet test/);
+    assert.ok(
+        cli.indexOf('dotnet test') < cli.indexOf('dotnet vanilla-test --browser'),
+        'C# native test instructions must precede the browser builder.'
+    );
+    assert.match(cli, /coordinated multi-file AppBundle/);
     for (const page of [cli, testing, csharpGuide]) {
         assert.match(page, /npx --yes node-http-server@9\.1\.0[\s\S]*--root dist\/vanilla-test[\s\S]*--port 4173/);
     }
@@ -857,7 +876,12 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(ciWorkflow, /name: csharp-coverage/);
     assert.match(ciWorkflow, /cp --recursive csharp-browser\/\. _site\/csharp\/browser\//);
     assert.match(ciWorkflow, /cp --recursive csharp-coverage\/\. _site\/reports\/csharp\//);
-    assert.match(cli, /Rust browser builder/);
+    assert.match(cli, /Rust native tests and browser builder/);
+    assert.match(cli, /cargo test/);
+    assert.ok(
+        cli.indexOf('cargo test') < cli.indexOf('cargo vanilla-test --browser'),
+        'Rust native test instructions must precede the browser builder.'
+    );
     assert.match(cli, /--page &lt;path&gt;/);
     assert.match(cli, /copy it byte-for-byte as <code>index\.html<\/code>/);
     assert.match(cli, /--bench &lt;name&gt;/);
@@ -939,37 +963,166 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(csharpToolProject, /<ToolCommandName>dotnet-vanilla-test<\/ToolCommandName>/);
     assert.match(csharpToolProject, /<PackageId>vanilla-test\.tool<\/PackageId>/);
     assert.match(csharpToolProject, /<Version>2\.1\.0<\/Version>/);
-    assert.match(csharpToolProgram, /dotnet vanilla-test --browser/);
+    assert.match(csharpToolProject, /VanillaTest\.Tool\.benchmark\.js/);
+    assert.match(csharpToolProject, /VanillaTest\.Tool\.benchmark-runner\.html/);
+    assert.match(csharpToolProject, /VanillaTest\.Tool\.runbenchmark\.mjs/);
+    assert.match(csharpToolProgram, /dotnet vanilla-test --browser \[--bench\]/);
+    assert.match(csharpToolProgram, /--browser-sample/);
+    assert.match(csharpToolOptions, /case "--bench":/);
+    assert.match(csharpToolOptions, /benchmark \? "dist\/vanilla-test-benchmark" : "dist\/vanilla-test"/);
+    assert.match(csharpToolOptions, /--page cannot be used with --bench/);
+    assert.match(csharpToolBuilder, /properties\.OutputType, "Exe"/);
+    assert.match(csharpToolBuilder, /VanillaTest\.Tool\.benchmark\.js/);
+    assert.match(csharpToolBuilder, /VanillaTest\.Tool\.benchmark-runner\.html/);
+    assert.match(csharpToolBuilder, /VanillaTest\.Tool\.runbenchmark\.mjs/);
+    assert.match(csharpToolBuilder, /browser-benchmark-host/);
+    assert.match(csharpToolProjectProperties, /-getProperty:OutputType/);
     assert.match(csharpToolTemplates, /<RuntimeIdentifier>browser-wasm<\/RuntimeIdentifier>/);
     assert.match(csharpToolTemplates, /<PackageReference Include="MSTest\.TestFramework" Version="\{\{MstestVersion\}\}" \/>/);
     assert.match(csharpToolTemplates, /public parameterless|parameterless test methods/i);
     assert.match(csharpToolTemplates, /typeof\(TestInitializeAttribute\)/);
     assert.match(csharpToolTemplates, /typeof\(TestCleanupAttribute\)/);
     assert.match(csharpToolTemplates, /IAsyncDisposable/);
+    assert.match(csharpToolTemplates, /<WasmBuildNative>true<\/WasmBuildNative>/);
+    assert.match(csharpToolTemplates, /<RunAOTCompilation>false<\/RunAOTCompilation>/);
+    assert.match(csharpToolTemplates, /\[JSExport\]/);
+    assert.match(csharpToolTemplates, /new\[\] \{ "--browser-sample" \}/);
     assert.doesNotMatch(csharpToolTemplates, /Microsoft\.Testing\.Platform/);
     assert.match(csharpBenchmarkProject, /<Optimize>true<\/Optimize>/);
-    assert.match(csharpBenchmarkProgram, /100_000/);
-    assert.match(csharpBenchmarkProgram, /Stopwatch\.GetTimestamp\(\)/);
-    assert.match(csharpBenchmarkProgram, /TestResult result = test\.Report\(\)/);
-    assert.equal(csharpBenchmark.schemaVersion, 1);
+    for (const sourceContract of [
+        /private const int Cases = 1_000_000;/,
+        /private const int BatchSize = 1_000;/,
+        /private const int Suites = Cases \/ BatchSize;/,
+        /private const int MeasuredSamples = 5;/,
+        /private const uint ExpectedChecksum = 1_910_647_429;/,
+        /args\.Length == 1 && args\[0\] == "--browser-sample"[\s\S]*RunPipeline\(\);[\s\S]*return 0;/,
+        /long started = Stopwatch\.GetTimestamp\(\);\s*RunPipeline\(\);\s*long stopped = Stopwatch\.GetTimestamp\(\);/,
+        /TestResult result = test\.Report\(\);/,
+        /executed != Cases \|\| checksum != ExpectedChecksum \|\| reportCharacters <= 0/
+    ]) {
+        assert.match(csharpBenchmarkProgram, sourceContract);
+    }
+    assert.equal(csharpBenchmark.schemaVersion, 2);
     assert.equal(csharpBenchmark.publishable, true);
     assert.equal(csharpBenchmark.source.packageVersion, '2.1.0');
+    assert.equal(csharpBenchmark.source.toolVersion, '2.1.0');
     assert.match(csharpBenchmark.source.commit, /^[0-9a-f]{40}$/);
     assert.equal(csharpBenchmark.source.dirty, false);
-    assert.equal(csharpBenchmark.protocol.id, 'csharp-native-lifecycle-v1');
-    assert.equal(csharpBenchmark.protocol.cases, 100_000);
+    assert.equal(csharpBenchmark.protocol.id, 'csharp-million-sync-pass-lifecycle-v2');
+    assert.equal(csharpBenchmark.protocol.logicalWorkloadId, 'million-sync-pass-1000x1000-v1');
+    assert.equal(csharpBenchmark.protocol.caseCount, 1_000_000);
+    assert.equal(csharpBenchmark.protocol.batchSize, 1_000);
+    assert.equal(csharpBenchmark.protocol.batchCount, 1_000);
     assert.equal(csharpBenchmark.protocol.warmups, 1);
     assert.equal(csharpBenchmark.protocol.measuredSamples, 5);
-    assert.equal(csharpBenchmark.protocol.configuration, 'Release');
-    assert.equal(csharpBenchmark.protocol.targetFramework, 'net10.0');
+    assert.match(csharpBenchmark.protocol.boundary, /report materialization/i);
+    assert.deepEqual(csharpBenchmark.protocol.workload, {
+        offset: 17,
+        mask: 1_515_870_810,
+        checksumSeed: 2_166_136_261,
+        checksumPrime: 16_777_619,
+        expectedChecksum: 1_910_647_429
+    });
     assert.equal(csharpBenchmark.machine.dotnet.sdk, '10.0.400');
     assert.equal(csharpBenchmark.machine.dotnet.runtime, '10.0.11');
-    assert.equal(csharpBenchmark.samplesMs.length, 5);
-    assert.ok(csharpBenchmark.samplesMs.every((sample) => Number.isFinite(sample) && sample > 0));
-    assert.equal([...csharpBenchmark.samplesMs].sort((left, right) => left - right)[2], csharpBenchmark.result.medianMs);
-    assert.equal(csharpBenchmark.result.medianCasesPerSecond, 3_467_274);
+    for (const laneName of ['native', 'browser']) {
+        const lane = csharpBenchmark.lanes[laneName];
+        assert.equal(lane.samplesMs.length, csharpBenchmark.protocol.measuredSamples);
+        assert.ok(lane.samplesMs.every((sample) => Number.isFinite(sample) && sample > 0));
+        const sorted = [...lane.samplesMs].sort((left, right) => left - right);
+        assert.equal(sorted[Math.floor(sorted.length / 2)], lane.result.medianMs);
+        assert.equal(
+            lane.result.medianCasesPerSecond,
+            Math.round(csharpBenchmark.protocol.caseCount / (lane.result.medianMs / 1_000))
+        );
+    }
+    assert.equal(csharpBenchmark.lanes.native.runtime.target, 'win-x64');
+    assert.equal(csharpBenchmark.lanes.native.timing.clock, 'System.Diagnostics.Stopwatch');
+    assert.equal(csharpBenchmark.lanes.native.timing.processStartupIncluded, false);
+    assert.equal(csharpBenchmark.lanes.browser.runtime.target, 'browser-wasm');
+    assert.match(csharpBenchmark.lanes.browser.runtime.browser.product, /Chrome 151/);
+    assert.equal(csharpBenchmark.lanes.browser.timing.clock, 'performance.now()');
+    assert.equal(csharpBenchmark.lanes.browser.timing.runtimeInitializationIncluded, false);
+    assert.equal(csharpBenchmark.lanes.browser.timing.exportResolutionIncluded, false);
+    assert.equal(csharpBenchmark.lanes.browser.timing.freshRuntimePerRun, false);
+    assert.equal(csharpBenchmark.lanes.browser.timing.freshWorkloadPerRun, true);
     assert.match(benchmark, /data\/csharp-benchmark\.json/);
     assert.match(ciWorkflow, /data\/csharp-benchmark\.json/);
+    assert.match(csharpBenchmarkBrowserScript, /caseCount: 1_000_000/);
+    assert.match(csharpBenchmarkBrowserScript, /batchSize: 1_000/);
+    assert.match(csharpBenchmarkBrowserScript, /batchCount: 1_000/);
+    assert.match(csharpBenchmarkBrowserScript, /warmups: 1/);
+    assert.match(csharpBenchmarkBrowserScript, /measuredSamples: 5/);
+    assert.match(csharpBenchmarkBrowserScript, /runtimePromise \?\?= createBenchmark\(\)/);
+    assert.match(csharpBenchmarkBrowserScript, /import\('\.\/_framework\/dotnet\.js'\)/);
+    assert.match(csharpBenchmarkBrowserScript, /getAssemblyExports/);
+    assert.match(csharpBenchmarkBrowserScript, /VanillaTestBrowserBenchmark\?\.Run/);
+    const csharpLoadIndex = csharpBenchmarkBrowserScript.indexOf('const benchmark = await loadBenchmark();');
+    const csharpWarmupIndex = csharpBenchmarkBrowserScript.indexOf('benchmark.run();', csharpLoadIndex);
+    const csharpTimerIndex = csharpBenchmarkBrowserScript.indexOf('const started = performance.now();', csharpWarmupIndex);
+    const csharpRunIndex = csharpBenchmarkBrowserScript.indexOf('benchmark.run();', csharpTimerIndex);
+    const csharpElapsedIndex = csharpBenchmarkBrowserScript.indexOf('performance.now() - started', csharpRunIndex);
+    assert.ok(csharpLoadIndex >= 0
+        && csharpWarmupIndex > csharpLoadIndex
+        && csharpTimerIndex > csharpWarmupIndex
+        && csharpRunIndex > csharpTimerIndex
+        && csharpElapsedIndex > csharpRunIndex);
+    for (const selector of [
+        'data-csharp-wasm-benchmark-run',
+        'data-csharp-wasm-benchmark-state',
+        'data-csharp-wasm-benchmark-samples',
+        'data-csharp-wasm-benchmark-median',
+        'data-csharp-wasm-benchmark-throughput'
+    ]) {
+        assert.ok(csharpBenchmarkBrowserRunner.includes(selector), `C# standalone benchmark is missing ${selector}.`);
+    }
+    assert.match(csharpBenchmarkBrowserRunner, /dataset\.csharpWasmBenchmark = 'passed'/);
+    assert.match(csharpBenchmarkBrowserRunner, /dataset\.csharpWasmBenchmark = 'failed'/);
+    assert.match(csharpBenchmarkBrowserRunner, /void execute\(\)/);
+    for (const output of ['sample_', 'cases=', 'suites=', 'samples=', 'median_ms=', 'median_cases_per_second=']) {
+        assert.ok(csharpBenchmarkNodeRunner.includes(output), `C# benchmark Node runner is missing ${output}.`);
+    }
+    for (const selector of [
+        'data-csharp-benchmark-results',
+        'id="csharp-wasm-benchmark"',
+        'data-csharp-wasm-benchmark-run',
+        'data-csharp-wasm-benchmark-state',
+        'data-csharp-wasm-benchmark-samples',
+        'data-csharp-wasm-benchmark-median',
+        'data-csharp-wasm-benchmark-throughput'
+    ]) {
+        assert.ok(benchmark.includes(selector), `C# browser benchmark UI is missing ${selector}.`);
+    }
+    assert.match(benchmarkScript, /function validateCsharpBenchmark/);
+    assert.match(benchmarkScript, /fetch\('\.\.\/data\/csharp-benchmark\.json'/);
+    assert.match(benchmarkScript, /import\('\.\.\/csharp\/benchmark\/benchmark\.js'\)/);
+    assert.match(benchmarkScript, /dataset\.csharpWasmBenchmark = state/);
+    assert.match(benchmarkScript, /location\.hash === '#csharp-wasm-benchmark'/);
+    assert.match(benchmarkScript, /result\.protocol\.caseCount !== data\.protocol\.caseCount/);
+    assert.match(ciWorkflow, /--browser[\s\\]*--bench[\s\\]*--project "\$GITHUB_WORKSPACE\/dotnet\/benchmarks\/VanillaTest\.Benchmarks\/VanillaTest\.Benchmarks\.csproj"/);
+    assert.match(ciWorkflow, /name: csharp-browser-benchmark-appbundle/);
+    assert.match(ciWorkflow, /cp --recursive csharp-benchmark\/\. _site\/csharp\/benchmark\//);
+    assert.match(ciWorkflow, /_site\/csharp\/benchmark\/runbenchmark\.mjs/);
+    assert.match(ciWorkflow, /benchmark\/#csharp-wasm-benchmark/);
+    const csharpBenchmarkStep = ciWorkflow.slice(
+        ciWorkflow.indexOf('- name: Run the interactive C# WebAssembly benchmark in real Chrome'),
+        ciWorkflow.indexOf('- name: Configure GitHub Pages')
+    );
+    assert.match(csharpBenchmarkStep, /launchChrome/);
+    assert.match(csharpBenchmarkStep, /waitForFunction/);
+    assert.match(csharpBenchmarkStep, /result\.state !== 'passed'/);
+    assert.doesNotMatch(csharpBenchmarkStep, /virtual-time-budget/);
+    for (const laneName of ['native', 'browser']) {
+        const lane = csharpBenchmark.lanes[laneName];
+        const median = `${lane.result.medianMs.toFixed(3)} ms`;
+        const throughput = `${lane.result.medianCasesPerSecond.toLocaleString('en-US')} cases/s`;
+        assert.ok(readme.includes(median), `C# benchmark median is stale: ${median}.`);
+        assert.ok(readme.includes(throughput), `C# benchmark throughput is stale: ${throughput}.`);
+    }
+    for (const documentation of [readme, csharpReadme, benchmark]) {
+        assert.doesNotMatch(documentation, /separate native 100,000-case|csharp-native-lifecycle-v1/i);
+        assert.doesNotMatch(documentation, /--\s+100_?000\s+5/);
+    }
     assert.match(csharpCoverageScript, /C# .* coverage/);
     assert.match(csharpCoverageScript, /expected 100%/);
     for (const project of [

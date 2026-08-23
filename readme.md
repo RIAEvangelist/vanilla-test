@@ -144,7 +144,7 @@ The JavaScript package deliberately keeps its runtime validation and ANSI render
 
 ## Benchmarks
 
-The four rows below use the same logical protocol in their own language: 1,000,000 globally named passing cases across 1,000 fresh suites, the same arithmetic and wrapping checksum, every lifecycle call, report materialization and validation, one warmup, and five measured samples. Native Rust and Rust browser WASM call the exact same Rust function.
+The six rows below use the same logical protocol in their own language: 1,000,000 globally named passing cases across 1,000 fresh suites, the same arithmetic and wrapping checksum, every lifecycle call, report materialization and validation, one warmup, and five measured samples. Each language keeps its own native and browser measurements separate; Rust reuses one Rust function and C# reuses one C# pipeline across its two runtimes.
 
 | Language/runtime | Verified workload | Median | Throughput |
 | --- | --- | ---: | ---: |
@@ -152,10 +152,10 @@ The four rows below use the same logical protocol in their own language: 1,000,0
 | JavaScript · Chrome 151 | The same 1,000,000-case browser workload | 2,074.900 ms | 481,951 cases/s |
 | Rust 1.85 · native optimized | The same logical 1,000,000-case workload, implemented in Rust | 251.664 ms | 3,973,552 cases/s |
 | Rust 1.85 · Chrome 151 WASM | The exact same Rust function as the native Rust row | 159.300 ms | 6,277,464 cases/s |
+| .NET 10.0.11 · native Release | The same logical 1,000,000-case workload, implemented in C# | 95.730 ms | 10,446,046 cases/s |
+| .NET 10.0.11 · Chrome 151 WASM | The exact same C# pipeline as the native C# row | 555.100 ms | 1,801,477 cases/s |
 
-The JavaScript and Rust results remain separate runtime measurements: JavaScript host startup, coverage, and report-file phases are not part of the Rust boundary, while safe bare WASM keeps Rust's final aggregate validation inside each timed `main()`. The [JavaScript dataset](data/benchmarks.json) and [Rust record](data/rust-benchmark.json) preserve raw samples, exact runtime and source provenance, and timing boundaries.
-
-C# currently retains its separate native 100,000-case protocol: .NET 10 Release measured **28.841 ms** and **3,467,274 cases/s**. Its [C# record](data/csharp-benchmark.json) keeps that result out of the aligned million-case comparison.
+These remain separate runtime measurements. JavaScript host startup, coverage, and report-file phases are not part of the Rust or C# boundaries. Rust keeps final validation inside each timed `main()`; C# keeps .NET initialization and managed-export resolution outside its browser timer, then reuses one initialized runtime while recreating all workload state per sample. The [JavaScript dataset](data/benchmarks.json), [Rust record](data/rust-benchmark.json), and [C# record](data/csharp-benchmark.json) preserve raw samples, exact runtime and source provenance, and timing boundaries.
 
 Reproduce them independently:
 
@@ -163,7 +163,8 @@ Reproduce them independently:
 npm run benchmark
 cargo bench --bench lifecycle
 cargo vanilla-test --browser --bench lifecycle
-dotnet run --project dotnet/benchmarks/VanillaTest.Benchmarks -c Release -- 100000 5
+dotnet run --project dotnet/benchmarks/VanillaTest.Benchmarks -c Release
+dotnet vanilla-test --browser --bench --project dotnet/benchmarks/VanillaTest.Benchmarks/VanillaTest.Benchmarks.csproj
 ```
 
 See [benchmark methodology and raw JavaScript samples](benchmark/README.md), the [raw Rust record](data/rust-benchmark.json), the [raw C# record](data/csharp-benchmark.json), the [C# benchmark harness](dotnet/benchmarks/VanillaTest.Benchmarks/Program.cs), and the [benchmark site](https://riaevangelist.github.io/vanilla-test/benchmark/). Aligned workloads make the work auditable; runtime differences still make this evidence, not a language contest.
