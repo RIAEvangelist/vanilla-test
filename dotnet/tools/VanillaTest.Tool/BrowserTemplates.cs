@@ -47,6 +47,92 @@ internal static class BrowserTemplates
             """;
     }
 
+    internal static string BenchmarkProject(string benchmarkProject, string outputDirectory)
+    {
+        string escapedProject = SecurityElement.Escape(benchmarkProject)
+            ?? throw new ToolException("the benchmark project path could not be escaped");
+        string escapedOutput = SecurityElement.Escape(outputDirectory)
+            ?? throw new ToolException("the output path could not be escaped");
+
+        return $$"""
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <OutputType>Exe</OutputType>
+                <TargetFramework>net10.0</TargetFramework>
+                <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+                <SelfContained>true</SelfContained>
+                <WasmMainJSPath>wwwroot\benchmark.js</WasmMainJSPath>
+                <WasmBuildNative>true</WasmBuildNative>
+                <RunAOTCompilation>false</RunAOTCompilation>
+                <PublishTrimmed>false</PublishTrimmed>
+                <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+                <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+                <WasmAppDir>{{escapedOutput}}</WasmAppDir>
+                <Nullable>enable</Nullable>
+                <ImplicitUsings>disable</ImplicitUsings>
+                <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+                <AssemblyName>VanillaTest.GeneratedBrowserBenchmarkHost</AssemblyName>
+              </PropertyGroup>
+
+              <ItemGroup>
+                <ProjectReference Include="{{escapedProject}}" />
+              </ItemGroup>
+
+              <ItemGroup>
+                <WasmExtraFilesToDeploy Include="wwwroot\index.html" />
+                <WasmExtraFilesToDeploy Include="wwwroot\runbenchmark.mjs" />
+              </ItemGroup>
+            </Project>
+            """;
+    }
+
+    internal static string BenchmarkProgram(string assemblyName)
+    {
+        string literal = JsonSerializer.Serialize(assemblyName);
+        return $$"""
+            using System;
+            using System.Reflection;
+            using System.Runtime.ExceptionServices;
+            using System.Runtime.InteropServices.JavaScript;
+            using System.Runtime.Versioning;
+
+            return 0;
+
+            [SupportedOSPlatform("browser")]
+            public static partial class VanillaTestBrowserBenchmark
+            {
+                private static readonly MethodInfo EntryPoint = ResolveEntryPoint();
+
+                [JSExport]
+                public static int Run()
+                {
+                    try
+                    {
+                        object? returned = EntryPoint.Invoke(null, new object?[] { new[] { "--browser-sample" } });
+                        return returned switch
+                        {
+                            int exitCode => exitCode,
+                            null => 0,
+                            _ => throw new InvalidOperationException("benchmark entry point returned an unsupported value"),
+                        };
+                    }
+                    catch (TargetInvocationException error) when (error.InnerException is not null)
+                    {
+                        ExceptionDispatchInfo.Capture(error.InnerException).Throw();
+                        throw;
+                    }
+                }
+
+                private static MethodInfo ResolveEntryPoint()
+                {
+                    Assembly assembly = Assembly.Load({{literal}});
+                    return assembly.EntryPoint
+                        ?? throw new InvalidOperationException("benchmark project has no executable entry point");
+                }
+            }
+            """;
+    }
+
     internal static string Program(string assemblyName)
     {
         string literal = JsonSerializer.Serialize(assemblyName);

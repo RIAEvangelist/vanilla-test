@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace VanillaTest.Tool;
 
-internal sealed record ProjectProperties(string AssemblyName, string TargetFramework)
+internal sealed record ProjectProperties(string AssemblyName, string TargetFramework, string OutputType)
 {
     internal static async Task<ProjectProperties> ReadAsync(string project)
     {
@@ -17,6 +17,7 @@ internal sealed record ProjectProperties(string AssemblyName, string TargetFrame
             "-nologo",
             "-getProperty:AssemblyName",
             "-getProperty:TargetFramework",
+            "-getProperty:OutputType",
         })
         {
             WorkingDirectory = Path.GetDirectoryName(project),
@@ -44,6 +45,7 @@ internal sealed record ProjectProperties(string AssemblyName, string TargetFrame
             JsonElement properties = document.RootElement.GetProperty("Properties");
             string assemblyName = properties.GetProperty("AssemblyName").GetString() ?? string.Empty;
             string targetFramework = properties.GetProperty("TargetFramework").GetString() ?? string.Empty;
+            string outputType = properties.GetProperty("OutputType").GetString() ?? string.Empty;
             if (string.IsNullOrWhiteSpace(assemblyName))
             {
                 throw new ToolException("the test project has no AssemblyName");
@@ -54,7 +56,7 @@ internal sealed record ProjectProperties(string AssemblyName, string TargetFrame
                 throw new ToolException("the test project must declare one TargetFramework");
             }
 
-            return new ProjectProperties(assemblyName, targetFramework);
+            return new ProjectProperties(assemblyName, targetFramework, outputType);
         }
         catch (JsonException jsonError)
         {

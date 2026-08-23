@@ -6,6 +6,10 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- An aligned one-million-case C# benchmark that executes one shared managed workload natively and in a dedicated .NET browser WebAssembly AppBundle.
+- `dotnet vanilla-test --browser --bench`, which publishes a benchmark executable with a managed browser export, standalone runner, Node runner, and complete `_framework/` tree.
+- A live C# browser benchmark with raw samples, median throughput, one warmup, five managed measurements, and real-Chrome CI verification.
+- Explicit native `cargo test` and `dotnet test` commands in the Rust and C# CLI documentation before their browser-builder paths.
 - An aligned one-million-case Rust benchmark that mirrors the JavaScript logical workload across 1,000 fresh suites and executes one shared Rust pipeline natively and as zero-import browser WebAssembly.
 - `cargo vanilla-test --browser --bench lifecycle`, which emits the existing Rust test harness and benchmark WASM from one Cargo invocation without a wrapper crate or added dependency.
 - A live Rust browser-WASM benchmark with raw samples, median throughput, one warmup, five fresh-instance measurements, and real-Chrome CI verification.

@@ -16,6 +16,7 @@ public sealed class BrowserToolTests
             Assert.AreEqual(project, options.Project);
             Assert.AreEqual(Path.Combine(directory, "dist", "vanilla-test"), options.OutputDirectory);
             Assert.IsNull(options.Page);
+            Assert.IsFalse(options.Benchmark);
         });
     }
 
@@ -33,10 +34,43 @@ public sealed class BrowserToolTests
             Assert.AreEqual(project, options.Project);
             Assert.AreEqual(Path.Combine(directory, "artifacts", "browser"), options.OutputDirectory);
             Assert.AreEqual(page, options.Page);
+            Assert.IsFalse(options.Benchmark);
 
             string generated = BrowserTemplates.Project(project, options.OutputDirectory);
             StringAssert.Contains(generated, "<RuntimeIdentifier>browser-wasm</RuntimeIdentifier>");
             StringAssert.Contains(generated, $"<PackageReference Include=\"MSTest.TestFramework\" Version=\"{BrowserTemplates.MstestVersion}\" />");
+        });
+    }
+
+    [TestMethod]
+    public void BenchmarkModeUsesAnExecutableProjectAndDedicatedOutput()
+    {
+        WithProject((directory, project) =>
+        {
+            BrowserOptions options = BrowserOptions.Parse(
+                new[] { "--browser", "--bench", "--project", project },
+                Path.GetTempPath());
+
+            Assert.AreEqual(project, options.Project);
+            Assert.AreEqual(Path.Combine(directory, "dist", "vanilla-test-benchmark"), options.OutputDirectory);
+            Assert.IsNull(options.Page);
+            Assert.IsTrue(options.Benchmark);
+
+            string generatedProject = BrowserTemplates.BenchmarkProject(project, options.OutputDirectory);
+            StringAssert.Contains(generatedProject, "<RuntimeIdentifier>browser-wasm</RuntimeIdentifier>");
+            StringAssert.Contains(generatedProject, "<WasmMainJSPath>wwwroot\\benchmark.js</WasmMainJSPath>");
+            StringAssert.Contains(generatedProject, "<AllowUnsafeBlocks>true</AllowUnsafeBlocks>");
+
+            string generatedProgram = BrowserTemplates.BenchmarkProgram("Sample.Benchmarks");
+            StringAssert.Contains(generatedProgram, "[JSExport]");
+            StringAssert.Contains(generatedProgram, "--browser-sample");
+            StringAssert.Contains(generatedProgram, "Assembly.Load(\"Sample.Benchmarks\")");
+
+            ToolException pageConflict = Assert.ThrowsExactly<ToolException>(
+                () => BrowserOptions.Parse(
+                    new[] { "--browser", "--bench", "--project", project, "--page", "runner.html" },
+                    directory));
+            Assert.AreEqual("--page cannot be used with --bench", pageConflict.Message);
         });
     }
 

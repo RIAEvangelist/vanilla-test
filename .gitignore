@@ -15,4 +15,5 @@ node_modules/
 /dotnet/**/obj/
 /.work/
 /csharp-browser/
+/csharp-benchmark/
 /TestResults/

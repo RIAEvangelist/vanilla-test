@@ -13,6 +13,15 @@ const rustLive = {
     median: document.querySelector('[data-rust-wasm-benchmark-median]'),
     throughput: document.querySelector('[data-rust-wasm-benchmark-throughput]')
 };
+const csharpState = document.querySelector('[data-csharp-benchmark-state]');
+const csharpResults = document.querySelector('[data-csharp-benchmark-results]');
+const csharpLive = {
+    button: document.querySelector('[data-csharp-wasm-benchmark-run]'),
+    state: document.querySelector('[data-csharp-wasm-benchmark-state]'),
+    samples: document.querySelector('[data-csharp-wasm-benchmark-samples]'),
+    median: document.querySelector('[data-csharp-wasm-benchmark-median]'),
+    throughput: document.querySelector('[data-csharp-wasm-benchmark-throughput]')
+};
 const dialog = document.querySelector('[data-source-dialog]');
 const sourceCode = dialog?.querySelector('[data-source-code]');
 const sourceTitle = dialog?.querySelector('[data-source-title]');
@@ -23,6 +32,8 @@ let currentSource = '';
 let rustBenchmarkPromise;
 let rustWasmModulePromise;
 let rustWasmRunPromise;
+let csharpBenchmarkPromise;
+let csharpWasmRunPromise;
 
 function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -269,6 +280,114 @@ function runRustBenchmark() {
     return rustWasmRunPromise;
 }
 
+function validateCsharpBenchmark(value) {
+    const protocol = value?.protocol;
+    if (value?.schemaVersion !== 2 || !protocol || !value.source || !value.lanes) {
+        throw new Error('C# benchmark data has an unsupported schema.');
+    }
+    if (protocol.caseCount !== 1_000_000 || protocol.batchSize !== 1_000
+        || protocol.batchCount !== 1_000 || protocol.warmups !== 1
+        || protocol.measuredSamples !== 5) {
+        throw new Error('C# benchmark data does not describe the one-million-case protocol.');
+    }
+    for (const name of ['native', 'browser']) {
+        const lane = value.lanes[name];
+        if (!lane || !Array.isArray(lane.samplesMs)
+            || lane.samplesMs.length !== protocol.measuredSamples
+            || lane.samplesMs.some((sample) => !Number.isFinite(sample) || sample <= 0)
+            || !Number.isFinite(lane.result?.medianMs) || lane.result.medianMs <= 0
+            || !Number.isFinite(lane.result?.medianCasesPerSecond)
+            || lane.result.medianCasesPerSecond <= 0) {
+            throw new Error(`C# ${name} benchmark data is incomplete.`);
+        }
+        const sorted = [...lane.samplesMs].sort((left, right) => left - right);
+        if (sorted[Math.floor(sorted.length / 2)] !== lane.result.medianMs) {
+            throw new Error(`C# ${name} benchmark median does not match its raw samples.`);
+        }
+    }
+    return value;
+}
+
+function loadCsharpBenchmark() {
+    csharpBenchmarkPromise ??= fetch('../data/csharp-benchmark.json', { cache: 'no-store' })
+        .then((response) => {
+            if (!response.ok) throw new Error(`C# benchmark data request returned ${response.status}.`);
+            return response.json();
+        })
+        .then(validateCsharpBenchmark);
+    return csharpBenchmarkPromise;
+}
+
+function renderCsharpBenchmark(value) {
+    csharpResults?.replaceChildren();
+    for (const name of ['native', 'browser']) {
+        const lane = value.lanes[name];
+        const row = document.createElement('tr');
+        const runtime = document.createElement('th');
+        runtime.scope = 'row';
+        runtime.textContent = lane.runtime?.label ?? (name === 'native' ? '.NET 10 · native Release' : '.NET 10 · browser WASM');
+        const workload = element(
+            'td',
+            '',
+            `${value.protocol.caseCount.toLocaleString()} cases · ${value.protocol.batchCount.toLocaleString()} suites`
+        );
+        const samples = element('td', '', lane.samplesMs.map((sample) => preciseDuration(sample)).join(', '));
+        const median = element('td', 'metric-value', preciseDuration(lane.result.medianMs));
+        const rate = element('td', '', casesPerSecond(lane.result.medianCasesPerSecond));
+        row.append(runtime, workload, samples, median, rate);
+        csharpResults?.append(row);
+    }
+    const generated = new Date(value.generatedAt);
+    const commit = value.source.commit?.slice(0, 12) ?? 'unknown';
+    if (csharpState) {
+        csharpState.textContent = `${value.publishable ? 'Verified publishable run' : 'Preview run'} · ${generated.toLocaleString()} · commit ${commit}`;
+    }
+}
+
+function setCsharpLiveState(state, message) {
+    document.documentElement.dataset.csharpWasmBenchmark = state;
+    if (csharpLive.state) csharpLive.state.textContent = message;
+}
+
+async function executeCsharpBenchmark() {
+    const [data, browserBenchmark] = await Promise.all([
+        loadCsharpBenchmark(),
+        import('../csharp/benchmark/benchmark.js')
+    ]);
+    const result = await browserBenchmark.runBrowserBenchmark();
+    if (result.protocol.caseCount !== data.protocol.caseCount
+        || result.protocol.batchCount !== data.protocol.batchCount
+        || result.protocol.measuredSamples !== data.protocol.measuredSamples
+        || result.samplesMs.length !== data.protocol.measuredSamples) {
+        throw new Error('C# live benchmark protocol does not match published provenance.');
+    }
+    if (csharpLive.samples) csharpLive.samples.textContent = result.samplesMs.map((sample) => preciseDuration(sample)).join(', ');
+    if (csharpLive.median) csharpLive.median.textContent = preciseDuration(result.medianMs);
+    if (csharpLive.throughput) csharpLive.throughput.textContent = casesPerSecond(result.medianCasesPerSecond);
+    setCsharpLiveState('passed', `Passed · ${data.protocol.caseCount.toLocaleString()} C# cases · one warmup and five measured samples in one initialized .NET runtime.`);
+}
+
+function runCsharpBenchmark() {
+    if (csharpWasmRunPromise) return csharpWasmRunPromise;
+    setCsharpLiveState('running', 'Loading .NET, then running one warmup and five measured samples…');
+    if (csharpLive.button) {
+        csharpLive.button.disabled = true;
+        csharpLive.button.setAttribute('aria-busy', 'true');
+    }
+    csharpWasmRunPromise = executeCsharpBenchmark()
+        .catch((error) => {
+            setCsharpLiveState('failed', `Failed · ${error?.message || String(error)}`);
+        })
+        .finally(() => {
+            if (csharpLive.button) {
+                csharpLive.button.disabled = false;
+                csharpLive.button.removeAttribute('aria-busy');
+            }
+            csharpWasmRunPromise = undefined;
+        });
+    return csharpWasmRunPromise;
+}
+
 async function loadSource(pathname) {
     sourceTitle.textContent = pathname;
     sourceCode.textContent = 'Loading source…';
@@ -359,11 +478,31 @@ void loadRustBenchmark()
         rustResults?.replaceChildren(row);
     });
 
+void loadCsharpBenchmark()
+    .then(renderCsharpBenchmark)
+    .catch((error) => {
+        if (csharpState) csharpState.textContent = `C# benchmark data unavailable: ${error?.message || error}`;
+        const row = document.createElement('tr');
+        const cell = element('td', '', 'No verified native and browser C# data is available yet.');
+        cell.colSpan = 5;
+        row.append(cell);
+        csharpResults?.replaceChildren(row);
+    });
+
 rustLive.button?.addEventListener('click', () => void runRustBenchmark());
+csharpLive.button?.addEventListener('click', () => void runCsharpBenchmark());
 
 function runHashRustBenchmark() {
     if (location.hash === '#rust-wasm-benchmark') void runRustBenchmark();
 }
 
+function runHashCsharpBenchmark() {
+    if (location.hash === '#csharp-wasm-benchmark') void runCsharpBenchmark();
+}
+
 runHashRustBenchmark();
-addEventListener('hashchange', runHashRustBenchmark);
+runHashCsharpBenchmark();
+addEventListener('hashchange', () => {
+    runHashRustBenchmark();
+    runHashCsharpBenchmark();
+});

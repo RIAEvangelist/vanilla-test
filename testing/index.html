@@ -202,7 +202,7 @@ cargo package</code></pre></div>
                             <thead><tr><th>Gate</th><th>Runtime</th><th>Evidence</th><th>Failure means</th></tr></thead>
                             <tbody>
                                 <tr><td>C# native tests</td><td>.NET 10 test host</td><td>6 lifecycle, result, error, null, immutability, and rendering tests against the <code>net8.0</code> library</td><td>The native C# contract is broken.</td></tr>
-                                <tr><td>C# tool tests</td><td>.NET 10</td><td>3 focused parser, template, path, and generated-project tests</td><td>The browser builder contract is broken.</td></tr>
+                                <tr><td>C# tool tests</td><td>.NET 10</td><td>4 focused parser, template, path, test-host, and benchmark-host tests</td><td>The browser builder contract is broken.</td></tr>
                                 <tr><td>C# browser host</td><td>Real Chrome + .NET WebAssembly</td><td>The same 6 MSTest methods plus 5 visible page and AppBundle checks</td><td>The page, .NET runtime bundle, reflection host, or shared test inventory is broken.</td></tr>
                                 <tr><td>C# packages</td><td>Clean NuGet consumers</td><td>Library pack/install/run plus tool pack/install/version/browser-build smoke</td><td>The repository may pass while a shipped NuGet artifact is unusable.</td></tr>
                             </tbody>
@@ -218,6 +218,7 @@ npx --yes node-http-server@9.1.0 --root dist/vanilla-test --port 4173</code></pr
                         <strong>One C# test inventory, two hosts.</strong>
                         <p>The browser output is a complete multi-file .NET AppBundle, not a single standalone <code>.wasm</code> file. The focused host supports public parameterless <code>[TestMethod]</code> methods and the documented initialize, cleanup, ignore, async, and disposal behaviors; native MSTest remains the full diagnostic host.</p>
                     </div>
+                    <p>The benchmark gate is separate from the six-test correctness gate. It publishes the shared one-million-case C# pipeline as its own AppBundle, runs one warmup and five managed samples in real Chrome, and requires the live benchmark page to reach a passed state.</p>
                     <div class="actions">
                         <a class="button" href="../csharp/browser/">Run the C# suite in this browser</a>
                         <a class="button button--secondary" href="../csharp/">Read the C# documentation</a>

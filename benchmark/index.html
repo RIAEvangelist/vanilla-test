@@ -48,7 +48,7 @@
             </div>
             <p class="eyebrow">Auditable performance evidence</p>
             <h1>Benchmarks stay inside their language lanes.</h1>
-            <p class="lede">JavaScript measures core scaling plus one million cases through Node and real-Chrome pipelines. Rust runs the same one-million-case Rust harness natively and as browser WebAssembly. C# measures its optimized native lifecycle separately. Every lane publishes its own boundary and provenance; unlike workloads are never collapsed into one leaderboard.</p>
+            <p class="lede">JavaScript measures core scaling plus one million cases through Node and real-Chrome pipelines. Rust and C# each run one shared one-million-case language-native harness in their native runtime and browser WebAssembly. Every lane publishes its own boundary and provenance; unlike runtimes are never collapsed into one leaderboard.</p>
             <ul class="pill-row" aria-label="JavaScript benchmark protocol summary" data-language-content="javascript">
                 <li class="pill">250–16,000 core cases</li>
                 <li class="pill">1,000,000 pipeline cases</li>
@@ -63,10 +63,11 @@
                 <li class="pill">5 measured samples</li>
             </ul>
             <ul class="pill-row" aria-label="C# benchmark protocol summary" data-language-content="csharp" hidden>
-                <li class="pill">100,000 C# cases</li>
+                <li class="pill">1,000,000 C# cases</li>
+                <li class="pill">1,000 × 1,000 suites</li>
+                <li class="pill">Native + browser WASM</li>
                 <li class="pill">1 warmup</li>
                 <li class="pill">5 measured samples</li>
-                <li class="pill">0 runtime dependencies</li>
             </ul>
         </header>
 
@@ -157,16 +158,33 @@ cargo vanilla-test --browser --bench lifecycle</code></pre></div>
                 </section>
 
                 <section aria-labelledby="csharp-benchmark-heading" data-language-content="csharp" hidden>
-                    <div class="benchmark-heading"><div><p class="eyebrow">Optimized native C#</p><h2 id="csharp-benchmark-heading">Dependency-free .NET lifecycle</h2></div><p>.NET 10 · five measured samples</p></div>
-                    <p>The C# harness performs one warmup, then records five raw samples while putting 100,000 uniquely named passing cases through suite construction, description formatting, <code>Expects()</code>, <code>Pass()</code>, and <code>Done()</code>. <code>Report()</code> is built and validated after the timed lifecycle boundary.</p>
+                    <div class="benchmark-heading"><div><p class="eyebrow">Native C# + browser WebAssembly</p><h2 id="csharp-benchmark-heading">One C# harness, two runtimes</h2></div><p>.NET 10 · one warmup + five measured samples</p></div>
+                    <p>The native and browser lanes execute the exact same C# pipeline: 1,000,000 globally named passing cases across 1,000 fresh suites, the shared arithmetic and wrapping checksum workload, every lifecycle call, report materialization, and final validation. Each runtime remains a separate measurement with its own clock.</p>
+                    <p class="status-provenance" data-csharp-benchmark-state aria-live="polite">Loading published C# benchmark data…</p>
                     <div class="table-wrap"><table class="benchmark-table">
-                        <caption>C# native lifecycle benchmark on the recorded machine</caption>
-                        <thead><tr><th scope="col">Cases</th><th scope="col">Median</th><th scope="col">Median throughput</th><th scope="col">Package dependencies</th></tr></thead>
-                        <tbody><tr><td>100,000</td><td>28.841 ms</td><td>3,467,274 cases/s</td><td>0</td></tr></tbody>
+                        <caption>Published C# results; compare native and browser as separate runtime lanes</caption>
+                        <thead><tr><th scope="col">Runtime</th><th scope="col">Verified workload</th><th scope="col">Raw samples</th><th scope="col">Median</th><th scope="col">Throughput</th></tr></thead>
+                        <tbody data-csharp-benchmark-results><tr><td colspan="5">Loading C# samples…</td></tr></tbody>
                     </table></div>
-                    <div class="code-block"><pre><code>dotnet run --project dotnet/benchmarks/VanillaTest.Benchmarks -c Release -- 100000 5</code></pre></div>
-                    <div class="callout"><strong>Read this result inside its own protocol.</strong><p>The record is anchored to the clean implementation commit and includes every raw sample. This is a native .NET lifecycle result, not a ranking against JavaScript pipelines or optimized Rust.</p></div>
-                    <p><a href="../data/csharp-benchmark.json">Download the C# benchmark record.</a> <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/dotnet/benchmarks/VanillaTest.Benchmarks/Program.cs">Inspect the exact C# harness.</a></p>
+
+                    <section id="csharp-wasm-benchmark" aria-labelledby="csharp-wasm-benchmark-heading">
+                        <div class="benchmark-heading"><div><p class="eyebrow">Run the published AppBundle locally</p><h3 id="csharp-wasm-benchmark-heading">C# browser-WASM benchmark</h3></div><p>.NET initialization stays outside the timer</p></div>
+                        <p>The browser initializes one Release .NET WebAssembly runtime, loads the managed export, discards one warmup, then times five calls to the shared C# pipeline with <code>performance.now()</code>. Every call creates fresh suites and workload state; the runtime itself remains initialized between samples.</p>
+                        <div class="actions">
+                            <button class="button" type="button" data-csharp-wasm-benchmark-run>Run C# browser benchmark</button>
+                        </div>
+                        <p class="status-provenance" role="status" aria-live="polite" aria-atomic="true" data-csharp-wasm-benchmark-state>Ready to run in this browser.</p>
+                        <div class="table-wrap"><table class="benchmark-table">
+                            <caption>Live result from this browser; no result is written back to published provenance</caption>
+                            <thead><tr><th scope="col">Raw samples</th><th scope="col">Median</th><th scope="col">Throughput</th></tr></thead>
+                            <tbody><tr><td data-csharp-wasm-benchmark-samples>—</td><td data-csharp-wasm-benchmark-median>—</td><td data-csharp-wasm-benchmark-throughput>—</td></tr></tbody>
+                        </table></div>
+                    </section>
+
+                    <div class="code-block"><pre><code>dotnet run --project dotnet/benchmarks/VanillaTest.Benchmarks -c Release
+dotnet vanilla-test --browser --bench --project dotnet/benchmarks/VanillaTest.Benchmarks/VanillaTest.Benchmarks.csproj</code></pre></div>
+                    <div class="callout"><strong>Aligned work, separate measurements.</strong><p>The C# lanes use the same logical one-million-case workload as the Rust and JavaScript runner phases, but they do not inherit another runtime's startup, compilation, coverage, or report-file boundary. This is auditable evidence by runtime, not a universal language ranking.</p></div>
+                    <p><a href="../data/csharp-benchmark.json">Download the native and browser C# record.</a> <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/dotnet/benchmarks/VanillaTest.Benchmarks/Program.cs">Inspect the exact shared C# harness.</a></p>
                 </section>
 
                 <section aria-labelledby="method-heading" data-language-content="javascript">
@@ -251,11 +269,14 @@ cargo vanilla-test --browser --bench lifecycle</code></pre></div>
                 <strong>C# protocol</strong>
                 <ul>
                     <li>.NET 10 Release build</li>
-                    <li>100,000 unique cases</li>
+                    <li>1,000,000 unique cases</li>
+                    <li>1,000 fresh suites</li>
+                    <li>Same C# pipeline natively and in WASM</li>
                     <li>One warmup</li>
                     <li>Five raw samples</li>
                     <li>No outlier deletion</li>
-                    <li>Report built and validated</li>
+                    <li>Checksum and reports validated</li>
+                    <li>.NET initialization excluded from browser timing</li>
                     <li>Zero runtime dependencies</li>
                 </ul>
                 <p><a href="../data/csharp-benchmark.json">Download exact C# provenance.</a></p>

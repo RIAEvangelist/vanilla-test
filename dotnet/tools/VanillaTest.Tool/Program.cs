@@ -7,16 +7,19 @@ namespace VanillaTest.Tool;
 internal static class Program
 {
     private const string Usage = """
-        dotnet vanilla-test --browser [--project PATH] [--out-dir PATH] [--page PATH]
+        dotnet vanilla-test --browser [--bench] [--project PATH] [--out-dir PATH] [--page PATH]
 
-        Compile an existing MSTest project into a deployable .NET browser WebAssembly AppBundle.
-        The generated host executes parameterless MSTest methods from the existing assembly.
+        Compile an existing MSTest project or benchmark executable into a deployable
+        .NET browser WebAssembly AppBundle.
 
         Options:
           --browser        Required explicit browser build mode.
-          --project PATH   MSTest project; defaults to the only .csproj in the current directory.
-          --out-dir PATH   Output directory relative to the project; default: dist/vanilla-test.
+          --bench          Build a benchmark executable whose --browser-sample mode runs once.
+          --project PATH   Selected project; defaults to the only .csproj in the current directory.
+          --out-dir PATH   Output relative to the project; defaults to dist/vanilla-test,
+                           or dist/vanilla-test-benchmark with --bench.
           --page PATH      Compatible HTML page to deploy instead of the built-in runner.
+                           This option cannot be combined with --bench.
           --help, -h       Show this help.
           --version, -V    Print the tool version.
         """;

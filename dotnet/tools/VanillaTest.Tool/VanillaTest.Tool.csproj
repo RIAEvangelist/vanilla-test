@@ -12,8 +12,8 @@
     <PackageId>vanilla-test.tool</PackageId>
     <Version>2.1.0</Version>
     <Authors>Roshi _ _</Authors>
-    <Description>Build an existing MSTest assembly as a deployable .NET browser WebAssembly test bundle</Description>
-    <PackageTags>testing;mstest;browser;wasm;dotnet-tool</PackageTags>
+    <Description>Build an existing MSTest assembly or benchmark executable as a deployable .NET browser WebAssembly AppBundle</Description>
+    <PackageTags>testing;benchmark;mstest;browser;wasm;dotnet-tool</PackageTags>
     <PackageReadmeFile>CSHARP.md</PackageReadmeFile>
     <PackageLicenseFile>licence</PackageLicenseFile>
     <RepositoryUrl>https://github.com/RIAEvangelist/vanilla-test</RepositoryUrl>
@@ -26,6 +26,9 @@
     <EmbeddedResource Include="../../../csharp/browser/browser.js" LogicalName="VanillaTest.Tool.browser.js" />
     <EmbeddedResource Include="../../../csharp/browser/runner.html" LogicalName="VanillaTest.Tool.runner.html" />
     <EmbeddedResource Include="../../../csharp/browser/runtests.mjs" LogicalName="VanillaTest.Tool.runtests.mjs" />
+    <EmbeddedResource Include="../../../csharp/benchmark/benchmark.js" LogicalName="VanillaTest.Tool.benchmark.js" />
+    <EmbeddedResource Include="../../../csharp/benchmark/runner.html" LogicalName="VanillaTest.Tool.benchmark-runner.html" />
+    <EmbeddedResource Include="../../../csharp/benchmark/runbenchmark.mjs" LogicalName="VanillaTest.Tool.runbenchmark.mjs" />
     <None Include="../../../CSHARP.md" Pack="true" PackagePath="/" />
     <None Include="../../../licence" Pack="true" PackagePath="/" />
   </ItemGroup>

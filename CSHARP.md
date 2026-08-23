@@ -19,14 +19,14 @@ dotnet add package vanilla-test --version 2.1.0
 
 The core targets `net8.0`, uses only the .NET base class library, and is marked as trimmable and AOT-compatible.
 
-Install the browser builder only when a project needs the WebAssembly lane:
+Install the browser builder only when a project needs a WebAssembly test or benchmark lane:
 
 ```sh
 dotnet workload install wasm-tools
 dotnet tool install --global vanilla-test.tool --version 2.1.0
 ```
 
-The browser builder targets .NET 10. The package and tool are versioned together at 2.1.0.
+The browser builder targets .NET 10. It can publish an MSTest project or a benchmark executable as a complete AppBundle. The package and tool are versioned together at 2.1.0.
 
 ## Use
 
@@ -174,28 +174,33 @@ The [C# coverage page](https://riaevangelist.github.io/vanilla-test/csharp/cover
 
 ## Benchmark
 
-A native Release harness is available for reproducing the C# lifecycle workload:
+One C# pipeline supplies the native and browser measurements:
 
 ```sh
 dotnet run \
   --project dotnet/benchmarks/VanillaTest.Benchmarks/VanillaTest.Benchmarks.csproj \
-  --configuration Release -- 100000 5
+  --configuration Release
+
+dotnet vanilla-test --browser --bench \
+  --project dotnet/benchmarks/VanillaTest.Benchmarks/VanillaTest.Benchmarks.csproj \
+  --out-dir dist/csharp-benchmark
 ```
 
-It performs one warmup, records five measured samples by default, times suite construction plus unique-description formatting and `Expects()` → `Pass()` → `Done()`, and validates the sealed result outside the timed boundary. The clean commit-anchored .NET 10 Release run recorded a 28.841 ms median, or 3,467,274 cases/s. The [raw record](https://github.com/RIAEvangelist/vanilla-test/blob/main/data/csharp-benchmark.json) preserves all samples, the exact source commit, SDK/runtime, machine, and protocol; compare it only within this C# lane.
+The exact shared workload runs 1,000,000 globally named passing cases across 1,000 fresh suites. It includes arithmetic and wrapping-checksum work, `Expects()` → `Pass()` → `Done()`, report materialization, per-suite checks, and final aggregate validation. Both lanes discard one warmup and retain five samples. The browser initializes .NET and resolves the managed export before timing, then reuses that runtime while every measured call creates fresh workload state. The [raw record](https://github.com/RIAEvangelist/vanilla-test/blob/main/data/csharp-benchmark.json) preserves both sample sets, runtime and browser provenance, exact source commit, and timing boundaries. You can also [run the C# browser benchmark interactively](https://riaevangelist.github.io/vanilla-test/benchmark/#csharp-wasm-benchmark).
 
 ## Tool options
 
 ```text
-dotnet vanilla-test --browser [--project PATH] [--out-dir PATH] [--page PATH]
+dotnet vanilla-test --browser [--bench] [--project PATH] [--out-dir PATH] [--page PATH]
 ```
 
 | Option | Meaning |
 | --- | --- |
 | `--browser` | Required explicit browser-build mode. |
-| `--project PATH` | Selects an MSTest project; otherwise the current directory must contain exactly one `.csproj`. |
-| `--out-dir PATH` | Selects the AppBundle directory relative to the project; default `dist/vanilla-test`. |
-| `--page PATH` | Selects a compatible custom page relative to the project. |
+| `--bench` | Builds a benchmark executable whose `--browser-sample` mode executes one validated workload and returns status `0`. |
+| `--project PATH` | Selects an MSTest or benchmark project; otherwise the current directory must contain exactly one `.csproj`. |
+| `--out-dir PATH` | Selects the AppBundle directory relative to the project; default `dist/vanilla-test`, or `dist/vanilla-test-benchmark` with `--bench`. |
+| `--page PATH` | Selects a compatible custom test page relative to the project; cannot be combined with `--bench`. |
 | `--help`, `-h` | Prints usage. |
 | `--version`, `-V` | Prints the tool version. |
 

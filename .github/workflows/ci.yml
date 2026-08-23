@@ -195,7 +195,7 @@ jobs:
       - name: Verify C# formatting and analyzers
         run: dotnet format dotnet/VanillaTest.slnx --verify-no-changes --no-restore
 
-      - name: Run the six library tests and three browser-tool tests natively
+      - name: Run the six library tests and four browser-tool tests natively
         shell: bash
         run: |
           set -euo pipefail
@@ -216,7 +216,7 @@ jobs:
           RESULTS_DIRECTORY="$RESULTS_DIRECTORY" node --input-type=module --eval '
             import fs from "node:fs";
             import path from "node:path";
-            for (const [file, expected] of [["library.trx", 6], ["tool.trx", 3]]) {
+            for (const [file, expected] of [["library.trx", 6], ["tool.trx", 4]]) {
               const xml = fs.readFileSync(path.join(process.env.RESULTS_DIRECTORY, file), "utf8");
               const counters = xml.match(/<Counters\b([^>]*)\/?\s*>/)?.[1];
               if (!counters) throw new Error(`${file} has no TRX counters.`);
@@ -382,6 +382,71 @@ jobs:
           grep --fixed-strings --quiet 'data-csharp-browser="passed"' "$RUNNER_TEMP/csharp-browser-result.html"
           grep --fixed-strings --quiet '6/6 C# tests' "$RUNNER_TEMP/csharp-browser-result.html"
 
+      - name: Build the shared C# lifecycle benchmark as a browser AppBundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$CSHARP_TOOL_EXECUTABLE" \
+            --browser \
+            --bench \
+            --project "$GITHUB_WORKSPACE/dotnet/benchmarks/VanillaTest.Benchmarks/VanillaTest.Benchmarks.csproj" \
+            --out-dir "$GITHUB_WORKSPACE/csharp-benchmark"
+          test -f csharp-benchmark/index.html
+          test -f csharp-benchmark/benchmark.js
+          test -f csharp-benchmark/runbenchmark.mjs
+          test -f csharp-benchmark/_framework/dotnet.js
+          find csharp-benchmark/_framework -type f -name '*.wasm' -print -quit | grep --quiet .
+
+      - name: Run the C# browser benchmark AppBundle with its Node runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          node csharp-benchmark/runbenchmark.mjs | tee "$RUNNER_TEMP/csharp-benchmark-node.log"
+          grep --fixed-strings --quiet 'cases=1000000' "$RUNNER_TEMP/csharp-benchmark-node.log"
+          grep --fixed-strings --quiet 'suites=1000' "$RUNNER_TEMP/csharp-benchmark-node.log"
+          grep --fixed-strings --quiet 'samples=5' "$RUNNER_TEMP/csharp-benchmark-node.log"
+          test "$(grep --extended-regexp --count '^sample_[1-5]_ms=[0-9]+([.][0-9]+)?$' "$RUNNER_TEMP/csharp-benchmark-node.log")" -eq 5
+          grep --extended-regexp --quiet '^median_ms=[0-9]+([.][0-9]+)?$' "$RUNNER_TEMP/csharp-benchmark-node.log"
+          grep --extended-regexp --quiet '^median_cases_per_second=[1-9][0-9]*$' "$RUNNER_TEMP/csharp-benchmark-node.log"
+
+      - name: Run the standalone C# browser benchmark in real Chrome
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes node-http-server@9.1.0 \
+            --host 127.0.0.1 \
+            --port 4176 \
+            --root csharp-benchmark \
+            --no-cache > "$RUNNER_TEMP/csharp-benchmark-server.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for ATTEMPT in {1..50}; do
+            if curl --silent --fail http://127.0.0.1:4176/ > /dev/null; then break; fi
+            if [[ "$ATTEMPT" == 50 ]]; then exit 1; fi
+            sleep 0.1
+          done
+          VANILLA_TEST_CHROME_NO_SANDBOX=1 node --input-type=module <<'NODE'
+          import { launchChrome } from './lib/coverage/chrome-session.js';
+
+          const browser = await launchChrome({ timeoutMs: 30_000 });
+          try {
+            const page = await browser.createPage();
+            await page.goto('http://127.0.0.1:4176/');
+            await page.waitForFunction(
+              () => ['passed', 'failed'].includes(document.documentElement.dataset.csharpWasmBenchmark),
+              { timeoutMs: 120_000 }
+            );
+            const result = await page.evaluate(`(() => ({
+              state: document.documentElement.dataset.csharpWasmBenchmark,
+              message: document.querySelector('[data-csharp-wasm-benchmark-state]')?.textContent
+            }))()`);
+            if (result.state !== 'passed') throw new Error(result.message || 'C# browser benchmark failed.');
+            console.log(result.message);
+          } finally {
+            await browser.close();
+          }
+          NODE
+
       - name: Upload packed C# packages
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
@@ -397,6 +462,15 @@ jobs:
         with:
           name: csharp-browser-appbundle
           path: csharp-browser/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload C# browser benchmark AppBundle
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: csharp-browser-benchmark-appbundle
+          path: csharp-benchmark/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
@@ -650,6 +724,12 @@ jobs:
           name: csharp-browser-appbundle
           path: csharp-browser
 
+      - name: Download C# browser benchmark AppBundle
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: csharp-browser-benchmark-appbundle
+          path: csharp-benchmark
+
       - name: Download C# coverage
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
         with:
@@ -678,6 +758,7 @@ jobs:
             _site/rust/guide \
             _site/rust/coverage \
             _site/csharp/browser \
+            _site/csharp/benchmark \
             _site/csharp/api \
             _site/csharp/example \
             _site/csharp/guide \
@@ -712,6 +793,7 @@ jobs:
           cp csharp/guide/index.html _site/csharp/guide/
           cp csharp/coverage/index.html _site/csharp/coverage/
           cp --recursive csharp-browser/. _site/csharp/browser/
+          cp --recursive csharp-benchmark/. _site/csharp/benchmark/
           cp guide/index.html _site/guide/
           cp api/index.html _site/api/
           cp testing/index.html _site/testing/
@@ -757,6 +839,11 @@ jobs:
           test -f _site/csharp/browser/runtests.mjs
           test -f _site/csharp/browser/_framework/dotnet.js
           find _site/csharp/browser/_framework -type f -name '*.wasm' -print -quit | grep --quiet .
+          test -f _site/csharp/benchmark/index.html
+          test -f _site/csharp/benchmark/benchmark.js
+          test -f _site/csharp/benchmark/runbenchmark.mjs
+          test -f _site/csharp/benchmark/_framework/dotnet.js
+          find _site/csharp/benchmark/_framework -type f -name '*.wasm' -print -quit | grep --quiet .
           test -f _site/guide/index.html
           test -f _site/api/index.html
           test -f _site/testing/index.html
@@ -821,6 +908,37 @@ jobs:
                 message: document.querySelector('[data-rust-wasm-benchmark-state]')?.textContent
               }))()`);
               if (result.state !== 'passed') throw new Error(result.message || 'Rust browser benchmark failed.');
+              console.log(result.message);
+            } finally {
+              await browser.close();
+            }
+          } finally {
+            await server.close();
+          }
+          NODE
+
+      - name: Run the interactive C# WebAssembly benchmark in real Chrome
+        shell: bash
+        run: |
+          VANILLA_TEST_CHROME_NO_SANDBOX=1 node --input-type=module <<'NODE'
+          import { launchChrome } from './lib/coverage/chrome-session.js';
+          import { startWorkspaceServer } from './scripts/serve.js';
+
+          const server = await startWorkspaceServer({ root: '_site', port: 4176 });
+          try {
+            const browser = await launchChrome({ timeoutMs: 60_000 });
+            try {
+              const page = await browser.createPage();
+              await page.goto(`${server.origin}/benchmark/#csharp-wasm-benchmark`);
+              await page.waitForFunction(
+                () => ['passed', 'failed'].includes(document.documentElement.dataset.csharpWasmBenchmark),
+                { timeoutMs: 120_000 }
+              );
+              const result = await page.evaluate(`(() => ({
+                state: document.documentElement.dataset.csharpWasmBenchmark,
+                message: document.querySelector('[data-csharp-wasm-benchmark-state]')?.textContent
+              }))()`);
+              if (result.state !== 'passed') throw new Error(result.message || 'C# browser benchmark failed.');
               console.log(result.message);
             } finally {
               await browser.close();

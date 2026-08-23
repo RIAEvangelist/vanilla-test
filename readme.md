@@ -96,6 +96,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 Native Rust uses ordinary results and the type system. The browser lane compiles the existing Rust unit tests—there is no copied browser suite:
 
 ```sh
+cargo test
 rustup target add wasm32-unknown-unknown
 cargo install vanilla-test --version 2.1.0
 cargo vanilla-test --browser

@@ -192,11 +192,14 @@ dotnet vanilla-test --browser \
                 </section>
 
                 <section id="benchmark">
-                    <h2>Run the pending benchmark harness</h2>
+                    <h2>Run the native and browser benchmark harness</h2>
                     <div class="code-block"><pre><code>dotnet run \
   --project dotnet/benchmarks/VanillaTest.Benchmarks/VanillaTest.Benchmarks.csproj \
-  --configuration Release -- 100000 5</code></pre></div>
-                    <p>The first number is the case count and the second is the measured sample count. The harness warms up once and validates the report after each timed lifecycle run. The published .NET 10 Release record has a 28.841 ms median for 100,000 cases; <a href="../../data/csharp-benchmark.json">inspect its five raw samples and provenance</a>.</p>
+  --configuration Release
+
+dotnet vanilla-test --browser --bench \
+  --project dotnet/benchmarks/VanillaTest.Benchmarks/VanillaTest.Benchmarks.csproj</code></pre></div>
+                    <p>Both commands execute the exact same fixed workload: 1,000,000 cases across 1,000 fresh suites, with the arithmetic/checksum work, lifecycle calls, report materialization, and validation inside each sample. The harness warms up once and records five samples in each runtime; <a href="../../data/csharp-benchmark.json">inspect both raw sample sets and their provenance</a> or <a href="../../benchmark/#csharp-wasm-benchmark">run the browser lane here</a>.</p>
                 </section>
             </article>
 

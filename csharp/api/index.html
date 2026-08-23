@@ -100,18 +100,20 @@ Console.WriteLine(test.Report().Ok); <span class="code-comment">// True</span></
 
                 <section id="tool">
                     <h2><code>vanilla-test.tool</code> 2.1.0</h2>
-                    <p>The .NET 10 global tool installs the <code>dotnet vanilla-test</code> command:</p>
-                    <div class="code-block"><pre><code>dotnet tool install --global vanilla-test.tool --version 2.1.0
-dotnet vanilla-test --browser [--project PATH] [--out-dir PATH] [--page PATH]</code></pre></div>
+                    <p>Run the full native test suite with the standard .NET host. Install the .NET 10 global tool only for a browser test or benchmark AppBundle:</p>
+                    <div class="code-block"><pre><code>dotnet test
+dotnet tool install --global vanilla-test.tool --version 2.1.0
+dotnet vanilla-test --browser [--bench] [--project PATH] [--out-dir PATH] [--page PATH]</code></pre></div>
                     <div class="table-wrap"><table><thead><tr><th>Option</th><th>Contract</th></tr></thead><tbody>
                         <tr><td><code>--browser</code></td><td>Required explicit build mode.</td></tr>
-                        <tr><td><code>--project PATH</code></td><td>Selects an MSTest <code>.csproj</code>. Without it, the current directory must contain exactly one project.</td></tr>
-                        <tr><td><code>--out-dir PATH</code></td><td>AppBundle output relative to the selected project. Default: <code>dist/vanilla-test</code>.</td></tr>
-                        <tr><td><code>--page PATH</code></td><td>Compatible custom HTML page relative to the selected project.</td></tr>
+                        <tr><td><code>--bench</code></td><td>Builds a benchmark executable whose <code>--browser-sample</code> mode runs one validated workload and returns an integer status.</td></tr>
+                        <tr><td><code>--project PATH</code></td><td>Selects an MSTest or benchmark <code>.csproj</code>. Without it, the current directory must contain exactly one project.</td></tr>
+                        <tr><td><code>--out-dir PATH</code></td><td>AppBundle output relative to the selected project. Default: <code>dist/vanilla-test</code>, or <code>dist/vanilla-test-benchmark</code> with <code>--bench</code>.</td></tr>
+                        <tr><td><code>--page PATH</code></td><td>Compatible custom test HTML page relative to the selected project; rejected with <code>--bench</code>.</td></tr>
                         <tr><td><code>--help</code>, <code>-h</code></td><td>Prints usage and exits successfully.</td></tr>
                         <tr><td><code>--version</code>, <code>-V</code></td><td>Prints the tool version and exits successfully.</td></tr>
                     </tbody></table></div>
-                    <p>Unknown options, missing values, missing projects/pages, ambiguous default projects, unsafe nonempty output directories, metadata failures, publish failures, and incomplete AppBundles are reported as tool errors with exit code 2.</p>
+                    <p>Unknown options, missing values, missing projects/pages, ambiguous default projects, non-executable benchmark projects, unsafe nonempty output directories, metadata failures, publish failures, and incomplete AppBundles are reported as tool errors with exit code 2.</p>
                 </section>
 
                 <section id="browser-host">
@@ -124,6 +126,7 @@ dotnet vanilla-test --browser [--project PATH] [--out-dir PATH] [--page PATH]</c
                         <tr><td>Per-method construction and sync/async disposal</td><td>Native filters and rich adapter diagnostics</td></tr>
                     </tbody></table></div>
                     <p>Discovery order is ordinal by declaring type full name and then method name. The host prints <code>PASS</code>, <code>FAIL</code>, or <code>SKIP</code> lines, followed by total, failed, succeeded, and skipped counts. Any failure produces a nonzero result.</p>
+                    <p>Benchmark mode creates a separate generated host with <code>VanillaTestBrowserBenchmark.Run()</code> exported to JavaScript. Each call invokes the selected executable with one <code>--browser-sample</code> argument. That project owns the workload, result validation, and status; the AppBundle supplies only the .NET runtime and managed export boundary.</p>
                 </section>
 
                 <section id="page-contract">

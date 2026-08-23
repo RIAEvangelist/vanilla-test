@@ -3,17 +3,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="vanilla-test CLI reference for JavaScript coverage plus Rust and C# browser WebAssembly builds.">
+    <meta name="description" content="vanilla-test CLI reference for JavaScript coverage plus native and browser test workflows for Rust and C#.">
     <meta name="color-scheme" content="dark">
     <meta property="og:title" content="CLI · vanilla-test">
-    <meta property="og:description" content="JavaScript coverage plus Rust and C# browser-build commands, options, outputs, and CI integration.">
+    <meta property="og:description" content="JavaScript coverage plus Rust and C# native-test and browser-build commands, options, outputs, and CI integration.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://riaevangelist.github.io/vanilla-test/cli/">
     <meta property="og:image" content="https://riaevangelist.github.io/vanilla-test/assets/og.png">
     <meta property="og:image:alt" content="vanilla-test — JavaScript, Rust, and C# command-line workflows">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="CLI · vanilla-test">
-    <meta name="twitter:description" content="JavaScript coverage plus Rust and C# browser-build commands, options, outputs, and CI integration.">
+    <meta name="twitter:description" content="JavaScript coverage plus Rust and C# native-test and browser-build commands, options, outputs, and CI integration.">
     <meta name="twitter:image" content="https://riaevangelist.github.io/vanilla-test/assets/og.png">
     <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/cli/">
     <link rel="stylesheet" href="../assets/site.css">
@@ -52,13 +52,18 @@
             </div>
             <p class="eyebrow">JavaScript + Rust + C# CLI</p>
             <h1>Strict inputs, explicit hosts, deployable evidence.</h1>
-            <p class="lede">JavaScript collects native Node and Chrome coverage. Rust compiles Cargo tests into a browser WebAssembly runner. C# publishes an existing MSTest assembly with a focused reflection host and the complete .NET browser AppBundle.</p>
+            <p class="lede">JavaScript collects native Node and Chrome coverage. Rust and C# keep their standard native test hosts, then use explicit builders for browser WebAssembly evidence.</p>
         </header>
 
         <div class="site-shell page-layout">
             <article class="prose">
                 <section id="rust-browser-builder" data-language-content="rust" hidden>
-                    <h2>Rust browser builder</h2>
+                    <h2>Rust native tests and browser builder</h2>
+                    <h3>Run the tests natively</h3>
+                    <p>Cargo is the canonical native diagnostic host. Run the package's unit tests and README doctest directly:</p>
+                    <div class="code-block"><pre><code>cargo test
+cargo test --doc</code></pre></div>
+                    <h3>Build the browser harness</h3>
                     <p>The Cargo subcommand compiles the selected package's existing library tests to <code>wasm32-unknown-unknown</code> and emits one static test directory.</p>
                     <div class="code-block"><pre><code>cargo vanilla-test --browser [options]
 
@@ -85,27 +90,36 @@ cargo vanilla-test --browser --page tests/browser.html</code></pre></div>
                 </section>
 
                 <section id="csharp-browser-builder" data-language-content="csharp" hidden>
-                    <h2>C# browser builder</h2>
-                    <p>The .NET tool publishes the selected MSTest project for <code>browser-wasm</code>, embeds a focused parameterless-test host, and emits the complete deployable AppBundle.</p>
+                    <h2>C# native tests and browser builder</h2>
+                    <h3>Run the tests natively</h3>
+                    <p>The standard .NET test host remains the complete native path:</p>
+                    <div class="code-block"><pre><code>dotnet test
+dotnet test tests/App.Tests/App.Tests.csproj --configuration Release</code></pre></div>
+                    <h3>Build a browser test or benchmark</h3>
+                    <p>The .NET tool publishes either the selected MSTest project with its focused parameterless-test host or a benchmark executable with a managed browser export.</p>
                     <div class="code-block"><pre><code>dotnet vanilla-test --browser [options]
 
 dotnet vanilla-test --browser
 dotnet vanilla-test --browser --project tests/App.Tests/App.Tests.csproj
 dotnet vanilla-test --browser --out-dir dist/browser-tests
-dotnet vanilla-test --browser --page tests/browser.html</code></pre></div>
+dotnet vanilla-test --browser --page tests/browser.html
+dotnet vanilla-test --browser --bench \
+  --project benchmarks/App.Benchmarks/App.Benchmarks.csproj</code></pre></div>
                     <div class="table-wrap">
                         <table>
                             <thead><tr><th>Option</th><th>Behavior</th></tr></thead>
                             <tbody>
                                 <tr><td><code>--browser</code></td><td>Required explicit browser-build mode.</td></tr>
-                                <tr><td><code>--project &lt;path&gt;</code></td><td>Select an MSTest <code>.csproj</code>; otherwise the current directory must contain exactly one project.</td></tr>
-                                <tr><td><code>--out-dir &lt;path&gt;</code></td><td>Project-relative output directory. Default: <code>dist/vanilla-test</code>.</td></tr>
-                                <tr><td><code>--page &lt;path&gt;</code></td><td>Use a compatible site-test page instead of the built-in runner.</td></tr>
+                                <tr><td><code>--bench</code></td><td>Build the selected executable as a browser benchmark. Its <code>--browser-sample</code> mode must execute one validated workload and return status <code>0</code>.</td></tr>
+                                <tr><td><code>--project &lt;path&gt;</code></td><td>Select an MSTest or benchmark <code>.csproj</code>; otherwise the current directory must contain exactly one project.</td></tr>
+                                <tr><td><code>--out-dir &lt;path&gt;</code></td><td>Project-relative output directory. Defaults to <code>dist/vanilla-test</code>, or <code>dist/vanilla-test-benchmark</code> with <code>--bench</code>.</td></tr>
+                                <tr><td><code>--page &lt;path&gt;</code></td><td>Use a compatible site-test page instead of the built-in runner; unavailable with <code>--bench</code>.</td></tr>
                                 <tr><td><code>--help</code> / <code>--version</code></td><td>Print tool help or the exact installed tool version.</td></tr>
                             </tbody>
                         </table>
                     </div>
                     <p>The output contains <code>index.html</code>, <code>browser.js</code>, <code>runtests.mjs</code>, and the published <code>_framework/</code> tree. Keep the directory intact: .NET browser WebAssembly is a coordinated multi-file AppBundle, not one standalone <code>.wasm</code> artifact.</p>
+                    <p>Benchmark mode instead emits <code>index.html</code>, <code>benchmark.js</code>, <code>runbenchmark.mjs</code>, and its own complete <code>_framework/</code> tree. Runtime initialization is outside each managed sample; the benchmark executable owns the workload and validation.</p>
                     <div class="code-block"><pre><code>npx --yes node-http-server@9.1.0 --root dist/vanilla-test --port 4173</code></pre></div>
                     <p>Serve the entire generated directory together. The pinned <code>node-http-server</code> command preserves the AppBundle paths; no repository dependency is required.</p>
                     <p>A custom page keeps the documented C# result hooks and <code>./browser.js</code>. Mark rendered text with <code>data-csharp-browser-site-check</code> and optional <code>data-csharp-browser-expected</code>; page checks run beside the shared C# test assembly.</p>
@@ -373,26 +387,29 @@ npm run coverage:chrome -- --chrome-path "/Applications/Google Chrome.app/Conten
                 <p>Current published results are on the <a href="../coverage/">coverage page</a>.</p>
             </aside>
             <aside class="page-aside" aria-label="Rust CLI guarantees" data-language-content="rust" hidden>
-                <strong>Rust browser builder</strong>
+                <strong>Rust native + browser CLI</strong>
                 <ul>
+                    <li><code>cargo test</code> is the native test path</li>
                     <li><code>--browser</code> is explicit</li>
                     <li>Output is one static directory</li>
                     <li><code>--manifest-path</code> selects a package</li>
                     <li><code>--page</code> adds site checks</li>
                     <li>The target is <code>wasm32-unknown-unknown</code></li>
                 </ul>
-                <p>Next: <a href="../rust/guide/">build and deploy Rust browser tests</a>.</p>
+                <p>Next: <a href="../rust/guide/">test Rust natively, then build and deploy its browser tests</a>.</p>
             </aside>
             <aside class="page-aside" aria-label="C# CLI guarantees" data-language-content="csharp" hidden>
-                <strong>C# browser builder</strong>
+                <strong>C# native + browser CLI</strong>
                 <ul>
+                    <li><code>dotnet test</code> is the native test path</li>
                     <li><code>--browser</code> is explicit</li>
-                    <li><code>--project</code> selects one MSTest project</li>
+                    <li><code>--project</code> selects one MSTest or benchmark project</li>
+                    <li><code>--bench</code> builds the benchmark AppBundle</li>
                     <li><code>--page</code> adds visible site checks</li>
                     <li>The complete AppBundle is preserved</li>
                     <li>Native MSTest remains authoritative</li>
                 </ul>
-                <p>Next: <a href="../csharp/guide/">build and deploy C# browser tests</a>.</p>
+                <p>Next: <a href="../csharp/guide/">test C# natively, then build and deploy its browser tests</a>.</p>
             </aside>
         </div>
     </main>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-csharp-wasm-benchmark="running">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>C# browser benchmark · vanilla-test</title>
+    <style>
+        :root { color: #f3fbf7; background: #07110f; font: 16px/1.5 system-ui, sans-serif; }
+        body { width: min(100% - 2rem, 72rem); margin: 3rem auto; }
+        button { padding: 0.7rem 1rem; border: 0; border-radius: 0.5rem; color: #07110f; background: #55e6a5; font: inherit; font-weight: 700; }
+        table { width: 100%; margin-top: 1.5rem; border-collapse: collapse; }
+        th, td { padding: 0.75rem; border: 1px solid #29473f; text-align: left; }
+        code { color: #5cc8ff; }
+    </style>
+</head>
+<body>
+    <main>
+        <p>C# · .NET 10 browser WebAssembly</p>
+        <h1>vanilla-test browser benchmark</h1>
+        <p>One warmup and five measured calls run the one-million-case, 1,000-suite C# lifecycle inside one initialized .NET WebAssembly runtime.</p>
+        <button type="button" data-csharp-wasm-benchmark-run>Run C# browser benchmark</button>
+        <p role="status" aria-live="polite" aria-atomic="true" data-csharp-wasm-benchmark-state>Loading the .NET runtime…</p>
+        <table>
+            <caption>Live result from this browser</caption>
+            <thead><tr><th>Raw samples</th><th>Median</th><th>Throughput</th></tr></thead>
+            <tbody><tr><td data-csharp-wasm-benchmark-samples>—</td><td data-csharp-wasm-benchmark-median>—</td><td data-csharp-wasm-benchmark-throughput>—</td></tr></tbody>
+        </table>
+    </main>
+    <script type="module">
+        import { runBrowserBenchmark } from './benchmark.js';
+
+        const root = document.documentElement;
+        const button = document.querySelector('[data-csharp-wasm-benchmark-run]');
+        const state = document.querySelector('[data-csharp-wasm-benchmark-state]');
+        const samples = document.querySelector('[data-csharp-wasm-benchmark-samples]');
+        const median = document.querySelector('[data-csharp-wasm-benchmark-median]');
+        const throughput = document.querySelector('[data-csharp-wasm-benchmark-throughput]');
+        let running;
+
+        function duration(value) { return `${value.toFixed(3)} ms`; }
+
+        async function execute() {
+            if (running) return running;
+            root.dataset.csharpWasmBenchmark = 'running';
+            state.textContent = 'Running one warmup and five measured samples…';
+            button.disabled = true;
+            button.setAttribute('aria-busy', 'true');
+            running = runBrowserBenchmark()
+                .then((result) => {
+                    samples.textContent = result.samplesMs.map(duration).join(', ');
+                    median.textContent = duration(result.medianMs);
+                    throughput.textContent = `${Math.round(result.medianCasesPerSecond).toLocaleString()} cases/s`;
+                    state.textContent = 'Passed · 1,000,000 C# cases completed for one warmup and five measured samples.';
+                    root.dataset.csharpWasmBenchmark = 'passed';
+                    document.title = 'PASS · C# browser benchmark';
+                })
+                .catch((error) => {
+                    state.textContent = `Failed · ${error?.message || String(error)}`;
+                    root.dataset.csharpWasmBenchmark = 'failed';
+                    document.title = 'FAIL · C# browser benchmark';
+                    console.error(error);
+                })
+                .finally(() => {
+                    button.disabled = false;
+                    button.removeAttribute('aria-busy');
+                    running = undefined;
+                });
+            return running;
+        }
+
+        button.addEventListener('click', () => void execute());
+        void execute();
+    </script>
+</body>
+</html>
