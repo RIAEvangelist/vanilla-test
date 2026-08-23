@@ -1,23 +1,31 @@
 #![forbid(unsafe_code)]
 
-use std::env;
-use std::time::{Duration, Instant};
+#[cfg(not(target_arch = "wasm32"))]
+use std::time::Instant;
 
 use vanilla_test::VanillaTest;
 
-const DEFAULT_CASES: usize = 100_000;
-const DEFAULT_SAMPLES: usize = 5;
+const CASES: usize = 1_000_000;
+const BATCH_SIZE: usize = 1_000;
+const SUITES: usize = CASES / BATCH_SIZE;
+#[cfg(not(target_arch = "wasm32"))]
+const SAMPLES: usize = 5;
+const OFFSET: u32 = 17;
+const MASK: u32 = 0x5a5a5a5a;
+const CHECKSUM_SEED: u32 = 2_166_136_261;
+const CHECKSUM_PRIME: u32 = 16_777_619;
+const EXPECTED_CHECKSUM: u32 = 1_910_647_429;
 
+#[cfg(not(target_arch = "wasm32"))]
 fn main() {
-    let cases = argument(1, DEFAULT_CASES);
-    let samples = argument(2, DEFAULT_SAMPLES);
-    assert!(
-        cases > 0 && samples > 0,
-        "cases and samples must be positive"
-    );
+    run_pipeline();
 
-    run(cases);
-    let mut durations: Vec<_> = (0..samples).map(|_| run(cases)).collect();
+    let mut durations = Vec::with_capacity(SAMPLES);
+    for _ in 0..SAMPLES {
+        let started = Instant::now();
+        run_pipeline();
+        durations.push(started.elapsed());
+    }
     for (index, duration) in durations.iter().enumerate() {
         println!(
             "sample_{}_ms={:.3}",
@@ -26,32 +34,51 @@ fn main() {
         );
     }
     durations.sort_unstable();
-    let median = durations[durations.len() / 2];
-    let seconds = median.as_secs_f64();
+    let seconds = durations[durations.len() / 2].as_secs_f64();
 
-    println!("cases={cases}");
-    println!("samples={samples}");
+    println!("cases={CASES}");
+    println!("suites={SUITES}");
+    println!("samples={SAMPLES}");
     println!("median_ms={:.3}", seconds * 1_000.0);
-    println!("median_cases_per_second={:.0}", cases as f64 / seconds);
+    println!("median_cases_per_second={:.0}", CASES as f64 / seconds);
 }
 
-fn run(cases: usize) -> Duration {
-    let started = Instant::now();
-    let mut test = VanillaTest::new();
-    for index in 0..cases {
-        test.expects(&format!("case {index}")).unwrap();
-        test.pass().unwrap();
-        test.done().unwrap();
+#[cfg(target_arch = "wasm32")]
+fn main() {
+    run_pipeline();
+}
+
+fn run_pipeline() {
+    let mut checksum = CHECKSUM_SEED;
+    let mut executed = 0;
+    let mut report_bytes = 0;
+
+    for suite in 0..SUITES {
+        let offset = suite * BATCH_SIZE;
+        let end = offset + BATCH_SIZE;
+        let mut test = VanillaTest::new();
+
+        for index in offset..end {
+            test.expects(&format!("case {index}")).unwrap();
+
+            let actual = (index as u32).wrapping_add(OFFSET) ^ MASK;
+            let expected = (index as u32).wrapping_add(17) ^ 0x5a5a5a5a;
+            assert_eq!(actual, expected);
+
+            checksum = (checksum ^ actual).wrapping_mul(CHECKSUM_PRIME);
+            executed += 1;
+            test.pass().unwrap();
+            test.done().unwrap();
+        }
+
+        let result = test.report().unwrap();
+        report_bytes += result.report.len();
+        assert!(result.ok);
+        assert_eq!(result.total, BATCH_SIZE);
+        assert_eq!(result.failure_count, 0);
     }
-    let elapsed = started.elapsed();
-    let result = test.report().unwrap();
-    assert!(result.ok && result.total == cases);
-    elapsed
-}
 
-fn argument(index: usize, default: usize) -> usize {
-    env::args()
-        .nth(index)
-        .map(|value| value.parse().expect("benchmark arguments must be integers"))
-        .unwrap_or(default)
+    assert_eq!(executed, CASES);
+    assert_eq!(checksum, EXPECTED_CHECKSUM);
+    assert!(report_bytes > 0);
 }

@@ -235,10 +235,12 @@ mod tests {
 
         test.expects("first passes").unwrap();
         test.pass().unwrap();
+        test.pass().unwrap();
         test.fail().unwrap();
         test.done().unwrap();
 
         test.expects("second fails").unwrap();
+        test.fail().unwrap();
         test.fail().unwrap();
         test.pass().unwrap();
         test.done().unwrap();
@@ -259,6 +261,8 @@ mod tests {
             result.report,
             "\n\nResult : FAILED\n\nTest Total : 3\nPassed : 1\nFailed : 2\n\nFAILED TESTS :\n2) .expects second fails\n3) .expects undecided fails\n\nPASSED TESTS :\n1) .expects first passes\n"
         );
+        let result = result as *const TestResult;
+        assert_eq!(test.report().unwrap() as *const TestResult, result);
     }
 
     #[test]

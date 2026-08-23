@@ -8,14 +8,16 @@ use std::process::{self, Command, Stdio};
 const TARGET: &str = "wasm32-unknown-unknown";
 const RUNNER_HTML: &[u8] = include_bytes!("../../rust/browser/runner.html");
 const BROWSER_JS: &[u8] = include_bytes!("../../rust/browser/browser.js");
-const USAGE: &str = "cargo vanilla-test --browser [--out-dir PATH] [--manifest-path PATH] [--page PATH]\n\
+const USAGE: &str = "cargo vanilla-test --browser [--bench NAME] [--out-dir PATH] [--manifest-path PATH] [--page PATH]\n\
 \n\
 Compile the selected package's existing library tests to browser WebAssembly.\n\
+Use --bench to compile one benchmark alongside the tests.\n\
 Use --page to replace the built-in runner with a compatible browser test page.\n\
 Default output: dist/vanilla-test";
 
 #[derive(Debug)]
 struct Options {
+    bench: Option<String>,
     out_dir: PathBuf,
     manifest_path: PathBuf,
     page: Option<PathBuf>,
@@ -68,10 +70,12 @@ fn run(arguments: impl Iterator<Item = String>) -> Result<(), String> {
     let mut command = Command::new(cargo);
     command
         .current_dir(project)
+        .args(["test", "--release", "--lib"]);
+    if let Some(bench) = options.bench.as_deref() {
+        command.arg("--bench").arg(bench);
+    }
+    command
         .args([
-            "test",
-            "--release",
-            "--lib",
             "--target",
             TARGET,
             "--no-run",
@@ -87,11 +91,19 @@ fn run(arguments: impl Iterator<Item = String>) -> Result<(), String> {
         return Err(format!("Cargo exited with {}", output.status));
     }
 
-    let artifact = wasm_artifact(&output.stdout)?;
+    let tests = wasm_artifact(&output.stdout, "lib")?;
+    let benchmark = options
+        .bench
+        .as_ref()
+        .map(|_| wasm_artifact(&output.stdout, "bench"))
+        .transpose()?;
     let out_dir = absolute(project, &options.out_dir);
     fs::create_dir_all(&out_dir)
         .map_err(|error| format!("could not create {}: {error}", out_dir.display()))?;
-    copy(&artifact, &out_dir.join("vanilla-test-tests.wasm"))?;
+    copy(&tests, &out_dir.join("vanilla-test-tests.wasm"))?;
+    if let Some(benchmark) = benchmark {
+        copy(&benchmark, &out_dir.join("vanilla-test-benchmark.wasm"))?;
+    }
     if let Some(page) = page {
         write(&out_dir.join("index.html"), &page)?;
     } else {
@@ -104,12 +116,14 @@ fn run(arguments: impl Iterator<Item = String>) -> Result<(), String> {
 
 fn parse(mut arguments: impl Iterator<Item = String>) -> Result<Options, String> {
     let mut browser = false;
+    let mut bench = None;
     let mut out_dir = PathBuf::from("dist/vanilla-test");
     let mut manifest_path = PathBuf::from("Cargo.toml");
     let mut page = None;
     while let Some(argument) = arguments.next() {
         match argument.as_str() {
             "--browser" => browser = true,
+            "--bench" => bench = Some(value(&mut arguments, "--bench")?),
             "--out-dir" => out_dir = value(&mut arguments, "--out-dir")?.into(),
             "--manifest-path" => manifest_path = value(&mut arguments, "--manifest-path")?.into(),
             "--page" => page = Some(value(&mut arguments, "--page")?.into()),
@@ -125,6 +139,7 @@ fn parse(mut arguments: impl Iterator<Item = String>) -> Result<Options, String>
             .join(manifest_path);
     }
     Ok(Options {
+        bench,
         out_dir,
         manifest_path,
         page,
@@ -138,18 +153,20 @@ fn value(arguments: &mut impl Iterator<Item = String>, option: &str) -> Result<S
         .ok_or_else(|| format!("{option} requires a value"))
 }
 
-fn wasm_artifact(output: &[u8]) -> Result<PathBuf, String> {
+fn wasm_artifact(output: &[u8], target_kind: &str) -> Result<PathBuf, String> {
     let output =
         std::str::from_utf8(output).map_err(|error| format!("invalid Cargo output: {error}"))?;
+    let target_kind = format!("\"kind\":[\"{target_kind}\"]");
     output
         .lines()
         .filter(|line| line.contains("\"reason\":\"compiler-artifact\""))
+        .filter(|line| line.contains(&target_kind))
         .filter_map(|line| json_executable(line).map(PathBuf::from))
         .find(|path| {
             path.extension()
                 .is_some_and(|extension| extension == "wasm")
         })
-        .ok_or_else(|| "Cargo did not report a WebAssembly test harness".into())
+        .ok_or_else(|| "Cargo did not report the requested WebAssembly target".into())
 }
 
 fn json_executable(line: &str) -> Option<String> {
@@ -207,24 +224,37 @@ mod tests {
         let options = parse(["--browser".into()].into_iter()).unwrap();
         assert_eq!(options.out_dir, PathBuf::from("dist/vanilla-test"));
         assert!(options.manifest_path.ends_with("Cargo.toml"));
+        assert_eq!(options.bench, None);
         assert_eq!(options.page, None);
 
         let options = parse(
-            ["--browser", "--page", "tests/browser.html"]
-                .map(String::from)
-                .into_iter(),
+            [
+                "--browser",
+                "--bench",
+                "lifecycle",
+                "--page",
+                "tests/browser.html",
+            ]
+            .map(String::from)
+            .into_iter(),
         )
         .unwrap();
+        assert_eq!(options.bench.as_deref(), Some("lifecycle"));
         assert_eq!(options.page, Some(PathBuf::from("tests/browser.html")));
     }
 
     #[test]
-    fn cargo_output_selects_the_exact_test_artifact() {
-        let output = br#"{"reason":"compiler-artifact","executable":"C:\\work\\old.exe"}
-{"reason":"compiler-artifact","executable":"C:\\work\\suite-a1b2.wasm"}"#;
+    fn cargo_output_selects_each_exact_wasm_artifact() {
+        let output = br#"{"reason":"compiler-artifact","target":{"kind":["bench"],"name":"lifecycle"},"executable":"C:\\work\\lifecycle-a1b2.wasm"}
+{"reason":"compiler-artifact","target":{"kind":["lib"],"name":"vanilla_test"},"executable":"C:\\work\\suite-c3d4.wasm"}
+{"reason":"compiler-artifact","target":{"kind":["lib"],"name":"old"},"executable":"C:\\work\\old.exe"}"#;
         assert_eq!(
-            wasm_artifact(output).unwrap(),
-            PathBuf::from(r"C:\work\suite-a1b2.wasm")
+            wasm_artifact(output, "lib").unwrap(),
+            PathBuf::from(r"C:\work\suite-c3d4.wasm")
+        );
+        assert_eq!(
+            wasm_artifact(output, "bench").unwrap(),
+            PathBuf::from(r"C:\work\lifecycle-a1b2.wasm")
         );
     }
 
