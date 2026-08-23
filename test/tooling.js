@@ -634,6 +634,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.doesNotMatch(releaseWorkflow, /cargo pkgid/);
     assert.match(releaseWorkflow, /npm pack "vanilla-test@\$NODE_VERSION"/);
     assert.match(releaseWorkflow, /crates\.io\/api\/v1\/crates\/vanilla-test\/\$RUST_VERSION\/download/);
+    assert.match(releaseWorkflow, /--user-agent "vanilla-test-release\/\$GITHUB_REF_NAME \(\+https:\/\/github\.com\/\$GITHUB_REPOSITORY\)"/);
     assert.match(releaseWorkflow, /gh release create "\$TAG"[\s\S]*\$NODE_ASSET#[\s\S]*\$RUST_ASSET#[\s\S]*--title "\$TAG"/);
     assert.match(javascriptReadme, /test-results\.json/);
     assert.match(javascriptReadme, /\.vanilla-test-coverage\.json/);

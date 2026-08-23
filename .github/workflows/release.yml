@@ -60,6 +60,7 @@ jobs:
           NODE_ASSET="$(npm pack "vanilla-test@$NODE_VERSION" --silent)"
           RUST_ASSET="vanilla-test-$RUST_VERSION.crate"
           curl --fail --location --retry 3 \
+            --user-agent "vanilla-test-release/$GITHUB_REF_NAME (+https://github.com/$GITHUB_REPOSITORY)" \
             --output "$RUST_ASSET" \
             "https://crates.io/api/v1/crates/vanilla-test/$RUST_VERSION/download"
           echo "node-asset=$NODE_ASSET" >> "$GITHUB_OUTPUT"
