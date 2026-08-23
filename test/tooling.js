@@ -1067,7 +1067,14 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(ciWorkflow, /--browser --bench lifecycle --out-dir rust-browser/);
     assert.match(ciWorkflow, /rust-browser\/vanilla-test-benchmark\.wasm/);
     assert.match(ciWorkflow, /benchmark\/#rust-wasm-benchmark/);
-    assert.match(ciWorkflow, /data-rust-wasm-benchmark="passed"/);
+    const rustBenchmarkStep = ciWorkflow.slice(
+        ciWorkflow.indexOf('- name: Run the interactive Rust WebAssembly benchmark in real Chrome'),
+        ciWorkflow.indexOf('- name: Configure GitHub Pages')
+    );
+    assert.match(rustBenchmarkStep, /launchChrome/);
+    assert.match(rustBenchmarkStep, /waitForFunction/);
+    assert.match(rustBenchmarkStep, /result\.state !== 'passed'/);
+    assert.doesNotMatch(rustBenchmarkStep, /virtual-time-budget/);
     assert.match(benchmark, /node:test/);
     assert.match(benchmark, /Mocha/);
     assert.match(benchmark, /Download raw benchmark JSON/);

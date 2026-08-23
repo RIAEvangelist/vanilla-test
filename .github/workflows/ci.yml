@@ -802,25 +802,33 @@ jobs:
       - name: Run the interactive Rust WebAssembly benchmark in real Chrome
         shell: bash
         run: |
-          CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || true)"
-          test -n "$CHROME_PATH"
-          python3 -m http.server 4175 --bind 127.0.0.1 --directory _site > "$RUNNER_TEMP/rust-benchmark-server.log" 2>&1 &
-          SERVER_PID=$!
-          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
-          for ATTEMPT in {1..50}; do
-            if curl --silent --fail http://127.0.0.1:4175/ > /dev/null; then break; fi
-            if [[ "$ATTEMPT" == 50 ]]; then exit 1; fi
-            sleep 0.1
-          done
-          "$CHROME_PATH" \
-            --headless=new \
-            --no-sandbox \
-            --disable-gpu \
-            --disable-dev-shm-usage \
-            --virtual-time-budget=30000 \
-            --dump-dom \
-            http://127.0.0.1:4175/benchmark/#rust-wasm-benchmark > "$RUNNER_TEMP/rust-wasm-benchmark-result.html"
-          grep --fixed-strings --quiet 'data-rust-wasm-benchmark="passed"' "$RUNNER_TEMP/rust-wasm-benchmark-result.html"
+          VANILLA_TEST_CHROME_NO_SANDBOX=1 node --input-type=module <<'NODE'
+          import { launchChrome } from './lib/coverage/chrome-session.js';
+          import { startWorkspaceServer } from './scripts/serve.js';
+
+          const server = await startWorkspaceServer({ root: '_site', port: 4175 });
+          try {
+            const browser = await launchChrome({ timeoutMs: 30_000 });
+            try {
+              const page = await browser.createPage();
+              await page.goto(`${server.origin}/benchmark/#rust-wasm-benchmark`);
+              await page.waitForFunction(
+                () => ['passed', 'failed'].includes(document.documentElement.dataset.rustWasmBenchmark),
+                { timeoutMs: 30_000 }
+              );
+              const result = await page.evaluate(`(() => ({
+                state: document.documentElement.dataset.rustWasmBenchmark,
+                message: document.querySelector('[data-rust-wasm-benchmark-state]')?.textContent
+              }))()`);
+              if (result.state !== 'passed') throw new Error(result.message || 'Rust browser benchmark failed.');
+              console.log(result.message);
+            } finally {
+              await browser.close();
+            }
+          } finally {
+            await server.close();
+          }
+          NODE
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
