@@ -210,5 +210,85 @@ function enableCopyButtons() {
     }
 }
 
+function enableLanguageSwitchers() {
+    for (const switcher of document.querySelectorAll('[data-language-switcher]')) {
+        const scope = switcher.closest('[data-language-scope]') ?? document;
+        const buttons = [...switcher.querySelectorAll('[data-language-option]')];
+        const content = [...scope.querySelectorAll('[data-language-content]')];
+        const links = [...scope.querySelectorAll('[data-language-href-rust]')].map((link) => ({
+            javascriptHref: link.getAttribute('href'),
+            link
+        }));
+        if (buttons.length < 2 || content.length < 2) continue;
+
+        const select = (language) => {
+            for (const button of buttons) {
+                button.setAttribute('aria-pressed', String(button.dataset.languageOption === language));
+            }
+            for (const element of content) {
+                element.hidden = element.dataset.languageContent !== language;
+            }
+            for (const { javascriptHref, link } of links) {
+                link.setAttribute('href', link.getAttribute(`data-language-href-${language}`) ?? javascriptHref);
+            }
+        };
+
+        const hashTarget = () => {
+            try {
+                const id = decodeURIComponent(location.hash.slice(1));
+                return id ? document.getElementById(id) : null;
+            } catch {
+                return null;
+            }
+        };
+
+        const selectHashLanguage = (event) => {
+            const target = hashTarget();
+            const languageContent = target?.closest('[data-language-content]');
+            if (languageContent && scope.contains(languageContent)) {
+                select(languageContent.dataset.languageContent);
+                if (event?.type === 'hashchange') requestAnimationFrame(() => target.scrollIntoView());
+            }
+        };
+
+        for (const button of buttons) {
+            button.addEventListener('click', () => {
+                const language = button.dataset.languageOption;
+                select(language);
+                const hashContent = hashTarget()?.closest('[data-language-content]');
+                if (hashContent && hashContent.dataset.languageContent !== language) {
+                    history.replaceState(null, '', `${location.pathname}${location.search}`);
+                }
+            });
+        }
+        selectHashLanguage();
+        addEventListener('hashchange', selectHashLanguage);
+    }
+}
+
+async function loadRustCoverage() {
+    const coverageUrl = document.body.dataset.rustCoverageUrl;
+    if (!coverageUrl) return;
+
+    try {
+        const response = await fetch(coverageUrl, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`Rust coverage request failed with ${response.status}`);
+        const totals = (await response.json())?.data?.[0]?.totals;
+        if (!totals) throw new TypeError('Rust coverage totals are missing');
+
+        for (const name of ['regions', 'lines', 'functions']) {
+            const metric = totals[name];
+            if (!metric || !Number.isFinite(metric.percent)) continue;
+            setText(`[data-rust-coverage-metric="${name}.percent"]`, percentage(metric.percent));
+            setText(`[data-rust-coverage-count="${name}"]`, `${metric.covered}/${metric.count}`);
+        }
+        setText('[data-rust-coverage-state]', 'Published by the latest successful main build');
+    } catch {
+        setText('[data-rust-coverage-state]', 'Rust coverage report unavailable');
+    }
+}
+
 loadStatus();
 enableCopyButtons();
+enableLanguageSwitchers();
+loadRustCoverage();

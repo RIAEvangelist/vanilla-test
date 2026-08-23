@@ -1,6 +1,6 @@
 # vanilla-test for JavaScript
 
-[Project overview](readme.md) · [JavaScript documentation](https://riaevangelist.github.io/vanilla-test/javascript/) · [Guide](https://riaevangelist.github.io/vanilla-test/guide/) · [Examples](https://riaevangelist.github.io/vanilla-test/example/) · [API](https://riaevangelist.github.io/vanilla-test/api/) · [CLI](https://riaevangelist.github.io/vanilla-test/cli/) · [Playground](https://riaevangelist.github.io/vanilla-test/playground/)
+[Project overview](readme.md) · [JavaScript documentation](https://riaevangelist.github.io/vanilla-test/javascript/) · [Guide](https://riaevangelist.github.io/vanilla-test/guide/) · [Examples](https://riaevangelist.github.io/vanilla-test/example/) · [API](https://riaevangelist.github.io/vanilla-test/api/) · [Coverage](https://riaevangelist.github.io/vanilla-test/coverage/) · [CLI](https://riaevangelist.github.io/vanilla-test/cli/) · [Playground](https://riaevangelist.github.io/vanilla-test/playground/)
 
 [![npm version](https://img.shields.io/npm/v/vanilla-test.svg)](https://www.npmjs.com/package/vanilla-test)
 [![npm downloads](https://img.shields.io/npm/dm/vanilla-test.svg)](https://www.npmjs.com/package/vanilla-test)

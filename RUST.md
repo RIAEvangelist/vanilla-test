@@ -1,6 +1,6 @@
 # vanilla-test for Rust
 
-[Project overview](https://github.com/RIAEvangelist/vanilla-test#readme) · [Rust documentation](https://riaevangelist.github.io/vanilla-test/rust/) · [API docs](https://docs.rs/vanilla-test) · [crates.io](https://crates.io/crates/vanilla-test) · [Live browser WASM test](https://riaevangelist.github.io/vanilla-test/rust/browser/)
+[Project overview](https://github.com/RIAEvangelist/vanilla-test#readme) · [Rust documentation](https://riaevangelist.github.io/vanilla-test/rust/) · [Guide](https://riaevangelist.github.io/vanilla-test/rust/guide/) · [Examples](https://riaevangelist.github.io/vanilla-test/rust/example/) · [API](https://riaevangelist.github.io/vanilla-test/rust/api/) · [Coverage](https://riaevangelist.github.io/vanilla-test/rust/coverage/) · [docs.rs](https://docs.rs/vanilla-test) · [crates.io](https://crates.io/crates/vanilla-test) · [Live browser WASM test](https://riaevangelist.github.io/vanilla-test/rust/browser/)
 
 [![crates.io version](https://img.shields.io/crates/v/vanilla-test.svg)](https://crates.io/crates/vanilla-test)
 [![crates.io downloads](https://img.shields.io/crates/d/vanilla-test.svg)](https://crates.io/crates/vanilla-test)
@@ -78,6 +78,12 @@ cargo package
 ```
 
 Native Cargo is the canonical detailed diagnostic path. Focused unit tests and this README's doctest verify the native contract.
+
+## Native source coverage
+
+CI instruments the nine native unit tests with `rustc -C instrument-coverage`, merges their profiles once with Rust's bundled `llvm-profdata`, and publishes region, executable-line, and function results through `llvm-cov`. The artifact includes LLVM summary JSON, LCOV, and detailed source HTML without a coverage crate or Cargo plugin.
+
+The [Rust coverage page](https://riaevangelist.github.io/vanilla-test/rust/coverage/) displays the latest successful `main` result. Browser WebAssembly stays a separate pass/fail gate because native source coverage and browser delivery answer different questions.
 
 ## Browser WebAssembly
 

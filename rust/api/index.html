@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Rust vanilla-test API reference for VanillaTest, TestResult, TestError, lifecycle methods, and native Cargo integration.">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/rust/api/">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <title>Rust API reference · vanilla-test</title>
+</head>
+<body data-status-url="../../data/status.json">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+        <div class="site-shell site-header__inner">
+            <a class="brand" href="../../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a>
+            <nav class="site-nav" aria-label="Primary navigation"><ul>
+                <li><a href="../../#rust-overview">Overview</a></li><li><a href="../../javascript/">JavaScript</a></li><li><a href="../../rust/">Rust</a></li><li><a href="../../rust/guide/">Guide</a></li><li><a href="../../rust/example/">Examples</a></li><li><a href="../../rust/api/" aria-current="page">API</a></li><li><a href="../../playground/">Playground</a></li><li><a href="../../cli/#rust-browser-builder">CLI</a></li><li><a href="../../testing/#rust-tests">Testing</a></li><li><a href="../../benchmark/#rust-benchmark-heading">Benchmarks</a></li><li><a href="../../rust/coverage/">Coverage</a></li>
+            </ul></nav>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <header class="site-shell hero--single">
+            <nav class="language-switcher" aria-label="API language"><a href="../../api/">JavaScript</a><a href="./" aria-current="page">Rust</a></nav>
+            <p class="eyebrow">Rust API reference</p>
+            <h1>Three public types. One explicit lifecycle.</h1>
+            <p class="lede">The crate exposes a safe, dependency-free sequential runner, its immutable report, and one typed lifecycle error enum.</p>
+            <div class="actions"><a class="button" href="#complete-example">Use the complete example</a><a class="button button--secondary" href="https://docs.rs/vanilla-test">Open generated docs</a></div>
+        </header>
+
+        <div class="site-shell page-layout">
+            <article class="prose">
+                <section id="crate-surface">
+                    <p class="eyebrow">Crate surface</p>
+                    <h2>Public types</h2>
+                    <div class="code-block"><pre><code>use vanilla_test::{TestError, TestResult, VanillaTest};</code></pre></div>
+                    <div class="table-wrap"><table><thead><tr><th>Type</th><th>Purpose</th><th>Key traits</th></tr></thead><tbody>
+                        <tr><td><code>VanillaTest</code></td><td>Owns one sequential suite and its active case.</td><td><code>Default</code>, <code>Send</code>, <code>Sync</code></td></tr>
+                        <tr><td><code>TestResult</code></td><td>Final passed/failed lists, counts, status, and plain-text report.</td><td><code>Debug</code>, <code>PartialEq</code>, <code>Eq</code>, <code>Send</code>, <code>Sync</code></td></tr>
+                        <tr><td><code>TestError</code></td><td>Typed invalid-lifecycle result; a failed assertion is data, not this error.</td><td><code>Copy</code>, <code>Debug</code>, <code>Display</code>, <code>Error</code></td></tr>
+                    </tbody></table></div>
+                </section>
+
+                <section id="lifecycle">
+                    <p class="eyebrow">State model</p>
+                    <h2>Lifecycle</h2>
+                    <div class="code-block"><pre><code>expects() → pass() | fail() → done()
+                                  ↓
+                              report()</code></pre></div>
+                    <ul>
+                        <li>One suite has at most one active case.</li>
+                        <li>Descriptions are exact, case-sensitive, and unique within the suite.</li>
+                        <li>The first decision wins; later <code>pass()</code> or <code>fail()</code> calls preserve it.</li>
+                        <li><code>done()</code> without a decision records a failure.</li>
+                        <li><code>report()</code> seals the suite and caches one result.</li>
+                    </ul>
+                </section>
+
+                <section id="methods">
+                    <p class="eyebrow">Instance surface</p>
+                    <h2><code>VanillaTest</code> methods</h2>
+                    <div class="method-list">
+                        <article class="method"><h3>VanillaTest::new()</h3><dl><dt>Signature</dt><dd><code>pub fn new() -&gt; Self</code></dd><dt>Returns</dt><dd>An empty, idle, unreported suite.</dd><dt>Errors</dt><dd>None.</dd></dl></article>
+                        <article class="method"><h3>test.expects(description)</h3><dl><dt>Signature</dt><dd><code>pub fn expects(&amp;mut self, description: &amp;str) -&gt; Result&lt;(), TestError&gt;</code></dd><dt>Effect</dt><dd>Starts the next uniquely described case.</dd><dt>Errors</dt><dd><code>SuiteAlreadyReported</code>, <code>TestAlreadyActive</code>, or <code>DuplicateDescription</code>.</dd></dl></article>
+                        <article class="method"><h3>test.pass()</h3><dl><dt>Signature</dt><dd><code>pub fn pass(&amp;mut self) -&gt; Result&lt;(), TestError&gt;</code></dd><dt>Effect</dt><dd>Records the first decision as passed.</dd><dt>Errors</dt><dd><code>NoActiveTest</code>.</dd></dl></article>
+                        <article class="method"><h3>test.fail()</h3><dl><dt>Signature</dt><dd><code>pub fn fail(&amp;mut self) -&gt; Result&lt;(), TestError&gt;</code></dd><dt>Effect</dt><dd>Records the first decision as failed.</dd><dt>Errors</dt><dd><code>NoActiveTest</code>.</dd></dl></article>
+                        <article class="method"><h3>test.done()</h3><dl><dt>Signature</dt><dd><code>pub fn done(&amp;mut self) -&gt; Result&lt;(), TestError&gt;</code></dd><dt>Effect</dt><dd>Closes the active case, failing it first when undecided.</dd><dt>Errors</dt><dd><code>NoActiveTest</code>.</dd></dl></article>
+                        <article class="method"><h3>test.report()</h3><dl><dt>Signature</dt><dd><code>pub fn report(&amp;mut self) -&gt; Result&lt;&amp;TestResult, TestError&gt;</code></dd><dt>Returns</dt><dd>The cached result; repeated calls return the same reference.</dd><dt>Errors</dt><dd><code>ActiveTestNotDone</code>.</dd></dl></article>
+                    </div>
+                </section>
+
+                <section id="result">
+                    <p class="eyebrow">Report surface</p>
+                    <h2><code>TestResult</code></h2>
+                    <div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Invariant</th></tr></thead><tbody>
+                        <tr><td><code>passed</code></td><td><code>Box&lt;[String]&gt;</code></td><td>Numbered passed descriptions in test order.</td></tr>
+                        <tr><td><code>failed</code></td><td><code>Box&lt;[String]&gt;</code></td><td>Numbered failed descriptions in test order.</td></tr>
+                        <tr><td><code>total</code></td><td><code>usize</code></td><td><code>passed.len() + failed.len()</code>.</td></tr>
+                        <tr><td><code>failure_count</code></td><td><code>usize</code></td><td><code>failed.len()</code>.</td></tr>
+                        <tr><td><code>ok</code></td><td><code>bool</code></td><td>True exactly when <code>failure_count == 0</code>.</td></tr>
+                        <tr><td><code>report</code></td><td><code>String</code></td><td>Plain-text summary followed by failed and passed lists.</td></tr>
+                    </tbody></table></div>
+                </section>
+
+                <section id="errors">
+                    <p class="eyebrow">Typed failures</p>
+                    <h2><code>TestError</code> variants</h2>
+                    <div class="table-wrap"><table><thead><tr><th>Variant</th><th>Meaning</th></tr></thead><tbody>
+                        <tr><td><code>SuiteAlreadyReported</code></td><td>A sealed suite cannot start another case.</td></tr>
+                        <tr><td><code>TestAlreadyActive</code></td><td>Finish the active case before starting another.</td></tr>
+                        <tr><td><code>DuplicateDescription</code></td><td>The exact description was already used.</td></tr>
+                        <tr><td><code>NoActiveTest</code></td><td>A decision or completion was requested while idle.</td></tr>
+                        <tr><td><code>ActiveTestNotDone</code></td><td>The active case must be completed before reporting.</td></tr>
+                    </tbody></table></div>
+                    <div class="callout"><strong>Assertion failures are not lifecycle errors.</strong><p>Call <code>fail()</code> to record a failed expectation. <code>TestError</code> means the runner was used in an invalid state.</p></div>
+                </section>
+
+                <section id="complete-example">
+                    <p class="eyebrow">Complete example</p>
+                    <h2>Use the result as the assertion boundary</h2>
+                    <div class="code-block"><pre><code>use vanilla_test::VanillaTest;
+
+#[test]
+fn arithmetic_suite() {
+    let mut test = VanillaTest::new();
+
+    test.expects("2 + 2 equals 4").unwrap();
+    if 2 + 2 == 4 { test.pass().unwrap(); } else { test.fail().unwrap(); }
+    test.done().unwrap();
+
+    let result = test.report().unwrap();
+    assert!(result.ok, "{}", result.report);
+    assert_eq!(result.total, 1);
+}</code></pre></div>
+                    <div class="actions"><a class="button" href="../example/">Open Rust examples</a><a class="button button--secondary" href="../guide/">Follow the Rust guide</a></div>
+                </section>
+            </article>
+
+            <aside class="page-aside" aria-label="Rust API sections"><strong>On this page</strong><ul><li><a href="#crate-surface">Public types</a></li><li><a href="#lifecycle">Lifecycle</a></li><li><a href="#methods">Methods</a></li><li><a href="#result">TestResult</a></li><li><a href="#errors">TestError</a></li><li><a href="#complete-example">Complete example</a></li></ul><p>The crate forbids unsafe code and has no dependencies.</p></aside>
+        </div>
+    </main>
+
+    <footer class="site-footer"><div class="site-shell site-footer__inner"><p>Rust · native Cargo + browser WebAssembly</p><nav aria-label="Project links"><a href="https://docs.rs/vanilla-test">docs.rs</a><a href="https://crates.io/crates/vanilla-test">crates.io</a><a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a></nav></div></footer>
+    <script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

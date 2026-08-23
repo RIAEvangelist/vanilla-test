@@ -19,24 +19,24 @@
     <link rel="stylesheet" href="../assets/site.css">
     <title>CLI · vanilla-test</title>
 </head>
-<body data-status-url="../data/status.json">
+<body data-status-url="../data/status.json" data-language-scope>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
         <div class="site-shell site-header__inner">
             <a class="brand" href="../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a>
             <nav class="site-nav" aria-label="Primary navigation">
                 <ul>
-                    <li><a href="../">Overview</a></li>
+                    <li><a href="../" data-language-href-rust="../#rust-overview">Overview</a></li>
                     <li><a href="../javascript/">JavaScript</a></li>
                     <li><a href="../rust/">Rust</a></li>
-                    <li><a href="../guide/">Guide</a></li>
-                    <li><a href="../example/">Examples</a></li>
-                    <li><a href="../api/">API</a></li>
+                    <li><a href="../guide/" data-language-href-rust="../rust/guide/">Guide</a></li>
+                    <li><a href="../example/" data-language-href-rust="../rust/example/">Examples</a></li>
+                    <li><a href="../api/" data-language-href-rust="../rust/api/">API</a></li>
                     <li><a href="../playground/">Playground</a></li>
-                    <li><a href="../cli/" aria-current="page">CLI</a></li>
-                    <li><a href="../testing/">Testing</a></li>
-                    <li><a href="../benchmark/">Benchmarks</a></li>
-                    <li><a href="../coverage/">Coverage</a></li>
+                    <li><a href="../cli/" data-language-href-rust="../cli/#rust-browser-builder" aria-current="page">CLI</a></li>
+                    <li><a href="../testing/" data-language-href-rust="../testing/#rust-tests">Testing</a></li>
+                    <li><a href="../benchmark/" data-language-href-rust="../benchmark/#rust-benchmark-heading">Benchmarks</a></li>
+                    <li><a href="../coverage/" data-language-href-rust="../rust/coverage/">Coverage</a></li>
                 </ul>
             </nav>
         </div>
@@ -44,6 +44,10 @@
 
     <main id="main-content">
         <header class="site-shell hero--single">
+            <div class="language-switcher" data-language-switcher role="group" aria-label="CLI language">
+                <button type="button" data-language-option="javascript" aria-pressed="true">JavaScript</button>
+                <button type="button" data-language-option="rust" aria-pressed="false">Rust</button>
+            </div>
             <p class="eyebrow">JavaScript + Rust CLI</p>
             <h1>Strict inputs, explicit hosts, deployable evidence.</h1>
             <p class="lede">JavaScript collects native Node and Chrome coverage. Rust compiles the existing Cargo test inventory into a deployable browser WebAssembly runner. Each path stays native to its language.</p>
@@ -51,7 +55,7 @@
 
         <div class="site-shell page-layout">
             <article class="prose">
-                <section id="rust-browser-builder">
+                <section id="rust-browser-builder" data-language-content="rust" hidden>
                     <h2>Rust browser builder</h2>
                     <p>The Cargo subcommand compiles the selected package's existing library tests to <code>wasm32-unknown-unknown</code> and emits one static test directory.</p>
                     <div class="code-block"><pre><code>cargo vanilla-test --browser [options]
@@ -76,6 +80,7 @@ cargo vanilla-test --browser --page tests/browser.html</code></pre></div>
                     <div class="callout"><strong>Check the page and DevTools.</strong><p>Site, delivery, and aggregate Rust results appear once on-page and are logged once to the real browser console.</p></div>
                 </section>
 
+                <div data-language-content="javascript">
                 <section>
                     <h2>JavaScript coverage commands</h2>
                     <div class="code-block"><pre><code>vanilla-test coverage [all|node|chrome] [options]
@@ -320,12 +325,12 @@ npm run coverage:chrome -- --chrome-path "/Applications/Google Chrome.app/Conten
                         <a class="button button--secondary" href="../testing/">Understand every test gate</a>
                     </div>
                 </section>
+                </div>
             </article>
 
-            <aside class="page-aside" aria-label="CLI guarantees">
+            <aside class="page-aside" aria-label="JavaScript CLI guarantees" data-language-content="javascript">
                 <strong>CLI guarantees</strong>
                 <ul>
-                    <li><a href="#rust-browser-builder">Rust browser builder</a></li>
                     <li>Unknown input is rejected</li>
                     <li>Project paths stay contained</li>
                     <li>Collectors report independently</li>
@@ -333,6 +338,17 @@ npm run coverage:chrome -- --chrome-path "/Applications/Google Chrome.app/Conten
                     <li>Original source is executed</li>
                 </ul>
                 <p>Current published results are on the <a href="../coverage/">coverage page</a>.</p>
+            </aside>
+            <aside class="page-aside" aria-label="Rust CLI guarantees" data-language-content="rust" hidden>
+                <strong>Rust browser builder</strong>
+                <ul>
+                    <li><code>--browser</code> is explicit</li>
+                    <li>Output is one static directory</li>
+                    <li><code>--manifest-path</code> selects a package</li>
+                    <li><code>--page</code> adds site checks</li>
+                    <li>The target is <code>wasm32-unknown-unknown</code></li>
+                </ul>
+                <p>Next: <a href="../rust/guide/">build and deploy Rust browser tests</a>.</p>
             </aside>
         </div>
     </main>
@@ -344,7 +360,8 @@ npm run coverage:chrome -- --chrome-path "/Applications/Google Chrome.app/Conten
                 <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/MIGRATION.md">Migration</a>
                 <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/CHANGELOG.md">Changelog</a>
                 <a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a>
-                <a href="https://www.npmjs.com/package/vanilla-test">npm</a>
+                <a href="https://www.npmjs.com/package/vanilla-test" data-language-content="javascript">npm</a>
+                <a href="https://crates.io/crates/vanilla-test" data-language-content="rust" hidden>crates.io</a>
                 <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence">License</a>
             </nav>
         </div>

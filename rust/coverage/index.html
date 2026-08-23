@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Native Rust source coverage for vanilla-test, collected by rustc instrumentation and Rust's bundled LLVM tools without a third-party coverage library.">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/rust/coverage/">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <title>Rust coverage · vanilla-test</title>
+</head>
+<body data-status-url="../../data/status.json" data-rust-coverage-url="../../reports/rust/coverage-summary.json">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header"><div class="site-shell site-header__inner"><a class="brand" href="../../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a><nav class="site-nav" aria-label="Primary navigation"><ul>
+        <li><a href="../../#rust-overview">Overview</a></li><li><a href="../../javascript/">JavaScript</a></li><li><a href="../../rust/">Rust</a></li><li><a href="../../rust/guide/">Guide</a></li><li><a href="../../rust/example/">Examples</a></li><li><a href="../../rust/api/">API</a></li><li><a href="../../playground/">Playground</a></li><li><a href="../../cli/#rust-browser-builder">CLI</a></li><li><a href="../../testing/#rust-tests">Testing</a></li><li><a href="../../benchmark/#rust-benchmark-heading">Benchmarks</a></li><li><a href="../../rust/coverage/" aria-current="page">Coverage</a></li>
+    </ul></nav></div></header>
+
+    <main id="main-content">
+        <header class="site-shell hero--single">
+            <nav class="language-switcher" aria-label="Coverage language"><a href="../../coverage/">JavaScript</a><a href="./" aria-current="page">Rust</a></nav>
+            <p class="eyebrow">Rust · native source coverage</p>
+            <h1>Rust tests, measured by Rust's own LLVM instrumentation.</h1>
+            <p class="lede">The native Rust unit-test run emits source coverage through <code>rustc -C instrument-coverage</code>. Rust's bundled <code>llvm-profdata</code> and <code>llvm-cov</code> produce the published summary, LCOV transport, and detailed HTML—without a coverage crate or Cargo plugin.</p>
+        </header>
+
+        <div class="site-shell page-layout">
+            <article class="prose">
+                <section id="metrics"><div class="status-band__header"><h2>Latest published native metrics</h2><p class="status-provenance" data-rust-coverage-state aria-live="polite">Loading Rust coverage…</p></div><div class="table-wrap"><table><thead><tr><th>Metric</th><th>Percent</th><th>Covered</th></tr></thead><tbody>
+                    <tr><td>Source regions</td><td class="metric-value" data-rust-coverage-metric="regions.percent">—</td><td data-rust-coverage-count="regions">—</td></tr>
+                    <tr><td>Executable lines</td><td class="metric-value" data-rust-coverage-metric="lines.percent">—</td><td data-rust-coverage-count="lines">—</td></tr>
+                    <tr><td>Functions</td><td class="metric-value" data-rust-coverage-metric="functions.percent">—</td><td data-rust-coverage-count="functions">—</td></tr>
+                </tbody></table></div><div class="actions"><a class="button" href="../../reports/rust/html/">Open the detailed Rust report</a><a class="button button--secondary" href="../../reports/rust/lcov.info">Download LCOV</a></div></section>
+
+                <section id="scope"><h2>Measured scope</h2><p>The coverage run executes the nine native unit tests compiled from <code>src/lib.rs</code> and <code>src/bin/cargo-vanilla-test.rs</code>. Their <code>#[cfg(test)]</code> modules share those source files and therefore remain in LLVM's file totals. The run does not merge browser-host adapter checks or aggregate WASM execution into the native percentage.</p><div class="callout"><strong>Keep unlike evidence separate.</strong><p>Native Rust coverage answers which instrumented Rust regions ran. The browser lane separately proves that the zero-import WASM harness is delivered, instantiated, and returns status <code>0</code> in real Chrome.</p></div></section>
+
+                <section id="commands"><h2>Reproduce with built-in tools</h2><div class="code-block"><pre><code>rustup component add llvm-tools-preview
+RUSTFLAGS="-C instrument-coverage" \
+LLVM_PROFILE_FILE="target/rust-coverage/%p-%m.profraw" \
+cargo test --tests</code></pre></div><p>The CI workflow merges the raw profiles once, then uses the two instrumented test binaries to emit the summary, LCOV, and HTML report. The separate README doctest runs once without instrumentation because stable Rust does not retain its temporary executable for LLVM reporting.</p></section>
+
+                <section id="interpret"><h2>Interpret coverage narrowly</h2><ul><li>Coverage proves execution, not correctness.</li><li>Rust regions, lines, and functions are LLVM source-coverage metrics; they are not V8 ranges and should not be compared numerically with JavaScript coverage.</li><li>Doctests and browser-host JavaScript remain separate evidence lanes.</li><li>The published report is tied to the successful <code>main</code> workflow that produced it.</li></ul></section>
+            </article>
+
+            <aside class="page-aside" aria-label="Rust coverage sections"><strong>Coverage</strong><ul><li><a href="#metrics">Published metrics</a></li><li><a href="#scope">Measured scope</a></li><li><a href="#commands">Reproduce</a></li><li><a href="#interpret">Interpretation</a></li></ul><p>Use <a href="../../coverage/">JavaScript coverage</a> for independent Node and Chrome V8 evidence.</p></aside>
+        </div>
+    </main>
+
+    <footer class="site-footer"><div class="site-shell site-footer__inner"><p>Rust · native LLVM source coverage</p><nav aria-label="Project links"><a href="https://github.com/RIAEvangelist/vanilla-test/actions/workflows/ci.yml">CI workflow</a><a href="https://docs.rs/vanilla-test">docs.rs</a><a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a></nav></div></footer>
+    <script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

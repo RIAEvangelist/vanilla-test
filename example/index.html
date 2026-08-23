@@ -3,20 +3,20 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Complete, copy-ready vanilla-test examples for JavaScript in Node and browsers plus Rust in Cargo and browser WebAssembly.">
+    <meta name="description" content="Complete, copy-ready JavaScript vanilla-test examples for Node.js, Chrome, async work, type checks, and coverage.">
     <meta name="color-scheme" content="dark">
-    <meta property="og:title" content="Examples · vanilla-test">
-    <meta property="og:description" content="Run live JavaScript and Rust browser suites, then copy complete examples for Node.js, Chrome, Cargo, WebAssembly, and CLI workflows.">
+    <meta property="og:title" content="JavaScript examples · vanilla-test">
+    <meta property="og:description" content="Run a live JavaScript browser suite, then copy complete examples for Node.js, Chrome, async work, type checks, and CLI workflows.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://riaevangelist.github.io/vanilla-test/example/">
     <meta property="og:image" content="https://riaevangelist.github.io/vanilla-test/assets/og.png">
     <meta property="og:image:alt" content="vanilla-test — native JavaScript testing for Node.js and browsers">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Examples · vanilla-test">
-    <meta name="twitter:description" content="Run live JavaScript and Rust browser suites, then copy complete examples for Node.js, Chrome, Cargo, WebAssembly, and CLI workflows.">
+    <meta name="twitter:title" content="JavaScript examples · vanilla-test">
+    <meta name="twitter:description" content="Run a live JavaScript browser suite, then copy complete examples for Node.js, Chrome, async work, type checks, and CLI workflows.">
     <meta name="twitter:image" content="https://riaevangelist.github.io/vanilla-test/assets/og.png">
     <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/example/">
-    <title>Examples · vanilla-test</title>
+    <title>JavaScript examples · vanilla-test</title>
     <script type="importmap">
     {
         "imports": {
@@ -53,9 +53,13 @@
 
     <main id="main-content">
         <header class="site-shell hero--single">
-            <p class="eyebrow">Examples</p>
+            <nav class="language-switcher" aria-label="Example language">
+                <a href="./" aria-current="page">JavaScript</a>
+                <a href="../rust/example/">Rust</a>
+            </nav>
+            <p class="eyebrow">JavaScript examples</p>
             <h1>Complete files you can run.</h1>
-            <p class="lede">Choose the live JavaScript or Rust browser path, then copy full examples for assertions, async work, type checks, host adapters, Cargo, coverage, and package scripts.</p>
+            <p class="lede">Run the live browser path, then copy full JavaScript examples for assertions, async work, type checks, Node and Chrome adapters, coverage, and package scripts.</p>
             <div class="actions">
                 <a class="button" href="../playground/">Edit code in the playground</a>
                 <a class="button button--secondary" href="../guide/">Follow the guided setup</a>
@@ -93,28 +97,6 @@
                             <h3>Check the console or DevTools.</h3>
                             <p>The visible result is a summary. Open DevTools to see every expectation, assertion error, pass/fail decision, and the final report.</p>
                             <a class="card__link" href="https://github.com/RIAEvangelist/vanilla-test/blob/main/example/basic.js">Read basic.js on GitHub →</a>
-                        </aside>
-                    </div>
-                </section>
-
-                <section id="rust-browser-example">
-                    <div class="example-grid">
-                        <div>
-                            <p class="eyebrow">Rust · native + browser</p>
-                            <h2>Run the deployable Rust browser example.</h2>
-                            <p>The live page shows and logs real browser/site-delivery checks plus the aggregate result from running the same dependency-free Rust <code>#[test]</code> inventory through the generated <code>wasm32-unknown-unknown</code> libtest harness. It also includes a basic copy-ready Rust suite.</p>
-                            <div class="code-block"><pre><code>cargo test
-cargo vanilla-test --browser
-cargo vanilla-test --browser --page tests/browser.html</code></pre></div>
-                            <div class="actions">
-                                <a class="button" href="../rust/browser/">Run the Rust browser example</a>
-                                <a class="button button--secondary" href="../rust/">Read the Rust guide</a>
-                            </div>
-                        </div>
-                        <aside class="card">
-                            <span class="card__label">Honest output boundary</span>
-                            <h3>Visible browser checks; native Rust detail.</h3>
-                            <p>DevTools mirrors every host check and the aggregate Rust status. Use <code>cargo test</code> for individual Rust names and assertion diagnostics because the bare target has no stdout host.</p>
                         </aside>
                     </div>
                 </section>
@@ -372,7 +354,6 @@ npm run coverage:chrome -- --chrome-path "C:\Program Files\Google\Chrome\Applica
                 <strong>Examples</strong>
                 <ul>
                     <li><a href="#live-example">Live browser run</a></li>
-                    <li><a href="#rust-browser-example">Rust browser WASM</a></li>
                     <li><a href="#basic">Basic assertions</a></li>
                     <li><a href="#async">Async assertion</a></li>
                     <li><a href="#failure">Intentional failure</a></li>

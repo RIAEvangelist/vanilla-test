@@ -19,24 +19,24 @@
     <link rel="stylesheet" href="../assets/site.css">
     <title>Testing strategy · vanilla-test</title>
 </head>
-<body data-status-url="../data/status.json">
+<body data-status-url="../data/status.json" data-language-scope>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
         <div class="site-shell site-header__inner">
             <a class="brand" href="../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a>
             <nav class="site-nav" aria-label="Primary navigation">
                 <ul>
-                    <li><a href="../">Overview</a></li>
+                    <li><a href="../" data-language-href-rust="../#rust-overview">Overview</a></li>
                     <li><a href="../javascript/">JavaScript</a></li>
                     <li><a href="../rust/">Rust</a></li>
-                    <li><a href="../guide/">Guide</a></li>
-                    <li><a href="../example/">Examples</a></li>
-                    <li><a href="../api/">API</a></li>
+                    <li><a href="../guide/" data-language-href-rust="../rust/guide/">Guide</a></li>
+                    <li><a href="../example/" data-language-href-rust="../rust/example/">Examples</a></li>
+                    <li><a href="../api/" data-language-href-rust="../rust/api/">API</a></li>
                     <li><a href="../playground/">Playground</a></li>
-                    <li><a href="../cli/">CLI</a></li>
-                    <li><a href="../testing/" aria-current="page">Testing</a></li>
-                    <li><a href="../benchmark/">Benchmarks</a></li>
-                    <li><a href="../coverage/">Coverage</a></li>
+                    <li><a href="../cli/" data-language-href-rust="../cli/#rust-browser-builder">CLI</a></li>
+                    <li><a href="../testing/" data-language-href-rust="../testing/#rust-tests" aria-current="page">Testing</a></li>
+                    <li><a href="../benchmark/" data-language-href-rust="../benchmark/#rust-benchmark-heading">Benchmarks</a></li>
+                    <li><a href="../coverage/" data-language-href-rust="../rust/coverage/">Coverage</a></li>
                 </ul>
             </nav>
         </div>
@@ -44,6 +44,10 @@
 
     <main id="main-content">
         <header class="site-shell hero--single">
+            <div class="language-switcher" data-language-switcher role="group" aria-label="Testing language">
+                <button type="button" data-language-option="javascript" aria-pressed="true">JavaScript</button>
+                <button type="button" data-language-option="rust" aria-pressed="false">Rust</button>
+            </div>
             <p class="eyebrow">Testing strategy</p>
             <h1>Different suites prove different claims.</h1>
             <p class="lede">JavaScript executes one shared inventory in Node and Chrome. Rust executes one shared inventory natively and as browser WebAssembly. Package and host-specific gates remain separate so each failure identifies one boundary.</p>
@@ -51,7 +55,7 @@
 
         <div class="site-shell page-layout">
             <article class="prose">
-                <section>
+                <section data-language-content="javascript">
                     <div class="status-band__header">
                         <h2>Latest published result</h2>
                         <p class="status-provenance"><span data-status-state="loading" aria-live="polite">Loading verified status…</span> · <span data-status-generated>latest successful main build</span> · <a data-status-commit href="https://github.com/RIAEvangelist/vanilla-test/commits/main">main</a></p>
@@ -80,7 +84,7 @@
                     </div>
                 </section>
 
-                <section>
+                <section data-language-content="javascript">
                     <h2>Suite topology</h2>
                     <p>The shared inventory contains 45 unique, narrowly scoped cases: 15 Unit, 10 Functional, 11 Integration, and 9 Regression. That inventory is executed unchanged in both Node and Chrome.</p>
                     <div class="table-wrap">
@@ -100,7 +104,7 @@
                     </div>
                 </section>
 
-                <section>
+                <section data-language-content="javascript">
                     <h2>Run tests locally</h2>
                     <div class="code-block"><pre><code>npm ci
 npm test</code></pre></div>
@@ -120,7 +124,7 @@ npm run coverage:chrome</code></pre></div>
                     <p>Chrome coverage requires Google Chrome Stable. The CLI intentionally does not substitute Chromium, Edge, Firefox, or another browser.</p>
                 </section>
 
-                <section>
+                <section data-language-content="javascript">
                     <h2>What the four shared sets check</h2>
                     <div class="grid grid--two">
                         <article class="card">
@@ -150,7 +154,7 @@ npm run coverage:chrome</code></pre></div>
                     </div>
                 </section>
 
-                <section>
+                <section data-language-content="javascript">
                     <h2>Interpret the live browser page correctly</h2>
                     <p>The deployed verification page executes the current deployed <code>test/CI.js</code> in your browser. It proves that browser run only. The published status above records the corresponding Node and Chrome CI executions and includes commit and timestamp provenance.</p>
                     <ul>
@@ -160,7 +164,7 @@ npm run coverage:chrome</code></pre></div>
                     </ul>
                 </section>
 
-                <section id="rust-tests">
+                <section id="rust-tests" data-language-content="rust" hidden>
                     <h2>Rust native + browser topology</h2>
                     <p>Rust's six focused unit tests live once in <code>src/lib.rs</code>. Native Cargo runs them with full names and diagnostics; the browser deploy runs declarative site checks and its WebAssembly delivery contract, compiles that exact libtest harness to <code>wasm32-unknown-unknown</code>, and calls its safe exported <code>main()</code> once in real Chrome.</p>
                     <div class="table-wrap">
@@ -187,7 +191,7 @@ cargo package</code></pre></div>
                     </div>
                 </section>
 
-                <section>
+                <section data-language-content="javascript">
                     <h2>Benchmark the complete native pipeline</h2>
                     <p>The benchmark is a separate, auditable performance workload—not an inflated correctness-test count. It executes 1,000,000 uniquely named real cases as 1,000 bounded suites of 1,000 in independent Node and real-Chrome lanes, then includes native V8 coverage, validation, JSON, LCOV and standalone HTML report generation, and teardown in the cold-wall result.</p>
                     <div class="code-block"><pre><code>npm ci --prefix benchmark
@@ -199,7 +203,7 @@ npm run benchmark:smoke</code></pre></div>
                     <div class="actions"><a class="button" href="../benchmark/">Open benchmarks and machine specs</a><a class="button button--secondary" href="https://github.com/RIAEvangelist/vanilla-test/tree/main/benchmark">Inspect the complete harness</a></div>
                 </section>
 
-                <section>
+                <section data-language-content="javascript">
                     <h2>Add the right kind of test</h2>
                     <div class="table-wrap">
                         <table>
@@ -218,7 +222,7 @@ npm run benchmark:smoke</code></pre></div>
                 </section>
             </article>
 
-            <aside class="page-aside" aria-label="Testing principles">
+            <aside class="page-aside" aria-label="JavaScript testing principles" data-language-content="javascript">
                 <strong>Testing principles</strong>
                 <ul>
                     <li>Same source, real hosts</li>
@@ -230,6 +234,18 @@ npm run benchmark:smoke</code></pre></div>
                 </ul>
                 <p>Next: inspect the <a href="../coverage/">coverage scope and raw reports</a>.</p>
             </aside>
+            <aside class="page-aside" aria-label="Rust testing principles" data-language-content="rust" hidden>
+                <strong>Rust testing principles</strong>
+                <ul>
+                    <li>One unit-test inventory</li>
+                    <li>Native Cargo diagnostics</li>
+                    <li>Real-browser WASM execution</li>
+                    <li>Site checks beside Rust tests</li>
+                    <li>LLVM native source coverage</li>
+                    <li>Package allowlist verified</li>
+                </ul>
+                <p>Next: inspect <a href="../rust/coverage/">Rust coverage</a>.</p>
+            </aside>
         </div>
     </main>
 
@@ -240,8 +256,8 @@ npm run benchmark:smoke</code></pre></div>
                 <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/MIGRATION.md">Migration</a>
                 <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/CHANGELOG.md">Changelog</a>
                 <a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a>
-                <a href="https://www.npmjs.com/package/vanilla-test">npm</a>
-                <a href="https://crates.io/crates/vanilla-test">crates.io</a>
+                <a href="https://www.npmjs.com/package/vanilla-test" data-language-content="javascript">npm</a>
+                <a href="https://crates.io/crates/vanilla-test" data-language-content="rust" hidden>crates.io</a>
                 <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence">License</a>
             </nav>
         </div>

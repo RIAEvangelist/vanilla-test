@@ -56,15 +56,51 @@ jobs:
 
       - name: Install Rust 1.85
         run: |
-          rustup toolchain install 1.85.0 --profile minimal --component rustfmt --target wasm32-unknown-unknown
+          rustup toolchain install 1.85.0 --profile minimal --component rustfmt --component llvm-tools-preview --target wasm32-unknown-unknown
           rustc --version
           cargo --version
 
       - name: Check formatting
         run: cargo fmt --check
 
-      - name: Run tests
-        run: cargo test
+      - name: Run native tests and collect Rust source coverage
+        shell: bash
+        env:
+          CARGO_TARGET_DIR: target/rust-coverage-build
+          RUSTFLAGS: -D warnings -C instrument-coverage
+          LLVM_PROFILE_FILE: target/rust-coverage-raw/%p-%m.profraw
+        run: |
+          set -euo pipefail
+          mkdir -p target/rust-coverage-raw rust-coverage/html
+          cargo test --tests
+
+          shopt -s nullglob
+          objects=()
+          for binary in \
+            "$CARGO_TARGET_DIR"/debug/deps/vanilla_test-* \
+            "$CARGO_TARGET_DIR"/debug/deps/cargo_vanilla_test-*; do
+            [[ -f "$binary" && -x "$binary" ]] || continue
+            objects+=(--object "$binary")
+          done
+          ((${#objects[@]} > 0))
+
+          profiles=(target/rust-coverage-raw/*.profraw)
+          ((${#profiles[@]} > 0))
+
+          host="$(rustc --version --verbose | sed -n 's/^host: //p')"
+          tools="$(rustc --print sysroot)/lib/rustlib/$host/bin"
+          profdata=target/rust-coverage-raw/coverage.profdata
+          ignore='(/rustc/|/\.cargo/registry/)'
+
+          "$tools/llvm-profdata" merge -sparse "${profiles[@]}" -o "$profdata"
+          "$tools/llvm-cov" show "${objects[@]}" --instr-profile="$profdata" --ignore-filename-regex="$ignore" --format=html --output-dir=rust-coverage/html --show-instantiations --show-line-counts-or-regions --show-branch-summary=false
+          test -f rust-coverage/html/index.html
+          ! grep --ignore-case --quiet 'Branch Coverage' rust-coverage/html/index.html
+          "$tools/llvm-cov" export "${objects[@]}" --instr-profile="$profdata" --ignore-filename-regex="$ignore" --summary-only > rust-coverage/coverage-summary.json
+          "$tools/llvm-cov" export "${objects[@]}" --instr-profile="$profdata" --ignore-filename-regex="$ignore" --format=lcov > rust-coverage/lcov.info
+
+      - name: Run README doctest
+        run: cargo test --doc
 
       - name: Build the same Rust tests for browsers
         run: cargo run --bin cargo-vanilla-test -- --browser --out-dir rust-browser
@@ -107,6 +143,14 @@ jobs:
         with:
           name: rust-browser-tests
           path: rust-browser/vanilla-test-tests.wasm
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Rust coverage
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: rust-coverage
+          path: rust-coverage/
           if-no-files-found: error
           retention-days: 14
 
@@ -336,6 +380,12 @@ jobs:
           name: rust-browser-tests
           path: rust-browser
 
+      - name: Download Rust coverage
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: rust-coverage
+          path: rust-coverage
+
       - name: Build quality status data and badges
         shell: bash
         run: |
@@ -353,6 +403,10 @@ jobs:
             _site/guide \
             _site/javascript \
             _site/rust/browser \
+            _site/rust/api \
+            _site/rust/example \
+            _site/rust/guide \
+            _site/rust/coverage \
             _site/api \
             _site/testing \
             _site/benchmark/runners \
@@ -364,7 +418,7 @@ jobs:
             _site/assets \
             _site/data \
             _site/badges \
-            _site/reports \
+            _site/reports/rust \
             _site/node_modules/ansi-colors-es6 \
             _site/node_modules/strong-type
 
@@ -372,6 +426,10 @@ jobs:
           cp javascript/index.html _site/javascript/
           cp rust/index.html _site/rust/
           cp rust/browser/index.html rust/browser/browser.js rust-browser/vanilla-test-tests.wasm _site/rust/browser/
+          cp rust/api/index.html _site/rust/api/
+          cp rust/example/index.html _site/rust/example/
+          cp rust/guide/index.html _site/rust/guide/
+          cp rust/coverage/index.html _site/rust/coverage/
           cp guide/index.html _site/guide/
           cp api/index.html _site/api/
           cp testing/index.html _site/testing/
@@ -392,6 +450,7 @@ jobs:
           cp node_modules/strong-type/index.js _site/node_modules/strong-type/
           cp --recursive coverage/node _site/reports/node
           cp --recursive coverage/chrome _site/reports/chrome
+          cp --recursive rust-coverage/. _site/reports/rust/
 
           test -f _site/index.html
           test -f _site/javascript/index.html
@@ -399,6 +458,10 @@ jobs:
           test -f _site/rust/browser/index.html
           test -f _site/rust/browser/browser.js
           test -f _site/rust/browser/vanilla-test-tests.wasm
+          test -f _site/rust/api/index.html
+          test -f _site/rust/example/index.html
+          test -f _site/rust/guide/index.html
+          test -f _site/rust/coverage/index.html
           test -f _site/guide/index.html
           test -f _site/api/index.html
           test -f _site/testing/index.html
@@ -432,6 +495,9 @@ jobs:
           test -f _site/reports/node/test-results.json
           test -f _site/reports/chrome/index.html
           test -f _site/reports/chrome/test-results.json
+          test -f _site/reports/rust/coverage-summary.json
+          test -f _site/reports/rust/html/index.html
+          test -f _site/reports/rust/lcov.info
           test -f _site/node_modules/ansi-colors-es6/index.js
           test -f _site/node_modules/strong-type/index.js
 

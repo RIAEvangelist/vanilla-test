@@ -461,7 +461,7 @@ test('Node coverage parent watchdog terminates a synchronous entry', async (cont
 });
 
 test('README and Pages documentation cover the public API, CLI, config, reports, benchmarks, playground, and console cues', async () => {
-    const [readme, javascriptReadme, rustReadme, home, javascript, rust, rustBrowser, rustBrowserScript, rustBrowserRunner, guide, api, cli, coverage, testing, benchmark, benchmarkScript, rustBenchmarkSource, releaseWorkflow, example, playground, playgroundScript, siteCss, browserVerification, harness] = await Promise.all([
+    const [readme, javascriptReadme, rustReadme, home, javascript, rust, rustBrowser, rustApi, rustGuide, rustExample, rustCoverage, rustBrowserScript, rustBrowserRunner, guide, api, cli, coverage, testing, benchmark, benchmarkScript, rustBenchmarkSource, releaseWorkflow, ciWorkflow, example, playground, playgroundScript, siteCss, siteScript, browserVerification, harness] = await Promise.all([
         fs.readFile(path.join(projectRoot, 'readme.md'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'JAVASCRIPT.md'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'RUST.md'), 'utf8'),
@@ -469,6 +469,10 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         fs.readFile(path.join(projectRoot, 'javascript', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'rust', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'rust', 'browser', 'index.html'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'rust', 'api', 'index.html'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'rust', 'guide', 'index.html'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'rust', 'example', 'index.html'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'rust', 'coverage', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'rust', 'browser', 'browser.js'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'rust', 'browser', 'runner.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'guide', 'index.html'), 'utf8'),
@@ -480,22 +484,28 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         fs.readFile(path.join(projectRoot, 'benchmark', 'site.js'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'data', 'rust-benchmark.json'), 'utf8'),
         fs.readFile(path.join(projectRoot, '.github', 'workflows', 'release.yml'), 'utf8'),
+        fs.readFile(path.join(projectRoot, '.github', 'workflows', 'ci.yml'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'example', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'playground', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'playground', 'playground.js'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'assets', 'site.css'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'assets', 'site.js'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'test', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'lib', 'coverage', 'harness.js'), 'utf8')
     ]);
     const apiDocumentation = `${javascriptReadme}\n${api}`;
     const cliDocumentation = `${javascriptReadme}\n${cli}`;
-    const site = `${home}\n${javascript}\n${rust}\n${rustBrowser}\n${guide}\n${example}\n${api}\n${playground}\n${cli}\n${testing}\n${benchmark}\n${coverage}`;
+    const site = `${home}\n${javascript}\n${rust}\n${rustBrowser}\n${rustApi}\n${rustGuide}\n${rustExample}\n${rustCoverage}\n${guide}\n${example}\n${api}\n${playground}\n${cli}\n${testing}\n${benchmark}\n${coverage}`;
     const rustBenchmark = JSON.parse(rustBenchmarkSource);
     const navigationPages = [
         { page: home, current: 'Overview', prefix: './' },
         { page: javascript, current: 'JavaScript' },
-        { page: rust, current: 'Rust' },
-        { page: rustBrowser, current: 'Rust', prefix: '../../' },
+        { page: rust, current: 'Rust', language: 'rust' },
+        { page: rustBrowser, current: 'Rust', prefix: '../../', language: 'rust' },
+        { page: rustGuide, current: 'Guide', prefix: '../../', language: 'rust' },
+        { page: rustExample, current: 'Examples', prefix: '../../', language: 'rust' },
+        { page: rustApi, current: 'API', prefix: '../../', language: 'rust' },
+        { page: rustCoverage, current: 'Coverage', prefix: '../../', language: 'rust' },
         { page: guide, current: 'Guide' },
         { page: example, current: 'Examples' },
         { page: api, current: 'API' },
@@ -519,17 +529,29 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         ['benchmark/', 'Benchmarks'],
         ['coverage/', 'Coverage']
     ];
+    const rustRouteOverrides = new Map([
+        ['Overview', '#rust-overview'],
+        ['Guide', 'rust/guide/'],
+        ['Examples', 'rust/example/'],
+        ['API', 'rust/api/'],
+        ['CLI', 'cli/#rust-browser-builder'],
+        ['Testing', 'testing/#rust-tests'],
+        ['Benchmarks', 'benchmark/#rust-benchmark-heading'],
+        ['Coverage', 'rust/coverage/']
+    ]);
+    const rustNavigationRoutes = navigationRoutes.map(([route, label]) => [rustRouteOverrides.get(label) ?? route, label]);
 
-    for (const { page, current, prefix = '../' } of navigationPages) {
+    for (const { page, current, prefix = '../', language = 'javascript' } of navigationPages) {
         const navigation = page.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)?.[0];
         assert.ok(navigation, 'A documentation page is missing primary navigation.');
-        const actual = [...navigation.matchAll(/<a href="([^"]+)"( aria-current="page")?>([^<]+)<\/a>/g)]
+        const actual = [...navigation.matchAll(/<a\b([^>]*)>([^<]+)<\/a>/g)]
             .map((match) => ({
-                href: match[1],
-                label: match[3],
-                current: Boolean(match[2])
+                href: match[1].match(/\bhref="([^"]+)"/)?.[1],
+                label: match[2],
+                current: /\baria-current="page"/.test(match[1])
             }));
-        const expected = navigationRoutes.map(([route, label]) => ({
+        const routes = language === 'rust' ? rustNavigationRoutes : navigationRoutes;
+        const expected = routes.map(([route, label]) => ({
             href: `${prefix}${route}`,
             label,
             current: label === current
@@ -620,12 +642,73 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(rustReadme, /cargo vanilla-test --browser/);
     assert.match(rustReadme, /--page tests\/browser\.html/);
     assert.match(rustReadme, /cargo bench --bench lifecycle/);
+    for (const route of ['rust/guide/', 'rust/example/', 'rust/api/', 'rust/coverage/']) {
+        assert.ok(rustReadme.includes(route), `Rust README is missing ${route}.`);
+    }
+    const languagePagePairs = [
+        { name: 'API', javascript: api, rust: rustApi, rustRoute: '../rust/api/' },
+        { name: 'Guide', javascript: guide, rust: rustGuide, rustRoute: '../rust/guide/' },
+        { name: 'Example', javascript: example, rust: rustExample, rustRoute: '../rust/example/' },
+        { name: 'Coverage', javascript: coverage, rust: rustCoverage, rustRoute: '../rust/coverage/' }
+    ];
+    for (const pair of languagePagePairs) {
+        assert.match(pair.javascript, /class="language-switcher"/);
+        assert.match(pair.javascript, /<a href="\.\/" aria-current="page">JavaScript<\/a>/);
+        assert.ok(pair.javascript.includes(`href="${pair.rustRoute}">Rust</a>`), `${pair.name} JavaScript page does not link its Rust page.`);
+        assert.match(pair.rust, /class="language-switcher"/);
+        assert.match(pair.rust, /<a href="\.\.\/\.\.\/(?:api|guide|example|coverage)\/">JavaScript<\/a>/);
+        assert.match(pair.rust, /<a href="\.\/" aria-current="page">Rust<\/a>/);
+    }
+    for (const mixedPage of [home, cli, testing, benchmark]) {
+        assert.match(mixedPage, /<body[^>]*data-language-scope/);
+        assert.match(mixedPage, /data-language-switcher/);
+        assert.match(mixedPage, /data-language-switcher role="group"/);
+        assert.match(mixedPage, /data-language-option="javascript" aria-pressed="true"/);
+        assert.match(mixedPage, /data-language-option="rust" aria-pressed="false"/);
+        assert.match(mixedPage, /data-language-content="javascript"/);
+        assert.match(mixedPage, /data-language-content="rust"[^>]* hidden/);
+        assert.equal([...mixedPage.matchAll(/data-language-href-rust=/g)].length, 8);
+        assert.match(mixedPage, /href="https:\/\/www\.npmjs\.com\/package\/vanilla-test" data-language-content="javascript"/);
+        assert.match(mixedPage, /href="https:\/\/crates\.io\/crates\/vanilla-test" data-language-content="rust" hidden/);
+    }
+    assert.match(siteScript, /function enableLanguageSwitchers\(\)/);
+    assert.match(siteScript, /element\.hidden = element\.dataset\.languageContent !== language/);
+    assert.match(siteScript, /link\.setAttribute\('href', link\.getAttribute\(`data-language-href-\$\{language\}`\) \?\? javascriptHref\)/);
+    assert.match(siteScript, /return id \? document\.getElementById\(id\) : null/);
+    assert.match(siteScript, /addEventListener\('hashchange', selectHashLanguage\)/);
+    assert.match(siteScript, /requestAnimationFrame\(\(\) => target\.scrollIntoView\(\)\)/);
+    assert.match(siteScript, /history\.replaceState\(null, '', `\$\{location\.pathname\}\$\{location\.search\}`\)/);
+    assert.doesNotMatch(siteScript, /localStorage|sessionStorage/);
+    assert.match(siteCss, /\[hidden\][\s\S]*display: none !important/);
+    for (const rustApiContract of ['VanillaTest::new()', 'TestResult', 'TestError', 'SuiteAlreadyReported', 'ActiveTestNotDone']) {
+        assert.ok(rustApi.includes(rustApiContract), `Rust API reference is missing ${rustApiContract}.`);
+    }
+    assert.match(rustGuide, /cargo vanilla-test --browser --page tests\/browser\.html/);
+    assert.match(rustExample, /Complete custom site-test page/);
+    assert.match(rustExample, /data-rust-browser-site-check/);
+    for (const metric of ['regions', 'lines', 'functions']) {
+        assert.match(rustCoverage, new RegExp(`data-rust-coverage-metric="${metric}\\.percent"`));
+    }
+    assert.doesNotMatch(rustCoverage, /branch/i);
+    assert.match(siteScript, /for \(const name of \['regions', 'lines', 'functions'\]\)/);
+    assert.match(ciWorkflow, /--component llvm-tools-preview/);
+    assert.match(ciWorkflow, /-C instrument-coverage/);
+    assert.match(ciWorkflow, /cargo test --tests/);
+    assert.match(ciWorkflow, /cargo test --doc/);
+    assert.match(ciWorkflow, /llvm-profdata/);
+    assert.match(ciWorkflow, /llvm-cov/);
+    assert.match(ciWorkflow, /--show-branch-summary=false/);
+    assert.match(ciWorkflow, /! grep --ignore-case --quiet 'Branch Coverage' rust-coverage\/html\/index\.html/);
+    assert.match(ciWorkflow, /name: rust-coverage/);
+    assert.match(ciWorkflow, /_site\/rust\/coverage/);
+    assert.match(ciWorkflow, /_site\/reports\/rust\/html\/index\.html/);
+    assert.doesNotMatch(ciWorkflow, /cargo llvm-cov/);
     assert.match(cli, /Rust browser builder/);
     assert.match(cli, /--page &lt;path&gt;/);
     assert.match(rustBrowser, /same dependency-free Rust unit-test inventory/i);
     assert.match(rustBrowser, /A basic Rust suite/);
     assert.match(rustBrowser, /data-rust-browser-site-check/);
-    assert.match(example, /id="rust-browser-example"/);
+    assert.match(rustExample, /id="browser"/);
     for (const template of [rustBrowser, rustBrowserRunner]) {
         assert.match(template, /data-rust-browser-result/);
         assert.match(template, /data-rust-browser-score/);

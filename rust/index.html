@@ -16,17 +16,17 @@
             <a class="brand" href="../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a>
             <nav class="site-nav" aria-label="Primary navigation">
                 <ul>
-                    <li><a href="../">Overview</a></li>
+                    <li><a href="../#rust-overview">Overview</a></li>
                     <li><a href="../javascript/">JavaScript</a></li>
                     <li><a href="../rust/" aria-current="page">Rust</a></li>
-                    <li><a href="../guide/">Guide</a></li>
-                    <li><a href="../example/">Examples</a></li>
-                    <li><a href="../api/">API</a></li>
+                    <li><a href="../rust/guide/">Guide</a></li>
+                    <li><a href="../rust/example/">Examples</a></li>
+                    <li><a href="../rust/api/">API</a></li>
                     <li><a href="../playground/">Playground</a></li>
-                    <li><a href="../cli/">CLI</a></li>
-                    <li><a href="../testing/">Testing</a></li>
-                    <li><a href="../benchmark/">Benchmarks</a></li>
-                    <li><a href="../coverage/">Coverage</a></li>
+                    <li><a href="../cli/#rust-browser-builder">CLI</a></li>
+                    <li><a href="../testing/#rust-tests">Testing</a></li>
+                    <li><a href="../benchmark/#rust-benchmark-heading">Benchmarks</a></li>
+                    <li><a href="../rust/coverage/">Coverage</a></li>
                 </ul>
             </nav>
         </div>
@@ -45,7 +45,7 @@
             </ul>
             <div class="actions">
                 <a class="button" href="./browser/">Run the browser suite</a>
-                <a class="button button--secondary" href="https://docs.rs/vanilla-test">Open API docs</a>
+                <a class="button button--secondary" href="./api/">Open the Rust API</a>
                 <a class="button button--secondary" href="https://crates.io/crates/vanilla-test">View crates.io</a>
             </div>
         </header>
@@ -78,10 +78,12 @@ cargo vanilla-test --browser</code></pre></div>
                     <p>One active test, exact unique descriptions, first decision wins, undecided completion fails, and reporting seals the suite. Rust uses ordinary results and its type system instead of copying JavaScript-only runtime behavior.</p>
                 </div>
                 <div class="grid">
-                    <article class="card"><span class="card__label">API</span><h3>Read the crate README</h3><p>Install, lifecycle, result, typed errors, WASM target, and benchmark commands.</p><a class="card__link" href="https://github.com/RIAEvangelist/vanilla-test/blob/main/RUST.md">Open Rust README →</a></article>
-                    <article class="card"><span class="card__label">Reference</span><h3>Generated Rust docs</h3><p>Browse the public types and method documentation for the published crate.</p><a class="card__link" href="https://docs.rs/vanilla-test">Open docs.rs →</a></article>
-                    <article class="card"><span class="card__label">Evidence</span><h3>Native and browser gates</h3><p>CI tests the native library and browser-build CLI, then uses that CLI to run the same library suite as WebAssembly in Chrome.</p><a class="card__link" href="../testing/">Review testing →</a></article>
-                    <article class="card"><span class="card__label">Performance</span><h3>Dependency-free benchmark</h3><p>Reproduce the optimized lifecycle benchmark with Cargo and review the separate language lanes.</p><a class="card__link" href="../benchmark/">Review benchmarks →</a></article>
+                    <article class="card"><span class="card__label">Start</span><h3>Rust guide</h3><p>Install, run native tests, build browser WebAssembly, add site checks, and deploy the output.</p><a class="card__link" href="./guide/">Open the Rust guide →</a></article>
+                    <article class="card"><span class="card__label">Copy</span><h3>Rust examples</h3><p>Complete native suites, typed-error handling, browser commands, and a custom test page.</p><a class="card__link" href="./example/">Open Rust examples →</a></article>
+                    <article class="card"><span class="card__label">API</span><h3>Rust API reference</h3><p>Public types, methods, result fields, lifecycle errors, and a complete program.</p><a class="card__link" href="./api/">Open the Rust API →</a></article>
+                    <article class="card"><span class="card__label">Coverage</span><h3>LLVM source coverage</h3><p>Review native region, executable-line, and function evidence without conflating browser compatibility.</p><a class="card__link" href="./coverage/">Open Rust coverage →</a></article>
+                    <article class="card"><span class="card__label">Reference</span><h3>Generated crate docs</h3><p>Browse the public types and method documentation for the published crate.</p><a class="card__link" href="https://docs.rs/vanilla-test">Open docs.rs →</a></article>
+                    <article class="card"><span class="card__label">Evidence</span><h3>Native and browser gates</h3><p>CI tests the native library and browser-build CLI, then runs the same library suite as WebAssembly in Chrome.</p><a class="card__link" href="../testing/#rust-tests">Review Rust testing →</a></article>
                 </div>
             </div>
         </section>

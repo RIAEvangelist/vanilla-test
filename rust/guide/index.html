@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A concise Rust guide to native vanilla-test suites and the same tests compiled into deployable browser WebAssembly.">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/rust/guide/">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <title>Rust guide · vanilla-test</title>
+</head>
+<body data-status-url="../../data/status.json">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header"><div class="site-shell site-header__inner"><a class="brand" href="../../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a><nav class="site-nav" aria-label="Primary navigation"><ul>
+        <li><a href="../../#rust-overview">Overview</a></li><li><a href="../../javascript/">JavaScript</a></li><li><a href="../../rust/">Rust</a></li><li><a href="../../rust/guide/" aria-current="page">Guide</a></li><li><a href="../../rust/example/">Examples</a></li><li><a href="../../rust/api/">API</a></li><li><a href="../../playground/">Playground</a></li><li><a href="../../cli/#rust-browser-builder">CLI</a></li><li><a href="../../testing/#rust-tests">Testing</a></li><li><a href="../../benchmark/#rust-benchmark-heading">Benchmarks</a></li><li><a href="../../rust/coverage/">Coverage</a></li>
+    </ul></nav></div></header>
+
+    <main id="main-content">
+        <header class="site-shell hero--single">
+            <nav class="language-switcher" aria-label="Guide language"><a href="../../guide/">JavaScript</a><a href="./" aria-current="page">Rust</a></nav>
+            <p class="eyebrow">Rust guide</p>
+            <h1>From Cargo test to browser WebAssembly.</h1>
+            <p class="lede">Write one ordinary Rust unit-test inventory, run it natively with full diagnostics, then compile that same inventory into a deployable browser harness.</p>
+            <div class="actions"><a class="button" href="../example/">Browse complete examples</a><a class="button button--secondary" href="../api/">Open the Rust API</a></div>
+        </header>
+
+        <div class="site-shell page-layout">
+            <article class="prose">
+                <section id="install"><h2>1. Install</h2><p>Use Rust 1.85 or newer and add the zero-dependency crate:</p><div class="code-block"><pre><code>cargo add vanilla-test</code></pre></div><div class="callout"><strong>Check the terminal.</strong><p>A successful Cargo command exits with status <code>0</code> and records the crate in <code>Cargo.toml</code>.</p></div></section>
+
+                <section id="suite"><h2>2. Write the native suite</h2><p>Put the lifecycle inside an ordinary Rust <code>#[test]</code>. Use the final report as the assertion message so failures retain the complete suite context.</p><div class="code-block"><pre><code>#[cfg(test)]
+mod tests {
+    use vanilla_test::VanillaTest;
+
+    #[test]
+    fn basic_suite() {
+        let mut test = VanillaTest::new();
+
+        test.expects("uppercase preserves the word").unwrap();
+        if "rust".to_uppercase() == "RUST" {
+            test.pass().unwrap();
+        } else {
+            test.fail().unwrap();
+        }
+        test.done().unwrap();
+
+        let result = test.report().unwrap();
+        assert!(result.ok, "{}", result.report);
+    }
+}</code></pre></div></section>
+
+                <section id="native"><h2>3. Run natively</h2><div class="code-block"><pre><code>cargo test</code></pre></div><p>Cargo remains the detailed diagnostic host: it prints each Rust test name, assertion failure, panic, and doctest result.</p></section>
+
+                <section id="browser"><h2>4. Build the browser test</h2><p>Install Rust's minimal WebAssembly target and the Cargo subcommand once, then build the current package's existing library-test inventory:</p><div class="code-block"><pre><code>rustup target add wasm32-unknown-unknown
+cargo install vanilla-test --version 2.1.0
+cargo vanilla-test --browser</code></pre></div><p>The output directory is <code>dist/vanilla-test/</code> and contains <code>index.html</code>, <code>browser.js</code>, and <code>vanilla-test-tests.wasm</code>. Serve the directory over HTTP with the WASM MIME type <code>application/wasm</code>.</p><div class="actions"><a class="button" href="../browser/">Run the deployed browser example</a></div></section>
+
+                <section id="site"><h2>5. Test a browser site beside Rust</h2><p>Start from the built-in runner, keep its result hooks and <code>./browser.js</code> module, then mark visible site text with a named declarative check:</p><div class="code-block"><pre><code>&lt;h1
+  data-rust-browser-site-check="dashboard heading is visible"
+  data-rust-browser-expected="Dashboard"
+&gt;Dashboard&lt;/h1&gt;</code></pre></div><div class="code-block"><pre><code>cargo vanilla-test --browser --page tests/browser.html</code></pre></div><p>The site checks run once, then the generated Rust harness runs once. A site failure is reported without suppressing the Rust harness; native <code>cargo test</code> retains individual Rust diagnostics.</p></section>
+
+                <section id="deploy"><h2>6. Deploy the static result</h2><p>Deploy the generated directory and any same-origin assets referenced by the custom page. The browser uses native <code>fetch</code> and <code>WebAssembly.instantiateStreaming</code>; there is no framework, generated glue, or runtime dependency.</p><div class="callout"><strong>Interpret the browser boundary honestly.</strong><p>The page names browser delivery checks and the aggregate Rust harness status. Bare <code>wasm32-unknown-unknown</code> has no stdout host, so use native Cargo when an individual Rust case fails.</p></div></section>
+            </article>
+
+            <aside class="page-aside" aria-label="Rust guide checklist"><strong>Six-step path</strong><ol><li><a href="#install">Install</a></li><li><a href="#suite">Write the suite</a></li><li><a href="#native">Run natively</a></li><li><a href="#browser">Build WASM</a></li><li><a href="#site">Test the site</a></li><li><a href="#deploy">Deploy</a></li></ol></aside>
+        </div>
+    </main>
+
+    <footer class="site-footer"><div class="site-shell site-footer__inner"><p>Rust · native Cargo + browser WebAssembly</p><nav aria-label="Project links"><a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/RUST.md">Rust README</a><a href="https://crates.io/crates/vanilla-test">crates.io</a><a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a></nav></div></footer>
+    <script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

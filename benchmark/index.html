@@ -15,24 +15,24 @@
     <link rel="stylesheet" href="../assets/site.css">
     <title>JavaScript and Rust benchmarks · vanilla-test</title>
 </head>
-<body data-status-url="../data/status.json">
+<body data-status-url="../data/status.json" data-language-scope>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
         <div class="site-shell site-header__inner">
             <a class="brand" href="../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a>
             <nav class="site-nav" aria-label="Primary navigation">
                 <ul>
-                    <li><a href="../">Overview</a></li>
+                    <li><a href="../" data-language-href-rust="../#rust-overview">Overview</a></li>
                     <li><a href="../javascript/">JavaScript</a></li>
                     <li><a href="../rust/">Rust</a></li>
-                    <li><a href="../guide/">Guide</a></li>
-                    <li><a href="../example/">Examples</a></li>
-                    <li><a href="../api/">API</a></li>
+                    <li><a href="../guide/" data-language-href-rust="../rust/guide/">Guide</a></li>
+                    <li><a href="../example/" data-language-href-rust="../rust/example/">Examples</a></li>
+                    <li><a href="../api/" data-language-href-rust="../rust/api/">API</a></li>
                     <li><a href="../playground/">Playground</a></li>
-                    <li><a href="../cli/">CLI</a></li>
-                    <li><a href="../testing/">Testing</a></li>
-                    <li><a href="../benchmark/" aria-current="page">Benchmarks</a></li>
-                    <li><a href="../coverage/">Coverage</a></li>
+                    <li><a href="../cli/" data-language-href-rust="../cli/#rust-browser-builder">CLI</a></li>
+                    <li><a href="../testing/" data-language-href-rust="../testing/#rust-tests">Testing</a></li>
+                    <li><a href="../benchmark/" data-language-href-rust="../benchmark/#rust-benchmark-heading" aria-current="page">Benchmarks</a></li>
+                    <li><a href="../coverage/" data-language-href-rust="../rust/coverage/">Coverage</a></li>
                 </ul>
             </nav>
         </div>
@@ -40,21 +40,30 @@
 
     <main id="main-content">
         <header class="site-shell hero--single">
+            <div class="language-switcher" data-language-switcher role="group" aria-label="Benchmark language">
+                <button type="button" data-language-option="javascript" aria-pressed="true">JavaScript</button>
+                <button type="button" data-language-option="rust" aria-pressed="false">Rust</button>
+            </div>
             <p class="eyebrow">Auditable performance evidence</p>
             <h1>Benchmarks stay inside their language lanes.</h1>
             <p class="lede">JavaScript measures core scaling plus one million cases through Node and real-Chrome pipelines. Rust measures its optimized native lifecycle with the standard-library-only harness. Each lane publishes its own boundary and provenance; unlike workloads are never collapsed into one leaderboard.</p>
-            <ul class="pill-row" aria-label="Benchmark protocol summary">
+            <ul class="pill-row" aria-label="JavaScript benchmark protocol summary" data-language-content="javascript">
                 <li class="pill">250–16,000 core cases</li>
                 <li class="pill">1,000,000 pipeline cases</li>
                 <li class="pill">1,000 × 1,000 suites</li>
                 <li class="pill">5 measured samples</li>
+            </ul>
+            <ul class="pill-row" aria-label="Rust benchmark protocol summary" data-language-content="rust" hidden>
                 <li class="pill">100,000 Rust cases</li>
+                <li class="pill">1 warmup</li>
+                <li class="pill">5 measured samples</li>
+                <li class="pill">0 dependencies</li>
             </ul>
         </header>
 
         <div class="site-shell page-layout">
             <article class="prose">
-                <section aria-labelledby="result-heading">
+                <section aria-labelledby="result-heading" data-language-content="javascript">
                     <div class="status-band__header">
                         <h2 id="result-heading">Published native-pipeline run</h2>
                         <p class="status-provenance" data-benchmark-state aria-live="polite">Loading signed-off benchmark data…</p>
@@ -62,7 +71,7 @@
                     <div class="benchmark-machine" data-benchmark-machine></div>
                 </section>
 
-                <section aria-labelledby="scaling-heading">
+                <section aria-labelledby="scaling-heading" data-language-content="javascript">
                     <div class="status-band__header">
                         <div><p class="eyebrow">Algorithm boundary</p><h2 id="scaling-heading">Core lifecycle scaling</h2></div>
                         <p class="status-provenance" data-scaling-state aria-live="polite">Loading signed-off scaling data…</p>
@@ -80,7 +89,7 @@
                     <p class="status-provenance" data-scaling-provenance>Waiting for scaling provenance…</p>
                 </section>
 
-                <section aria-labelledby="pipeline-chart-heading">
+                <section aria-labelledby="pipeline-chart-heading" data-language-content="javascript">
                     <div class="benchmark-heading"><div><p class="eyebrow">Complete host pipelines</p><h2 id="pipeline-chart-heading">One-million-case overview</h2></div><p>Independent zero-based axes</p></div>
                     <figure class="benchmark-chart">
                         <img src="../assets/benchmark-native-pipelines.svg" width="1200" height="660" alt="Bar charts of one-million-case cold-wall medians. Node compares vanilla-test, Mocha, and node:test; Chrome separately compares vanilla-test and Mocha. Each host uses an independent axis and lower is better.">
@@ -88,7 +97,7 @@
                     </figure>
                 </section>
 
-                <section aria-labelledby="node-heading">
+                <section aria-labelledby="node-heading" data-language-content="javascript">
                     <div class="benchmark-heading"><div><p class="eyebrow">Native Node only</p><h2 id="node-heading">Node pipeline</h2></div><p>Fresh worker + test child per sample</p></div>
                     <div class="table-wrap"><table class="benchmark-table">
                         <caption>One-million-case Node results; lower time is better within this lane only</caption>
@@ -97,7 +106,7 @@
                     </table></div>
                 </section>
 
-                <section aria-labelledby="browser-heading">
+                <section aria-labelledby="browser-heading" data-language-content="javascript">
                     <div class="benchmark-heading"><div><p class="eyebrow">Real browser only</p><h2 id="browser-heading">Google Chrome pipeline</h2></div><p>Fresh isolated Chrome profile per sample</p></div>
                     <div class="table-wrap"><table class="benchmark-table">
                         <caption>One-million-case Chrome results; lower time is better within this lane only</caption>
@@ -108,7 +117,7 @@
                     <div class="callout"><strong>No cross-runtime leaderboard.</strong><p>Node and Chrome have different startup and host costs. They are independent native lanes, never numbers in one ranking.</p></div>
                 </section>
 
-                <section aria-labelledby="rust-benchmark-heading">
+                <section aria-labelledby="rust-benchmark-heading" data-language-content="rust" hidden>
                     <div class="benchmark-heading"><div><p class="eyebrow">Optimized native Rust</p><h2 id="rust-benchmark-heading">Dependency-free lifecycle</h2></div><p>Rust 1.85 · five measured samples</p></div>
                     <p>The Rust harness performs one warmup, then records five raw samples while putting 100,000 uniquely named passing cases through suite construction, description formatting, <code>expects()</code>, <code>pass()</code>, and <code>done()</code>. The sealed report is built and validated after the timed lifecycle boundary.</p>
                     <div class="table-wrap"><table class="benchmark-table">
@@ -120,7 +129,7 @@
                     <p>This is a native Rust lifecycle result, not a ranking against the JavaScript end-to-end pipelines. <a href="../data/rust-benchmark.json">Download the Rust benchmark record.</a> <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/benches/lifecycle.rs">Inspect the exact harness.</a></p>
                 </section>
 
-                <section aria-labelledby="method-heading">
+                <section aria-labelledby="method-heading" data-language-content="javascript">
                     <h2 id="method-heading">What “end to end” means here</h2>
                     <ol class="benchmark-steps">
                         <li><strong>Cold host.</strong><span>Start a fresh Node worker and test child, or a fresh isolated Google Chrome process.</span></li>
@@ -136,7 +145,7 @@
                     </div>
                 </section>
 
-                <section aria-labelledby="competitor-heading">
+                <section aria-labelledby="competitor-heading" data-language-content="javascript">
                     <h2 id="competitor-heading">Why these competitors qualify</h2>
                     <div class="grid grid--two">
                         <article class="card"><span class="card__label">Node · richer native runner</span><h3>node:test</h3><p>Built into the exact recorded Node runtime, with suites, hooks, mocks, snapshots, reruns, reporters, and coverage.</p><a href="https://nodejs.org/download/release/v24.18.0/docs/api/test.html">Official capability reference</a></article>
@@ -145,7 +154,7 @@
                     <p>Lightweight loops and less capable micro-runners are excluded from the visible ranking. This prevents a flattering but mismatched comparison.</p>
                 </section>
 
-                <section aria-labelledby="source-heading">
+                <section aria-labelledby="source-heading" data-language-content="javascript">
                     <h2 id="source-heading">Inspect the exact benchmark code</h2>
                     <p>The implementation stays available without filling the results page with source. Open any file in a focused native dialog, copy it, or follow its commit-pinned repository link.</p>
                     <div class="benchmark-source-actions">
@@ -163,7 +172,7 @@
                 </section>
             </article>
 
-            <aside class="page-aside" aria-label="Benchmark controls">
+            <aside class="page-aside" aria-label="JavaScript benchmark controls" data-language-content="javascript">
                 <strong>Fairness controls</strong>
                 <ul>
                     <li>Separate JavaScript and Rust protocols</li>
@@ -181,6 +190,20 @@
                 </ul>
                 <p data-benchmark-provenance>Waiting for result provenance…</p>
             </aside>
+            <aside class="page-aside" aria-label="Rust benchmark controls" data-language-content="rust" hidden>
+                <strong>Rust protocol</strong>
+                <ul>
+                    <li>Rust 1.85 release profile</li>
+                    <li>100,000 unique cases</li>
+                    <li>One warmup</li>
+                    <li>Five raw samples</li>
+                    <li>No outlier deletion</li>
+                    <li>Report built and validated</li>
+                    <li>Zero dependencies</li>
+                    <li>Unsafe code forbidden</li>
+                </ul>
+                <p><a href="../data/rust-benchmark.json">Download exact Rust provenance.</a></p>
+            </aside>
         </div>
     </main>
 
@@ -190,7 +213,7 @@
         <pre tabindex="0"><code data-source-code>Choose a source file to load it here.</code></pre>
     </dialog>
 
-    <footer class="site-footer"><div class="site-shell site-footer__inner"><p>vanilla-test <span data-status-version>v2</span> · MIT licensed</p><nav aria-label="Project links"><a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a><a href="https://www.npmjs.com/package/vanilla-test">npm</a><a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence">License</a></nav></div></footer>
+    <footer class="site-footer"><div class="site-shell site-footer__inner"><p>vanilla-test <span data-status-version>v2</span> · MIT licensed</p><nav aria-label="Project links"><a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a><a href="https://www.npmjs.com/package/vanilla-test" data-language-content="javascript">npm</a><a href="https://crates.io/crates/vanilla-test" data-language-content="rust" hidden>crates.io</a><a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence">License</a></nav></div></footer>
     <script type="module" src="../assets/site.js"></script>
     <script type="module" src="./site.js"></script>
 </body>

@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+### Added
+
+- Built-in Rust/LLVM source coverage for the native unit-test run, publishing region, executable-line, function, LCOV, JSON, and detailed HTML evidence without a coverage crate or Cargo plugin.
+
+### Documentation
+
+- Added dedicated Rust Guide, Examples, API, and Coverage pages paired with the existing JavaScript pages; JavaScript remains the default documentation lane.
+- Added one shared dependency-free JavaScript/Rust selector to the mixed Overview, CLI, Testing, and Benchmark pages, with JavaScript visible by default and deep-linked Rust sections activated automatically.
+- Split JavaScript V8 and Rust LLVM coverage evidence while keeping Rust browser WebAssembly as a separate pass/fail compatibility gate.
+
 ## [2.1.3] - 2026-08-22
 
 Package snapshot: JavaScript/npm `2.1.3`; Rust/crates.io `2.1.0`.

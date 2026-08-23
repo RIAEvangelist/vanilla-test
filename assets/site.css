@@ -264,6 +264,50 @@ h3 {
     margin-top: 1.8rem;
 }
 
+.language-switcher {
+    display: inline-flex;
+    gap: 0.25rem;
+    margin: 0 0 1.75rem;
+    padding: 0.3rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.72rem;
+    background: rgb(4 16 24 / 0.88);
+}
+
+.language-switcher a,
+.language-switcher button {
+    display: inline-flex;
+    min-width: 7.5rem;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem 0.9rem;
+    border: 0;
+    border-radius: 0.48rem;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.language-switcher a:hover,
+.language-switcher button:hover {
+    background: var(--surface-raised);
+    color: var(--text);
+}
+
+.language-switcher a[aria-current="page"],
+.language-switcher button[aria-pressed="true"] {
+    background: #133c2d;
+    color: var(--green);
+    box-shadow: inset 0 0 0 1px #397c68;
+}
+
+[hidden] {
+    display: none !important;
+}
+
 .button {
     display: inline-flex;
     min-height: 2.8rem;
@@ -551,7 +595,8 @@ pre {
     min-width: 0;
 }
 
-.prose > section + section {
+.prose > section:not([hidden]) ~ section:not([hidden]),
+.prose > [data-language-content] > section + section {
     margin-top: 3.75rem;
     padding-top: 3.75rem;
     border-top: 1px solid var(--border);

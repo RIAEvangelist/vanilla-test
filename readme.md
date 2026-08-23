@@ -100,7 +100,7 @@ Vanilla is a control-surface choice: keep fewer test-specific layers between sou
 - **Native execution.** Node and Chrome run the JavaScript module directly; Cargo and the browser run Rust and WebAssembly directly.
 - **No build framework.** JavaScript needs no bundle or transpiler. The dependency-free Cargo subcommand uses Cargo's standard target support with no wasm framework or generated glue.
 - **Small contracts.** One active test, exact unique descriptions, first decision wins, undecided completion fails, and reporting seals the suite.
-- **Auditable evidence.** CI publishes runtime-specific tests, native V8 coverage for JavaScript, package smoke checks, a real-Chrome Rust WASM run, and reproducible benchmarks.
+- **Auditable evidence.** CI publishes runtime-specific tests, native V8 coverage for JavaScript, built-in LLVM source coverage for Rust, package smoke checks, a real-Chrome Rust WASM run, and reproducible benchmarks.
 
 The JavaScript package deliberately keeps its runtime validation and ANSI rendering dependencies focused. The Rust crate has zero dependencies and forbids unsafe code.
 
@@ -131,7 +131,7 @@ See [benchmark methodology and raw JavaScript samples](benchmark/README.md), the
 | --- | --- | --- |
 | JavaScript · Node | 45 shared-core cases; 41 tooling cases; packed npm install/import/CLI smoke | Node 22.12 and Node 24 jobs |
 | JavaScript · browser | The same 45 shared-core cases in real Chrome; independent 100% native V8 gates | Chrome coverage job and live browser page |
-| Rust · native | 6 library tests + 3 browser-build CLI tests + 1 doctest; formatting; warning denial; package verification | Rust 1.85 job |
+| Rust · native | 6 library tests + 3 browser-build CLI tests + 1 doctest; LLVM region/line/function coverage; formatting; warning denial; package verification | Rust 1.85 job and [Rust coverage report](https://riaevangelist.github.io/vanilla-test/rust/coverage/) |
 | Rust · browser | Visible browser/site-delivery checks plus one aggregate check that executes the same 6 Rust unit tests as a zero-import WASM harness in real Chrome | Rust browser artifact, on-page result list, DevTools output, and live browser example |
 
 [![Quality gates](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fquality.json)](https://riaevangelist.github.io/vanilla-test/testing/)
@@ -140,6 +140,8 @@ See [benchmark methodology and raw JavaScript samples](benchmark/README.md), the
 [![Tooling tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Ftooling-tests.json)](https://riaevangelist.github.io/vanilla-test/testing/)
 [![Node core coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fnode-coverage.json)](https://riaevangelist.github.io/vanilla-test/coverage/)
 [![Chrome core coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fchrome-coverage.json)](https://riaevangelist.github.io/vanilla-test/coverage/)
+
+JavaScript coverage stays split by Node and Chrome. Rust coverage reports LLVM source regions, executable lines, and functions from the native unit-test run; browser WebAssembly remains a separate compatibility gate.
 
 The tables are a readable snapshot. The linked CI run, generated status, coverage reports, and browser pages remain the source of truth for a specific commit.
 

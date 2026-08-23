@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Complete Rust vanilla-test examples for native Cargo tests, lifecycle errors, reports, and browser WebAssembly site checks.">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/rust/example/">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <title>Rust examples · vanilla-test</title>
+</head>
+<body data-status-url="../../data/status.json">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header"><div class="site-shell site-header__inner"><a class="brand" href="../../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a><nav class="site-nav" aria-label="Primary navigation"><ul>
+        <li><a href="../../#rust-overview">Overview</a></li><li><a href="../../javascript/">JavaScript</a></li><li><a href="../../rust/">Rust</a></li><li><a href="../../rust/guide/">Guide</a></li><li><a href="../../rust/example/" aria-current="page">Examples</a></li><li><a href="../../rust/api/">API</a></li><li><a href="../../playground/">Playground</a></li><li><a href="../../cli/#rust-browser-builder">CLI</a></li><li><a href="../../testing/#rust-tests">Testing</a></li><li><a href="../../benchmark/#rust-benchmark-heading">Benchmarks</a></li><li><a href="../../rust/coverage/">Coverage</a></li>
+    </ul></nav></div></header>
+
+    <main id="main-content">
+        <header class="site-shell hero--single">
+            <nav class="language-switcher" aria-label="Example language"><a href="../../example/">JavaScript</a><a href="./" aria-current="page">Rust</a></nav>
+            <p class="eyebrow">Rust examples</p>
+            <h1>Complete files for native and browser tests.</h1>
+            <p class="lede">Copy an ordinary Rust suite, inspect typed lifecycle failures, or deploy the same test inventory as browser WebAssembly beside declarative site checks.</p>
+            <div class="actions"><a class="button" href="../browser/">Run the live Rust browser example</a><a class="button button--secondary" href="../guide/">Follow the Rust guide</a></div>
+        </header>
+
+        <div class="site-shell page-layout">
+            <article class="prose">
+                <section id="basic"><h2>Basic passing suite</h2><p>Put this complete module in <code>src/lib.rs</code>. Each case is opened, decided, and closed exactly once.</p><div class="code-block"><pre><code>#[cfg(test)]
+mod tests {
+    use vanilla_test::VanillaTest;
+
+    #[test]
+    fn basic_suite() {
+        let mut test = VanillaTest::new();
+
+        test.expects("2 + 2 equals 4").unwrap();
+        if 2 + 2 == 4 { test.pass().unwrap(); } else { test.fail().unwrap(); }
+        test.done().unwrap();
+
+        test.expects("uppercase preserves the word").unwrap();
+        if "rust".to_uppercase() == "RUST" { test.pass().unwrap(); } else { test.fail().unwrap(); }
+        test.done().unwrap();
+
+        let result = test.report().unwrap();
+        assert!(result.ok, "{}", result.report);
+        assert_eq!(result.total, 2);
+    }
+}</code></pre></div><div class="code-block"><pre><code>cargo test</code></pre></div></section>
+
+                <section id="failure"><h2>Intentional failed result</h2><p>A failed expectation is recorded in <code>TestResult</code>. It is separate from a <code>TestError</code>, which represents invalid runner usage.</p><div class="code-block"><pre><code>#[test]
+fn intentional_failed_result() {
+    use vanilla_test::VanillaTest;
+
+    let mut test = VanillaTest::new();
+    test.expects("intentional failure").unwrap();
+    test.fail().unwrap();
+    test.done().unwrap();
+
+    let result = test.report().unwrap();
+    assert!(!result.ok);
+    assert_eq!(result.failure_count, 1);
+    assert_eq!(&amp;*result.failed, ["1) .expects intentional failure"]);
+}</code></pre></div></section>
+
+                <section id="errors"><h2>Typed lifecycle error</h2><div class="code-block"><pre><code>#[test]
+fn typed_lifecycle_error() {
+    use vanilla_test::{TestError, VanillaTest};
+
+    let mut test = VanillaTest::new();
+    assert_eq!(test.pass(), Err(TestError::NoActiveTest));
+
+    test.expects("active").unwrap();
+    assert_eq!(test.report(), Err(TestError::ActiveTestNotDone));
+}</code></pre></div><p>The failed operations leave the suite state unchanged.</p></section>
+
+                <section id="browser"><h2>Build the same tests for the browser</h2><div class="code-block"><pre><code>rustup target add wasm32-unknown-unknown
+cargo install vanilla-test --version 2.1.0
+cargo vanilla-test --browser</code></pre></div><p>Serve <code>dist/vanilla-test/</code> over HTTP. The generated page reports its site and delivery checks on-page and in DevTools, then calls the safe exported Rust harness <code>main()</code> once.</p></section>
+
+                <section id="site"><h2>Complete custom site-test page</h2><p>Save this as <code>tests/browser.html</code>. The result hooks are the adapter contract; the two marked elements become named visible-text checks.</p><div class="code-block"><pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;Rust browser tests&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;main data-rust-browser-result&gt;
+    &lt;h1 data-rust-browser-site-check="dashboard heading is visible"
+        data-rust-browser-expected="Dashboard"&gt;Dashboard&lt;/h1&gt;
+    &lt;div role="status" aria-live="polite" aria-atomic="true"&gt;
+      &lt;h2 data-rust-browser-status&gt;Running…&lt;/h2&gt;
+      &lt;p data-rust-browser-detail&gt;Loading Rust tests.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;strong data-rust-browser-score aria-label="Browser checks pending"&gt;0/?&lt;/strong&gt;
+    &lt;p&gt;Target: &lt;code data-rust-browser-target
+      data-rust-browser-site-check="canonical target is visible"
+      data-rust-browser-expected="wasm32-unknown-unknown"&gt;wasm32-unknown-unknown&lt;/code&gt;&lt;/p&gt;
+    &lt;p&gt;Rust harness: &lt;code data-rust-browser-harness&gt;not run&lt;/code&gt;&lt;/p&gt;
+    &lt;dl&gt;
+      &lt;div&gt;&lt;dt&gt;Passed&lt;/dt&gt;&lt;dd data-rust-browser-passed&gt;0&lt;/dd&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;dt&gt;Failed&lt;/dt&gt;&lt;dd data-rust-browser-failed&gt;0&lt;/dd&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;dt&gt;Skipped&lt;/dt&gt;&lt;dd data-rust-browser-skipped&gt;0&lt;/dd&gt;&lt;/div&gt;
+    &lt;/dl&gt;
+    &lt;ul data-rust-browser-checks aria-label="Rust browser checks"&gt;
+      &lt;li data-rust-browser-waiting&gt;Waiting for the browser adapter&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/main&gt;
+  &lt;script type="module" src="./browser.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div><div class="code-block"><pre><code>cargo vanilla-test --browser --page tests/browser.html</code></pre></div><div class="callout"><strong>One Rust inventory, one browser contract.</strong><p>The adapter does not copy the Rust assertions. It verifies the page and WASM delivery, then runs the generated libtest harness once.</p></div></section>
+            </article>
+
+            <aside class="page-aside" aria-label="Rust example index"><strong>Examples</strong><ul><li><a href="#basic">Basic suite</a></li><li><a href="#failure">Failed result</a></li><li><a href="#errors">Lifecycle error</a></li><li><a href="#browser">Browser build</a></li><li><a href="#site">Custom site page</a></li></ul></aside>
+        </div>
+    </main>
+
+    <footer class="site-footer"><div class="site-shell site-footer__inner"><p>Rust · native Cargo + browser WebAssembly</p><nav aria-label="Project links"><a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/RUST.md">Rust README</a><a href="https://crates.io/crates/vanilla-test">crates.io</a><a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a></nav></div></footer>
+    <script type="module" src="../../assets/site.js"></script>
+</body>
+</html>
