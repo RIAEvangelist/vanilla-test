@@ -3,17 +3,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="vanilla-test CLI reference for JavaScript coverage and Rust browser WebAssembly builds, including commands, options, outputs, and CI integration.">
+    <meta name="description" content="vanilla-test CLI reference for JavaScript coverage plus Rust and C# browser WebAssembly builds.">
     <meta name="color-scheme" content="dark">
     <meta property="og:title" content="CLI · vanilla-test">
-    <meta property="og:description" content="JavaScript coverage and Rust browser WebAssembly CLI reference for vanilla-test.">
+    <meta property="og:description" content="JavaScript coverage plus Rust and C# browser-build commands, options, outputs, and CI integration.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://riaevangelist.github.io/vanilla-test/cli/">
     <meta property="og:image" content="https://riaevangelist.github.io/vanilla-test/assets/og.png">
-    <meta property="og:image:alt" content="vanilla-test — native JavaScript testing for Node.js and browsers">
+    <meta property="og:image:alt" content="vanilla-test — JavaScript, Rust, and C# command-line workflows">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="CLI · vanilla-test">
-    <meta name="twitter:description" content="JavaScript coverage and Rust browser WebAssembly CLI reference for vanilla-test.">
+    <meta name="twitter:description" content="JavaScript coverage plus Rust and C# browser-build commands, options, outputs, and CI integration.">
     <meta name="twitter:image" content="https://riaevangelist.github.io/vanilla-test/assets/og.png">
     <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/cli/">
     <link rel="stylesheet" href="../assets/site.css">
@@ -26,17 +26,18 @@
             <a class="brand" href="../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a>
             <nav class="site-nav" aria-label="Primary navigation">
                 <ul>
-                    <li><a href="../" data-language-href-rust="../#rust-overview">Overview</a></li>
+                    <li><a href="../" data-language-href-rust="../#rust-overview" data-language-href-csharp="../#csharp-overview">Overview</a></li>
                     <li><a href="../javascript/">JavaScript</a></li>
                     <li><a href="../rust/">Rust</a></li>
-                    <li><a href="../guide/" data-language-href-rust="../rust/guide/">Guide</a></li>
-                    <li><a href="../example/" data-language-href-rust="../rust/example/">Examples</a></li>
-                    <li><a href="../api/" data-language-href-rust="../rust/api/">API</a></li>
+                    <li><a href="../csharp/">C#</a></li>
+                    <li><a href="../guide/" data-language-href-rust="../rust/guide/" data-language-href-csharp="../csharp/guide/">Guide</a></li>
+                    <li><a href="../example/" data-language-href-rust="../rust/example/" data-language-href-csharp="../csharp/example/">Examples</a></li>
+                    <li><a href="../api/" data-language-href-rust="../rust/api/" data-language-href-csharp="../csharp/api/">API</a></li>
                     <li><a href="../playground/">Playground</a></li>
-                    <li><a href="../cli/" data-language-href-rust="../cli/#rust-browser-builder" aria-current="page">CLI</a></li>
-                    <li><a href="../testing/" data-language-href-rust="../testing/#rust-tests">Testing</a></li>
-                    <li><a href="../benchmark/" data-language-href-rust="../benchmark/#rust-benchmark-heading">Benchmarks</a></li>
-                    <li><a href="../coverage/" data-language-href-rust="../rust/coverage/">Coverage</a></li>
+                    <li><a href="../cli/" data-language-href-rust="../cli/#rust-browser-builder" data-language-href-csharp="../cli/#csharp-browser-builder" aria-current="page">CLI</a></li>
+                    <li><a href="../testing/" data-language-href-rust="../testing/#rust-tests" data-language-href-csharp="../testing/#csharp-tests">Testing</a></li>
+                    <li><a href="../benchmark/" data-language-href-rust="../benchmark/#rust-benchmark-heading" data-language-href-csharp="../benchmark/#csharp-benchmark-heading">Benchmarks</a></li>
+                    <li><a href="../coverage/" data-language-href-rust="../rust/coverage/" data-language-href-csharp="../csharp/coverage/">Coverage</a></li>
                 </ul>
             </nav>
         </div>
@@ -47,10 +48,11 @@
             <div class="language-switcher" data-language-switcher role="group" aria-label="CLI language">
                 <button type="button" data-language-option="javascript" aria-pressed="true">JavaScript</button>
                 <button type="button" data-language-option="rust" aria-pressed="false">Rust</button>
+                <button type="button" data-language-option="csharp" aria-pressed="false">C#</button>
             </div>
-            <p class="eyebrow">JavaScript + Rust CLI</p>
+            <p class="eyebrow">JavaScript + Rust + C# CLI</p>
             <h1>Strict inputs, explicit hosts, deployable evidence.</h1>
-            <p class="lede">JavaScript collects native Node and Chrome coverage. Rust compiles the existing Cargo test inventory into a deployable browser WebAssembly runner. Each path stays native to its language.</p>
+            <p class="lede">JavaScript collects native Node and Chrome coverage. Rust compiles Cargo tests into a browser WebAssembly runner. C# publishes an existing MSTest assembly with a focused reflection host and the complete .NET browser AppBundle.</p>
         </header>
 
         <div class="site-shell page-layout">
@@ -78,6 +80,35 @@ cargo vanilla-test --browser --page tests/browser.html</code></pre></div>
                     </div>
                     <p>A custom page keeps the standard result hooks and <code>./browser.js</code>. Mark rendered text with <code>data-rust-browser-site-check</code> and optional <code>data-rust-browser-expected</code>; those checks run beside—not instead of—the Rust harness. See the <a href="../rust/browser/">live site example</a> and <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/RUST.md">Rust README</a>.</p>
                     <div class="callout"><strong>Check the page and DevTools.</strong><p>Site, delivery, and aggregate Rust results appear once on-page and are logged once to the real browser console.</p></div>
+                </section>
+
+                <section id="csharp-browser-builder" data-language-content="csharp" hidden>
+                    <h2>C# browser builder</h2>
+                    <p>The .NET tool publishes the selected MSTest project for <code>browser-wasm</code>, embeds a focused parameterless-test host, and emits the complete deployable AppBundle.</p>
+                    <div class="code-block"><pre><code>dotnet vanilla-test --browser [options]
+
+dotnet vanilla-test --browser
+dotnet vanilla-test --browser --project tests/App.Tests/App.Tests.csproj
+dotnet vanilla-test --browser --out-dir dist/browser-tests
+dotnet vanilla-test --browser --page tests/browser.html</code></pre></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Option</th><th>Behavior</th></tr></thead>
+                            <tbody>
+                                <tr><td><code>--browser</code></td><td>Required explicit browser-build mode.</td></tr>
+                                <tr><td><code>--project &lt;path&gt;</code></td><td>Select an MSTest <code>.csproj</code>; otherwise the current directory must contain exactly one project.</td></tr>
+                                <tr><td><code>--out-dir &lt;path&gt;</code></td><td>Project-relative output directory. Default: <code>dist/vanilla-test</code>.</td></tr>
+                                <tr><td><code>--page &lt;path&gt;</code></td><td>Use a compatible site-test page instead of the built-in runner.</td></tr>
+                                <tr><td><code>--help</code> / <code>--version</code></td><td>Print tool help or the exact installed tool version.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>The output contains <code>index.html</code>, <code>browser.js</code>, <code>runtests.mjs</code>, and the published <code>_framework/</code> tree. Keep the directory intact: .NET browser WebAssembly is a coordinated multi-file AppBundle, not one standalone <code>.wasm</code> artifact.</p>
+                    <div class="code-block"><pre><code>npx --yes node-http-server@9.1.0 --root dist/vanilla-test --port 4173</code></pre></div>
+                    <p>Serve the entire generated directory together. The pinned <code>node-http-server</code> command preserves the AppBundle paths; no repository dependency is required.</p>
+                    <p>A custom page keeps the documented C# result hooks and <code>./browser.js</code>. Mark rendered text with <code>data-csharp-browser-site-check</code> and optional <code>data-csharp-browser-expected</code>; page checks run beside the shared C# test assembly.</p>
+                    <div class="callout"><strong>Focused MSTest compatibility.</strong><p>The browser host runs public parameterless <code>[TestMethod]</code> methods, including documented initialize, cleanup, ignore, async, and disposal behavior. Use native <code>dotnet test</code> for the full MSTest platform and detailed diagnostics.</p></div>
+                    <div class="actions"><a class="button" href="../csharp/browser/">Run the live C# browser example</a><a class="button button--secondary" href="../csharp/guide/">Follow the C# guide</a></div>
                 </section>
 
                 <div data-language-content="javascript">
@@ -350,6 +381,17 @@ npm run coverage:chrome -- --chrome-path "/Applications/Google Chrome.app/Conten
                 </ul>
                 <p>Next: <a href="../rust/guide/">build and deploy Rust browser tests</a>.</p>
             </aside>
+            <aside class="page-aside" aria-label="C# CLI guarantees" data-language-content="csharp" hidden>
+                <strong>C# browser builder</strong>
+                <ul>
+                    <li><code>--browser</code> is explicit</li>
+                    <li><code>--project</code> selects one MSTest project</li>
+                    <li><code>--page</code> adds visible site checks</li>
+                    <li>The complete AppBundle is preserved</li>
+                    <li>Native MSTest remains authoritative</li>
+                </ul>
+                <p>Next: <a href="../csharp/guide/">build and deploy C# browser tests</a>.</p>
+            </aside>
         </div>
     </main>
 
@@ -362,6 +404,7 @@ npm run coverage:chrome -- --chrome-path "/Applications/Google Chrome.app/Conten
                 <a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a>
                 <a href="https://www.npmjs.com/package/vanilla-test" data-language-content="javascript">npm</a>
                 <a href="https://crates.io/crates/vanilla-test" data-language-content="rust" hidden>crates.io</a>
+                <a href="https://www.nuget.org/packages/vanilla-test" data-language-content="csharp" hidden>NuGet</a>
                 <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence">License</a>
             </nav>
         </div>

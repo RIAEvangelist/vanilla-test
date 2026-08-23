@@ -3,14 +3,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="How vanilla-test verifies JavaScript in Node and Chrome and the same Rust tests natively and as browser WebAssembly.">
+    <meta name="description" content="How vanilla-test verifies JavaScript, Rust, and C# across native and real-browser execution paths.">
     <meta name="color-scheme" content="dark">
     <meta property="og:title" content="Testing strategy · vanilla-test">
-    <meta property="og:description" content="JavaScript Node/browser evidence plus Rust native/browser WebAssembly evidence.">
+    <meta property="og:description" content="Separate native, browser, coverage, and package evidence for JavaScript, Rust, and C#.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://riaevangelist.github.io/vanilla-test/testing/">
     <meta property="og:image" content="https://riaevangelist.github.io/vanilla-test/assets/og.png">
-    <meta property="og:image:alt" content="vanilla-test — native JavaScript testing for Node.js and browsers">
+    <meta property="og:image:alt" content="vanilla-test — native and browser testing for JavaScript, Rust, and C#">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Testing strategy · vanilla-test">
     <meta name="twitter:description" content="How vanilla-test verifies its shared core, Node tooling, package artifact, runtime matrix, and live browser behavior.">
@@ -26,17 +26,18 @@
             <a class="brand" href="../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a>
             <nav class="site-nav" aria-label="Primary navigation">
                 <ul>
-                    <li><a href="../" data-language-href-rust="../#rust-overview">Overview</a></li>
+                    <li><a href="../" data-language-href-rust="../#rust-overview" data-language-href-csharp="../#csharp-overview">Overview</a></li>
                     <li><a href="../javascript/">JavaScript</a></li>
                     <li><a href="../rust/">Rust</a></li>
-                    <li><a href="../guide/" data-language-href-rust="../rust/guide/">Guide</a></li>
-                    <li><a href="../example/" data-language-href-rust="../rust/example/">Examples</a></li>
-                    <li><a href="../api/" data-language-href-rust="../rust/api/">API</a></li>
+                    <li><a href="../csharp/">C#</a></li>
+                    <li><a href="../guide/" data-language-href-rust="../rust/guide/" data-language-href-csharp="../csharp/guide/">Guide</a></li>
+                    <li><a href="../example/" data-language-href-rust="../rust/example/" data-language-href-csharp="../csharp/example/">Examples</a></li>
+                    <li><a href="../api/" data-language-href-rust="../rust/api/" data-language-href-csharp="../csharp/api/">API</a></li>
                     <li><a href="../playground/">Playground</a></li>
-                    <li><a href="../cli/" data-language-href-rust="../cli/#rust-browser-builder">CLI</a></li>
-                    <li><a href="../testing/" data-language-href-rust="../testing/#rust-tests" aria-current="page">Testing</a></li>
-                    <li><a href="../benchmark/" data-language-href-rust="../benchmark/#rust-benchmark-heading">Benchmarks</a></li>
-                    <li><a href="../coverage/" data-language-href-rust="../rust/coverage/">Coverage</a></li>
+                    <li><a href="../cli/" data-language-href-rust="../cli/#rust-browser-builder" data-language-href-csharp="../cli/#csharp-browser-builder">CLI</a></li>
+                    <li><a href="../testing/" data-language-href-rust="../testing/#rust-tests" data-language-href-csharp="../testing/#csharp-tests" aria-current="page">Testing</a></li>
+                    <li><a href="../benchmark/" data-language-href-rust="../benchmark/#rust-benchmark-heading" data-language-href-csharp="../benchmark/#csharp-benchmark-heading">Benchmarks</a></li>
+                    <li><a href="../coverage/" data-language-href-rust="../rust/coverage/" data-language-href-csharp="../csharp/coverage/">Coverage</a></li>
                 </ul>
             </nav>
         </div>
@@ -47,10 +48,11 @@
             <div class="language-switcher" data-language-switcher role="group" aria-label="Testing language">
                 <button type="button" data-language-option="javascript" aria-pressed="true">JavaScript</button>
                 <button type="button" data-language-option="rust" aria-pressed="false">Rust</button>
+                <button type="button" data-language-option="csharp" aria-pressed="false">C#</button>
             </div>
             <p class="eyebrow">Testing strategy</p>
             <h1>Different suites prove different claims.</h1>
-            <p class="lede">JavaScript executes one shared inventory in Node and Chrome. Rust executes one shared inventory natively and as browser WebAssembly. Package and host-specific gates remain separate so each failure identifies one boundary.</p>
+            <p class="lede">JavaScript executes one shared inventory in Node and Chrome. Rust reuses one unit-test inventory natively and as browser WebAssembly. C# reuses one parameterless MSTest inventory in native .NET and a browser-hosted .NET AppBundle. Package and host-specific gates stay separate.</p>
         </header>
 
         <div class="site-shell page-layout">
@@ -191,6 +193,36 @@ cargo package</code></pre></div>
                     </div>
                 </section>
 
+                <section id="csharp-tests" data-language-content="csharp" hidden>
+                    <h2>C# native + browser topology</h2>
+                    <p>Six focused MSTest methods exercise the dependency-free <code>net8.0</code> core. Native <code>dotnet test</code> runs them with the standard adapter. The companion tool publishes a <code>net10.0</code> browser host that discovers and executes those same public, parameterless methods inside the .NET WebAssembly runtime.</p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Gate</th><th>Runtime</th><th>Evidence</th><th>Failure means</th></tr></thead>
+                            <tbody>
+                                <tr><td>C# native tests</td><td>.NET 10 test host</td><td>6 lifecycle, result, error, null, immutability, and rendering tests against the <code>net8.0</code> library</td><td>The native C# contract is broken.</td></tr>
+                                <tr><td>C# tool tests</td><td>.NET 10</td><td>3 focused parser, template, path, and generated-project tests</td><td>The browser builder contract is broken.</td></tr>
+                                <tr><td>C# browser host</td><td>Real Chrome + .NET WebAssembly</td><td>The same 6 MSTest methods plus 5 visible page and AppBundle checks</td><td>The page, .NET runtime bundle, reflection host, or shared test inventory is broken.</td></tr>
+                                <tr><td>C# packages</td><td>Clean NuGet consumers</td><td>Library pack/install/run plus tool pack/install/version/browser-build smoke</td><td>The repository may pass while a shipped NuGet artifact is unusable.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="code-block"><pre><code>dotnet test dotnet/VanillaTest.slnx
+dotnet pack dotnet/src/VanillaTest/VanillaTest.csproj
+dotnet pack dotnet/tools/VanillaTest.Tool/VanillaTest.Tool.csproj
+cd dotnet/tests/VanillaTest.Tests
+dotnet vanilla-test --browser --project VanillaTest.Tests.csproj
+npx --yes node-http-server@9.1.0 --root dist/vanilla-test --port 4173</code></pre></div>
+                    <div class="callout">
+                        <strong>One C# test inventory, two hosts.</strong>
+                        <p>The browser output is a complete multi-file .NET AppBundle, not a single standalone <code>.wasm</code> file. The focused host supports public parameterless <code>[TestMethod]</code> methods and the documented initialize, cleanup, ignore, async, and disposal behaviors; native MSTest remains the full diagnostic host.</p>
+                    </div>
+                    <div class="actions">
+                        <a class="button" href="../csharp/browser/">Run the C# suite in this browser</a>
+                        <a class="button button--secondary" href="../csharp/">Read the C# documentation</a>
+                    </div>
+                </section>
+
                 <section data-language-content="javascript">
                     <h2>Benchmark the complete native pipeline</h2>
                     <p>The benchmark is a separate, auditable performance workload—not an inflated correctness-test count. It executes 1,000,000 uniquely named real cases as 1,000 bounded suites of 1,000 in independent Node and real-Chrome lanes, then includes native V8 coverage, validation, JSON, LCOV and standalone HTML report generation, and teardown in the cold-wall result.</p>
@@ -246,6 +278,18 @@ npm run benchmark:smoke</code></pre></div>
                 </ul>
                 <p>Next: inspect <a href="../rust/coverage/">Rust coverage</a>.</p>
             </aside>
+            <aside class="page-aside" aria-label="C# testing principles" data-language-content="csharp" hidden>
+                <strong>C# testing principles</strong>
+                <ul>
+                    <li>One parameterless MSTest inventory</li>
+                    <li>Native MSTest diagnostics</li>
+                    <li>Real-browser .NET execution</li>
+                    <li>Complete AppBundle delivery</li>
+                    <li>Native line and branch coverage</li>
+                    <li>Both NuGet artifacts smoke-tested</li>
+                </ul>
+                <p>Next: inspect <a href="../csharp/coverage/">C# coverage</a>.</p>
+            </aside>
         </div>
     </main>
 
@@ -258,6 +302,7 @@ npm run benchmark:smoke</code></pre></div>
                 <a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a>
                 <a href="https://www.npmjs.com/package/vanilla-test" data-language-content="javascript">npm</a>
                 <a href="https://crates.io/crates/vanilla-test" data-language-content="rust" hidden>crates.io</a>
+                <a href="https://www.nuget.org/packages/vanilla-test" data-language-content="csharp" hidden>NuGet</a>
                 <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence">License</a>
             </nav>
         </div>

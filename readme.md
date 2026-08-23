@@ -1,19 +1,23 @@
 # vanilla-test
 
-[Website](https://riaevangelist.github.io/vanilla-test/) · [JavaScript README](JAVASCRIPT.md) · [Rust README](RUST.md) · [Testing](https://riaevangelist.github.io/vanilla-test/testing/) · [Benchmarks](https://riaevangelist.github.io/vanilla-test/benchmark/) · [Changelog](CHANGELOG.md)
+[Website](https://riaevangelist.github.io/vanilla-test/) · [JavaScript README](JAVASCRIPT.md) · [Rust README](RUST.md) · [C# README](CSHARP.md) · [Testing](https://riaevangelist.github.io/vanilla-test/testing/) · [Benchmarks](https://riaevangelist.github.io/vanilla-test/benchmark/) · [Changelog](CHANGELOG.md)
 
 [![CI](https://github.com/RIAEvangelist/vanilla-test/actions/workflows/ci.yml/badge.svg)](https://github.com/RIAEvangelist/vanilla-test/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/vanilla-test.svg)](https://www.npmjs.com/package/vanilla-test)
 [![npm downloads](https://img.shields.io/npm/dm/vanilla-test.svg?label=npm%20downloads)](https://www.npmjs.com/package/vanilla-test)
 [![crates.io version](https://img.shields.io/crates/v/vanilla-test.svg)](https://crates.io/crates/vanilla-test)
 [![crates.io downloads](https://img.shields.io/crates/d/vanilla-test.svg?label=crate%20downloads)](https://crates.io/crates/vanilla-test)
+[![NuGet version](https://img.shields.io/nuget/v/vanilla-test.svg)](https://www.nuget.org/packages/vanilla-test)
+[![NuGet downloads](https://img.shields.io/nuget/dt/vanilla-test.svg?label=NuGet%20downloads)](https://www.nuget.org/packages/vanilla-test)
 [![Node.js >=22.12](https://img.shields.io/badge/Node.js-%3E%3D22.12-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Chrome](https://img.shields.io/badge/JavaScript-browser%20native-4285F4?logo=googlechrome&logoColor=white)](https://riaevangelist.github.io/vanilla-test/test/)
 [![Rust >=1.85](https://img.shields.io/badge/Rust-%3E%3D1.85-000000?logo=rust&logoColor=white)](https://crates.io/crates/vanilla-test)
 [![Rust WebAssembly](https://img.shields.io/badge/Rust-browser%20WASM-654ff0?logo=webassembly&logoColor=white)](https://riaevangelist.github.io/vanilla-test/rust/browser/)
+[![.NET 8+](https://img.shields.io/badge/.NET-%3E%3D8-512BD4?logo=dotnet&logoColor=white)](https://www.nuget.org/packages/vanilla-test)
+[![C# WebAssembly](https://img.shields.io/badge/C%23-browser%20AppBundle-512BD4?logo=webassembly&logoColor=white)](https://riaevangelist.github.io/vanilla-test/csharp/browser/)
 [![license](https://img.shields.io/github/license/RIAEvangelist/vanilla-test.svg)](licence)
 
-Minimal testing in the language you already ship. JavaScript uses one native ES module in Node.js and browsers. Rust uses one dependency-free, unsafe-free implementation natively and compiles the same Rust unit tests into browser WebAssembly.
+Minimal testing in the language you already ship. JavaScript uses one native ES module in Node.js and browsers. Rust uses one dependency-free, unsafe-free implementation natively and compiles the same Rust unit tests into browser WebAssembly. C# uses one dependency-free .NET library natively and reuses the same parameterless MSTest inventory inside a browser-hosted .NET AppBundle.
 
 ## Choose your language
 
@@ -21,8 +25,9 @@ Minimal testing in the language you already ship. JavaScript uses one native ES 
 | --- | --- | --- | --- | --- |
 | JavaScript | Node.js 22.12+ native ESM | Standards-only browser modules | [npm](https://www.npmjs.com/package/vanilla-test) | [Node + browser](JAVASCRIPT.md) |
 | Rust | Rust 1.85+ and Cargo | The same Rust unit-test harness compiled to `wasm32-unknown-unknown` | [crates.io](https://crates.io/crates/vanilla-test) | [Native + browser WASM](RUST.md) |
+| C# | Dependency-free `net8.0` library; .NET 10 test/tool host | The same public parameterless MSTest methods in a complete `browser-wasm` AppBundle | [NuGet](https://www.nuget.org/packages/vanilla-test) | [Native + browser AppBundle](CSHARP.md) |
 
-JavaScript is the right lane when the application is JavaScript and needs identical source in Node and a real browser. Rust is the right lane when the application and tests should stay Rust across native and browser targets. The APIs preserve the same sequential lifecycle and first-decision rule, but each implementation stays idiomatic to its language rather than wrapping the other runtime.
+JavaScript is the right lane when the application is JavaScript and needs identical source in Node and a real browser. Rust is the right lane when the application and tests should stay Rust across native and browser targets. C# is the right lane for ordinary .NET consumers that want the same focused MSTest methods executed through .NET WebAssembly. The APIs preserve the same sequential lifecycle and first-decision rule, but each implementation stays idiomatic to its language rather than wrapping another runtime.
 
 ## Install
 
@@ -38,7 +43,14 @@ npm install vanilla-test
 cargo add vanilla-test
 ```
 
-Check the terminal for a successful exit. JavaScript and Rust package versions share the same major and minor line; patches may advance independently.
+### C#
+
+```sh
+dotnet add package vanilla-test
+dotnet tool install --global vanilla-test.tool
+```
+
+Check the terminal for a successful exit. JavaScript, Rust, and C# package versions share the same major and minor line; patches may advance independently. The C# library and companion browser tool are separate NuGet packages at the same C# version.
 
 ## One lifecycle, native implementations
 
@@ -91,18 +103,41 @@ cargo vanilla-test --browser
 
 The Cargo subcommand builds the current package's existing library tests and emits `dist/vanilla-test/` with the WASM harness and static loader. That page checks its visible browser UI, canonical `wasm32-unknown-unknown` target label, artifact response, WASM MIME type, streaming instantiation, and `main()` export before calling the generated Rust harness once. Every check appears on-page and in DevTools. Pass `--page tests/browser.html` to use a compatible site page whose marked visible-text checks run alongside the Rust harness. A zero harness status passes; a panic or nonzero status fails. Native `cargo test` prints the individual Rust names and assertion diagnostics because the bare browser target has no stdout. [Run and inspect the current Rust browser example](https://riaevangelist.github.io/vanilla-test/rust/browser/).
 
+### C#
+
+```csharp
+using VanillaTest;
+
+var test = new VanillaTestSuite();
+test.Expects("addition preserves the total");
+if (1 + 2 == 3) test.Pass(); else test.Fail();
+test.Done();
+
+TestResult result = test.Report();
+if (!result.Ok) throw new InvalidOperationException(result.Report);
+```
+
+The core library targets `net8.0`, has no package dependencies, and exposes `VanillaTestSuite`, immutable `TestResult`, `VanillaTestException`, and the stable `VanillaTestError` enum. Native projects use their normal test host; the repository uses MSTest:
+
+```sh
+dotnet test
+dotnet vanilla-test --browser --project tests/App.Tests/App.Tests.csproj
+```
+
+The companion tool publishes the selected test project as `browser-wasm`, adds a focused reflection host for public parameterless `[TestMethod]` methods, and emits a complete directory containing `index.html`, `browser.js`, `runtests.mjs`, and `_framework/**`. Keep that AppBundle intact: .NET WebAssembly is not one standalone `.wasm` file. The browser path supports the documented initialize, cleanup, ignore, async, and disposal behaviors; native MSTest remains the full-featured diagnostic host. Pass `--page tests/browser.html` to keep a compatible site page whose visible checks run beside the same C# test assembly. [Run and inspect the current C# browser example](https://riaevangelist.github.io/vanilla-test/csharp/browser/).
+
 ## Why Vanilla Test
 
 Vanilla is a control-surface choice: keep fewer test-specific layers between source and evidence.
 
-- **One language end to end.** Choose JavaScript for Node + browser or Rust for native + browser WASM.
+- **One language end to end.** Choose JavaScript for Node + browser, Rust for native + browser WASM, or C# for native .NET + a browser AppBundle.
 - **One test inventory per language.** Runtime adapters execute the same source instead of maintaining browser copies.
-- **Native execution.** Node and Chrome run the JavaScript module directly; Cargo and the browser run Rust and WebAssembly directly.
-- **No build framework.** JavaScript needs no bundle or transpiler. The dependency-free Cargo subcommand uses Cargo's standard target support with no wasm framework or generated glue.
+- **Native execution.** Node and Chrome run JavaScript directly; Cargo and WebAssembly run Rust directly; .NET and its browser runtime execute C# assemblies.
+- **No build framework.** JavaScript needs no bundle or transpiler. Rust uses Cargo's standard target support. C# uses the .NET SDK's supported `browser-wasm` publish output and keeps its complete runtime AppBundle.
 - **Small contracts.** One active test, exact unique descriptions, first decision wins, undecided completion fails, and reporting seals the suite.
-- **Auditable evidence.** CI publishes runtime-specific tests, native V8 coverage for JavaScript, built-in LLVM source coverage for Rust, package smoke checks, a real-Chrome Rust WASM run, and reproducible benchmarks.
+- **Auditable evidence.** CI publishes runtime-specific tests, native V8 coverage for JavaScript, LLVM source coverage for Rust, .NET line/branch coverage for C#, package smoke checks, real-Chrome browser runs, and reproducible benchmarks.
 
-The JavaScript package deliberately keeps its runtime validation and ANSI rendering dependencies focused. The Rust crate has zero dependencies and forbids unsafe code.
+The JavaScript package deliberately keeps its runtime validation and ANSI rendering dependencies focused. The Rust crate has zero dependencies and forbids unsafe code. The C# core library has zero NuGet package dependencies.
 
 ## Benchmarks
 
@@ -113,17 +148,19 @@ Benchmarks are separate by language and protocol. They describe observed work on
 | JavaScript · Node 24.18 | 1,000,000 passing cases across 1,000 suites, lifecycle + report | 2,589.836 ms | 386,125 cases/s |
 | JavaScript · Chrome 151 | The same 1,000,000-case browser workload | 2,074.900 ms | 481,951 cases/s |
 | Rust 1.85 · native optimized | 100,000 uniquely named passing cases, lifecycle timed and report validated | 13.278 ms | 7,531,368 cases/s |
+| C# · native Release | 100,000 uniquely named passing cases, lifecycle timed and report validated | Clean commit measurement pending | — |
 
-The JavaScript figures are five-sample medians from the [published native-pipeline dataset](data/benchmarks.json), including exact runtime, memory, source, and machine provenance. The Rust figure is a five-sample median after one warmup on the same Intel Core Ultra 9 275HX machine; its [raw samples and provenance](data/rust-benchmark.json) record the timed boundary and post-timer report validation.
+The JavaScript figures are five-sample medians from the [published native-pipeline dataset](data/benchmarks.json), including exact runtime, memory, source, and machine provenance. The Rust figure is a five-sample median after one warmup on the same Intel Core Ultra 9 275HX machine; its [raw samples and provenance](data/rust-benchmark.json) record the timed boundary and post-timer report validation. The C# row is intentionally nonnumeric until a clean implementation commit is available to anchor its equivalent five-sample record.
 
 Reproduce them independently:
 
 ```sh
 npm run benchmark
 cargo bench --bench lifecycle -- 100000 5
+dotnet run --project dotnet/benchmarks/VanillaTest.Benchmarks -c Release -- 100000 5
 ```
 
-See [benchmark methodology and raw JavaScript samples](benchmark/README.md), the [raw Rust record](data/rust-benchmark.json), and the [benchmark site](https://riaevangelist.github.io/vanilla-test/benchmark/). Results should be compared within a lane and protocol, not used as a cross-language contest.
+See [benchmark methodology and raw JavaScript samples](benchmark/README.md), the [raw Rust record](data/rust-benchmark.json), the [C# benchmark harness](dotnet/benchmarks/VanillaTest.Benchmarks/Program.cs), and the [benchmark site](https://riaevangelist.github.io/vanilla-test/benchmark/). Results should be compared within a lane and protocol, not used as a cross-language contest.
 
 ## Test and support evidence
 
@@ -133,6 +170,8 @@ See [benchmark methodology and raw JavaScript samples](benchmark/README.md), the
 | JavaScript · browser | The same 45 shared-core cases in real Chrome; independent 100% native V8 gates | Chrome coverage job and live browser page |
 | Rust · native | 6 library tests + 3 browser-build CLI tests + 1 doctest; LLVM region/line/function coverage; formatting; warning denial; package verification | Rust 1.85 job and [Rust coverage report](https://riaevangelist.github.io/vanilla-test/rust/coverage/) |
 | Rust · browser | Visible browser/site-delivery checks plus one aggregate check that executes the same 6 Rust unit tests as a zero-import WASM harness in real Chrome | Rust browser artifact, on-page result list, DevTools output, and live browser example |
+| C# · native | 6 shared library tests + 3 browser-tool tests; 100% native line and branch gates; clean library/tool package smoke | .NET 10 test and package job plus [C# coverage](https://riaevangelist.github.io/vanilla-test/csharp/coverage/) |
+| C# · browser | The same 6 parameterless MSTest methods plus 5 visible page/AppBundle checks in real Chrome | Complete AppBundle artifact, on-page and console output, and [live browser example](https://riaevangelist.github.io/vanilla-test/csharp/browser/) |
 
 [![Quality gates](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fquality.json)](https://riaevangelist.github.io/vanilla-test/testing/)
 [![Node core tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fnode-tests.json)](https://riaevangelist.github.io/vanilla-test/testing/)
@@ -141,7 +180,7 @@ See [benchmark methodology and raw JavaScript samples](benchmark/README.md), the
 [![Node core coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fnode-coverage.json)](https://riaevangelist.github.io/vanilla-test/coverage/)
 [![Chrome core coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fchrome-coverage.json)](https://riaevangelist.github.io/vanilla-test/coverage/)
 
-JavaScript coverage stays split by Node and Chrome. Rust coverage reports LLVM source regions, executable lines, and functions from the native unit-test run; browser WebAssembly remains a separate compatibility gate.
+JavaScript coverage stays split by Node and Chrome. Rust coverage reports LLVM source regions, executable lines, and functions. C# coverage reports native .NET lines and branches. Both browser WebAssembly paths remain separate compatibility gates.
 
 The tables are a readable snapshot. The linked CI run, generated status, coverage reports, and browser pages remain the source of truth for a specific commit.
 
@@ -152,11 +191,11 @@ One repository release represents the complete supported language set.
 - Major versions always align across packages.
 - Minor versions generally align and cannot move behind another language's release line.
 - Patch versions may be language-specific.
-- A GitHub release uses a bare numeric tag and title and attaches the exact current npm `.tgz` and Rust `.crate`.
+- A GitHub release uses a bare numeric tag and title and attaches the exact current npm `.tgz`, Rust `.crate`, C# library `.nupkg`, and C# tool `.nupkg`.
 - A release is not published until every supported language artifact is available.
 - Adding a language means adding its README, documentation lane, CI/package gate, and release artifact to this same contract.
 
-Example: GitHub release `2.1.3` may contain JavaScript/npm `2.1.3` and Rust/crates.io `2.1.0` because their shared `2.1` line is aligned.
+Example: GitHub release `2.1.3` may contain JavaScript/npm `2.1.3`, Rust/crates.io `2.1.0`, and both C# packages at `2.1.0` because their shared `2.1` line is aligned.
 
 ## Development
 
@@ -167,9 +206,12 @@ cargo fmt --check
 cargo test
 cargo run --bin cargo-vanilla-test -- --browser
 cargo package
+dotnet test dotnet/VanillaTest.slnx
+dotnet pack dotnet/src/VanillaTest/VanillaTest.csproj
+dotnet pack dotnet/tools/VanillaTest.Tool/VanillaTest.Tool.csproj
 ```
 
-Language-specific contracts live in [JAVASCRIPT.md](JAVASCRIPT.md) and [RUST.md](RUST.md). Shared release history lives in [CHANGELOG.md](CHANGELOG.md).
+Language-specific contracts live in [JAVASCRIPT.md](JAVASCRIPT.md), [RUST.md](RUST.md), and [CSHARP.md](CSHARP.md). Shared release history lives in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

@@ -3,21 +3,21 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Minimal native testing for JavaScript in Node and browsers, plus Rust natively and as browser WebAssembly.">
+    <meta name="description" content="Minimal native testing for JavaScript, Rust, and C# across native and browser runtimes.">
     <meta name="color-scheme" content="dark">
-    <meta property="og:title" content="vanilla-test · JavaScript and Rust">
-    <meta property="og:description" content="Choose JavaScript for Node + browser or Rust for native + browser WebAssembly.">
+    <meta property="og:title" content="vanilla-test · JavaScript, Rust, and C#">
+    <meta property="og:description" content="Choose a native JavaScript, Rust, or C# lifecycle with a verified browser path.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://riaevangelist.github.io/vanilla-test/">
     <meta property="og:image" content="https://riaevangelist.github.io/vanilla-test/assets/og.png">
     <meta property="og:image:alt" content="vanilla-test project">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="vanilla-test · JavaScript and Rust">
-    <meta name="twitter:description" content="Choose JavaScript for Node + browser or Rust for native + browser WebAssembly.">
+    <meta name="twitter:title" content="vanilla-test · JavaScript, Rust, and C#">
+    <meta name="twitter:description" content="Choose a native JavaScript, Rust, or C# lifecycle with a verified browser path.">
     <meta name="twitter:image" content="https://riaevangelist.github.io/vanilla-test/assets/og.png">
     <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/">
     <link rel="stylesheet" href="./assets/site.css">
-    <title>vanilla-test · JavaScript and Rust</title>
+    <title>vanilla-test · JavaScript, Rust, and C#</title>
 </head>
 <body data-status-url="./data/status.json" data-language-scope>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -29,17 +29,18 @@
             </a>
             <nav class="site-nav" aria-label="Primary navigation">
                 <ul>
-                    <li><a href="./" data-language-href-rust="./#rust-overview" aria-current="page">Overview</a></li>
+                    <li><a href="./" data-language-href-rust="./#rust-overview" data-language-href-csharp="./#csharp-overview" aria-current="page">Overview</a></li>
                     <li><a href="./javascript/">JavaScript</a></li>
                     <li><a href="./rust/">Rust</a></li>
-                    <li><a href="./guide/" data-language-href-rust="./rust/guide/">Guide</a></li>
-                    <li><a href="./example/" data-language-href-rust="./rust/example/">Examples</a></li>
-                    <li><a href="./api/" data-language-href-rust="./rust/api/">API</a></li>
+                    <li><a href="./csharp/">C#</a></li>
+                    <li><a href="./guide/" data-language-href-rust="./rust/guide/" data-language-href-csharp="./csharp/guide/">Guide</a></li>
+                    <li><a href="./example/" data-language-href-rust="./rust/example/" data-language-href-csharp="./csharp/example/">Examples</a></li>
+                    <li><a href="./api/" data-language-href-rust="./rust/api/" data-language-href-csharp="./csharp/api/">API</a></li>
                     <li><a href="./playground/">Playground</a></li>
-                    <li><a href="./cli/" data-language-href-rust="./cli/#rust-browser-builder">CLI</a></li>
-                    <li><a href="./testing/" data-language-href-rust="./testing/#rust-tests">Testing</a></li>
-                    <li><a href="./benchmark/" data-language-href-rust="./benchmark/#rust-benchmark-heading">Benchmarks</a></li>
-                    <li><a href="./coverage/" data-language-href-rust="./rust/coverage/">Coverage</a></li>
+                    <li><a href="./cli/" data-language-href-rust="./cli/#rust-browser-builder" data-language-href-csharp="./cli/#csharp-browser-builder">CLI</a></li>
+                    <li><a href="./testing/" data-language-href-rust="./testing/#rust-tests" data-language-href-csharp="./testing/#csharp-tests">Testing</a></li>
+                    <li><a href="./benchmark/" data-language-href-rust="./benchmark/#rust-benchmark-heading" data-language-href-csharp="./benchmark/#csharp-benchmark-heading">Benchmarks</a></li>
+                    <li><a href="./coverage/" data-language-href-rust="./rust/coverage/" data-language-href-csharp="./csharp/coverage/">Coverage</a></li>
                 </ul>
             </nav>
         </div>
@@ -51,11 +52,13 @@
                 <div class="language-switcher" data-language-switcher role="group" aria-label="Documentation language">
                     <button type="button" data-language-option="javascript" aria-pressed="true">JavaScript</button>
                     <button type="button" data-language-option="rust" aria-pressed="false">Rust</button>
+                    <button type="button" data-language-option="csharp" aria-pressed="false">C#</button>
                 </div>
-                <p class="eyebrow">Two languages · four runtime paths</p>
+                <p class="eyebrow">Three languages · six runtime paths</p>
                 <h1>Test the language you ship.</h1>
                 <div data-language-content="javascript"><p class="lede">Use one native JavaScript module unchanged in Node.js and real browsers. One source inventory covers both hosts.</p><ul class="pill-row" aria-label="JavaScript capabilities"><li class="pill">Node.js</li><li class="pill">Real browser</li><li class="pill">Native V8 coverage</li></ul><div class="actions"><a class="button" href="./javascript/">Open JavaScript documentation</a></div></div>
                 <div id="rust-overview" data-language-content="rust" hidden><p class="lede">Use one dependency-free Rust implementation natively and compile the same unit-test inventory into browser WebAssembly.</p><ul class="pill-row" aria-label="Rust capabilities"><li class="pill">Native Cargo</li><li class="pill">Browser WASM</li><li class="pill">LLVM source coverage</li></ul><div class="actions"><a class="button" href="./rust/">Open Rust documentation</a></div></div>
+                <div id="csharp-overview" data-language-content="csharp" hidden><p class="lede">Use one dependency-free C# lifecycle library in .NET and execute the same parameterless MSTest inventory in a browser-hosted .NET AppBundle.</p><ul class="pill-row" aria-label="C# capabilities"><li class="pill">.NET 8 library</li><li class="pill">Browser AppBundle</li><li class="pill">Cobertura coverage</li></ul><div class="actions"><a class="button" href="./csharp/">Open C# documentation</a></div></div>
             </div>
 
             <div class="terminal-card" data-language-content="javascript" aria-label="JavaScript install command">
@@ -70,6 +73,13 @@ npm install vanilla-test</code></pre>
 cargo add vanilla-test</code></pre>
                 <p class="terminal-card__note"><strong>Zero dependencies.</strong> Safe Rust owns the lifecycle and Cargo owns the build.</p>
             </div>
+            <div class="terminal-card" data-language-content="csharp" aria-label="C# install commands" hidden>
+                <div class="terminal-card__bar" aria-hidden="true"><span></span><span></span><span></span></div>
+                <pre><code><span class="code-comment"># C# · native .NET + browser WebAssembly</span>
+dotnet add package vanilla-test
+dotnet tool install --global vanilla-test.tool</code></pre>
+                <p class="terminal-card__note"><strong>No runtime dependencies.</strong> The core targets .NET 8; the browser tool publishes a complete .NET AppBundle.</p>
+            </div>
         </section>
 
         <section class="section section--bordered" aria-labelledby="why-vanilla-title">
@@ -77,12 +87,12 @@ cargo add vanilla-test</code></pre>
                 <div class="section-heading">
                     <p class="eyebrow">Why Vanilla Test</p>
                     <h2 id="why-vanilla-title">Less machinery between code and truth.</h2>
-                    <p>Vanilla is a control-surface choice. JavaScript stays an ordinary ES module in Node and Chrome. Rust stays ordinary safe Rust natively and compiles its same unit tests with Cargo for the browser. No language implementation wraps the other.</p>
+                    <p>Vanilla is a control-surface choice. JavaScript stays an ordinary ES module in Node and Chrome. Rust stays ordinary safe Rust natively and compiles its tests with Cargo. C# stays an ordinary .NET library and reuses its parameterless MSTest methods through a browser-hosted .NET runtime. No language implementation wraps another.</p>
                 </div>
                 <div class="grid">
-                    <article class="card"><span class="card__label">Your language</span><h3>End to end by choice.</h3><p>JavaScript covers Node + browser; Rust covers native + browser WebAssembly.</p></article>
+                    <article class="card"><span class="card__label">Your language</span><h3>End to end by choice.</h3><p>JavaScript, Rust, and C# each own their native lifecycle and browser path.</p></article>
                     <article class="card"><span class="card__label">Same inventory</span><h3>Runtime paths, not test copies.</h3><p>Each language's browser path executes the same source used by its native path.</p></article>
-                    <article class="card"><span class="card__label">Fewer seams</span><h3>A smaller control surface.</h3><p>No JS build pipeline and no Rust WASM framework or generated glue are required.</p></article>
+                    <article class="card"><span class="card__label">Fewer seams</span><h3>A smaller control surface.</h3><p>No JavaScript build pipeline, Rust WASM framework, or C# test-source copy is required.</p></article>
                 </div>
             </div>
         </section>
@@ -119,6 +129,21 @@ cargo add vanilla-test</code></pre>
                     <strong>6 shared unit tests</strong>
                     <p>The same safe lifecycle implementation runs natively and as browser WASM.</p>
                 </article>
+                <article class="status-card" data-language-content="csharp" hidden>
+                    <span>C# native + browser</span>
+                    <strong>6 shared MSTest methods</strong>
+                    <p>The native adapter and browser host execute the same parameterless test inventory.</p>
+                </article>
+                <article class="status-card" data-language-content="csharp" hidden>
+                    <span>.NET package boundary</span>
+                    <strong>Library + tool smoke</strong>
+                    <p>NuGet packing, clean consumption, tool install, and generated AppBundle are verified separately.</p>
+                </article>
+                <article class="status-card" data-language-content="csharp" hidden>
+                    <span>C# source coverage</span>
+                    <strong>100% line + branch gate</strong>
+                    <p>Native .NET coverage remains separate from real-Chrome browser compatibility.</p>
+                </article>
                 <article class="status-card" data-language-content="rust" hidden>
                     <span>Cargo integration</span>
                     <strong>3 CLI tests + 1 doctest</strong>
@@ -145,18 +170,22 @@ cargo add vanilla-test</code></pre>
                     <a data-language-content="javascript" href="https://www.npmjs.com/package/vanilla-test"><img alt="monthly npm downloads" src="https://img.shields.io/npm/dm/vanilla-test.svg"></a>
                     <a data-language-content="rust" href="https://crates.io/crates/vanilla-test" hidden><img alt="crates.io package version" src="https://img.shields.io/crates/v/vanilla-test.svg"></a>
                     <a data-language-content="rust" href="https://crates.io/crates/vanilla-test" hidden><img alt="crates.io downloads" src="https://img.shields.io/crates/d/vanilla-test.svg"></a>
+                    <a data-language-content="csharp" href="https://www.nuget.org/packages/vanilla-test" hidden><img alt="NuGet package version" src="https://img.shields.io/nuget/v/vanilla-test.svg"></a>
+                    <a data-language-content="csharp" href="https://www.nuget.org/packages/vanilla-test" hidden><img alt="NuGet downloads" src="https://img.shields.io/nuget/dt/vanilla-test.svg"></a>
                     <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence"><img alt="MIT license" src="https://img.shields.io/github/license/RIAEvangelist/vanilla-test.svg"></a>
                     <a href="./testing/"><img alt="published quality gates" src="https://img.shields.io/endpoint?url=https%3A%2F%2Friaevangelist.github.io%2Fvanilla-test%2Fbadges%2Fquality.json"></a>
                     <a data-language-content="javascript" href="./coverage/"><img alt="published Node core coverage" src="https://img.shields.io/endpoint?url=https%3A%2F%2Friaevangelist.github.io%2Fvanilla-test%2Fbadges%2Fnode-coverage.json"></a>
                     <a data-language-content="javascript" href="./coverage/"><img alt="published Chrome core coverage" src="https://img.shields.io/endpoint?url=https%3A%2F%2Friaevangelist.github.io%2Fvanilla-test%2Fbadges%2Fchrome-coverage.json"></a>
                 </div>
                 <div class="grid grid--two badge-details">
-                    <article class="card"><span class="card__label">CI</span><h3>Required repository gates</h3><p>Links to the workflow that runs Node, real Chrome, native Rust, browser WebAssembly, package verification, and Pages deployment.</p></article>
+                    <article class="card"><span class="card__label">CI</span><h3>Required repository gates</h3><p>Links to the workflow that runs JavaScript, Rust, and C# natively and in real Chrome, verifies packages, and deploys Pages evidence.</p></article>
                     <article class="card" data-language-content="javascript"><span class="card__label">npm</span><h3>Published package metadata</h3><p>Version and download badges come from npm. The license badge reflects the repository's MIT license.</p></article>
                     <article class="card" data-language-content="rust" hidden><span class="card__label">crates.io</span><h3>Published Rust metadata</h3><p>Version and download badges point to the dependency-free Rust crate.</p></article>
+                    <article class="card" data-language-content="csharp" hidden><span class="card__label">NuGet</span><h3>Published .NET metadata</h3><p>Version and download badges point to the dependency-free C# library; the companion tool is packaged separately.</p></article>
                     <article class="card"><span class="card__label">Quality</span><h3>Test results with provenance</h3><p>The quality endpoint is generated from the successful main build. The Testing page shows each gate separately.</p></article>
                     <article class="card" data-language-content="javascript"><span class="card__label">Coverage</span><h3>Runtime-specific evidence</h3><p>Node and Chrome badges stay separate because each runtime collects and enforces its own native V8 coverage.</p></article>
                     <article class="card" data-language-content="rust" hidden><span class="card__label">Coverage</span><h3>Instrumented Rust source</h3><p>Regions, executable lines, and functions come from Rust's bundled LLVM tools; browser WASM remains a separate pass/fail lane.</p></article>
+                    <article class="card" data-language-content="csharp" hidden><span class="card__label">Coverage</span><h3>Instrumented C# source</h3><p>Native line and branch coverage comes from the .NET test run; the browser AppBundle remains a separate pass/fail lane.</p></article>
                 </div>
             </div>
         </section>
@@ -166,7 +195,7 @@ cargo add vanilla-test</code></pre>
                 <div class="section-heading">
                     <p class="eyebrow">JavaScript engineer paths</p>
                     <h2>Focused Node + browser references.</h2>
-                    <p>These detailed pages belong to the JavaScript lane. Use the persistent Rust selector for native and browser WebAssembly documentation.</p>
+                    <p>These detailed pages belong to the JavaScript lane. Use the persistent language selector for Rust or C# documentation.</p>
                 </div>
                 <div class="grid grid--two">
                     <article class="card">
@@ -209,19 +238,33 @@ cargo add vanilla-test</code></pre>
             </div>
         </section>
 
+        <section class="section section--bordered" data-language-content="csharp" hidden>
+            <div class="site-shell">
+                <div class="section-heading"><p class="eyebrow">C# engineer paths</p><h2>Focused native .NET + browser AppBundle references.</h2><p>Every C# topic distinguishes the dependency-free core library from the companion browser-build tool.</p></div>
+                <div class="grid grid--two">
+                    <article class="card"><span class="card__label">Build</span><h3>Native to browser guide</h3><p>Install, write one MSTest inventory, run it natively, publish an AppBundle, and deploy.</p><a class="card__link" href="./csharp/guide/">Read the C# guide →</a></article>
+                    <article class="card"><span class="card__label">Copy</span><h3>Complete C# examples</h3><p>Passing suites, lifecycle exceptions, MSTest reuse, and a compatible browser page.</p><a class="card__link" href="./csharp/example/">Browse C# examples →</a></article>
+                    <article class="card"><span class="card__label">Integrate</span><h3>C# API reference</h3><p>Public classes, methods, immutable result fields, typed errors, and invariants.</p><a class="card__link" href="./csharp/api/">Open the C# API →</a></article>
+                    <article class="card"><span class="card__label">Measure</span><h3>Native C# coverage</h3><p>Line and branch coverage plus the separate real-Chrome AppBundle gate.</p><a class="card__link" href="./csharp/coverage/">Open C# coverage →</a></article>
+                </div>
+            </div>
+        </section>
+
         <section class="section section--bordered">
             <div class="site-shell grid grid--two">
                 <div>
                     <p class="eyebrow">Install</p>
                     <h2>Choose the package for your language.</h2>
-                    <p class="lede">Both packages preserve the same small lifecycle while staying idiomatic to their runtime.</p>
+                    <p class="lede">Each package preserves the same small lifecycle while staying idiomatic to its runtime.</p>
                 </div>
                 <div>
                     <div class="code-block" data-language-content="javascript"><pre><code>npm install vanilla-test</code></pre></div>
                     <div class="code-block" data-language-content="rust" hidden><pre><code>cargo add vanilla-test</code></pre></div>
+                    <div class="code-block" data-language-content="csharp" hidden><pre><code>dotnet add package vanilla-test</code></pre></div>
                     <div class="callout"><strong>Check the terminal.</strong><p>A successful install exits with status <code>0</code>.</p></div>
                     <div class="actions" data-language-content="javascript"><a class="button" href="https://www.npmjs.com/package/vanilla-test">View on npm</a></div>
                     <div class="actions" data-language-content="rust" hidden><a class="button" href="https://crates.io/crates/vanilla-test">View on crates.io</a></div>
+                    <div class="actions" data-language-content="csharp" hidden><a class="button" href="https://www.nuget.org/packages/vanilla-test">View on NuGet</a></div>
                 </div>
             </div>
         </section>
@@ -236,6 +279,7 @@ cargo add vanilla-test</code></pre>
                 <a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a>
                 <a href="https://www.npmjs.com/package/vanilla-test" data-language-content="javascript">npm</a>
                 <a href="https://crates.io/crates/vanilla-test" data-language-content="rust" hidden>crates.io</a>
+                <a href="https://www.nuget.org/packages/vanilla-test" data-language-content="csharp" hidden>NuGet</a>
                 <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence">License</a>
             </nav>
         </div>

@@ -266,6 +266,8 @@ h3 {
 
 .language-switcher {
     display: inline-flex;
+    max-width: 100%;
+    flex-wrap: wrap;
     gap: 0.25rem;
     margin: 0 0 1.75rem;
     padding: 0.3rem;
@@ -277,7 +279,7 @@ h3 {
 .language-switcher a,
 .language-switcher button {
     display: inline-flex;
-    min-width: 7.5rem;
+    min-width: 6.5rem;
     min-height: 2.75rem;
     align-items: center;
     justify-content: center;

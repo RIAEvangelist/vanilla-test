@@ -493,33 +493,87 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         fs.readFile(path.join(projectRoot, 'test', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'lib', 'coverage', 'harness.js'), 'utf8')
     ]);
+    const [
+        csharpReadme,
+        csharp,
+        csharpBrowser,
+        csharpApi,
+        csharpGuide,
+        csharpExample,
+        csharpCoverage,
+        csharpBrowserScript,
+        csharpBrowserRunner,
+        csharpLibraryProject,
+        csharpLibrary,
+        csharpResult,
+        csharpError,
+        csharpException,
+        csharpToolProject,
+        csharpToolProgram,
+        csharpToolTemplates,
+        csharpBenchmarkProject,
+        csharpBenchmarkProgram,
+        csharpCoverageScript,
+        dotnetSolution,
+        globalJson
+    ] = await Promise.all([
+        fs.readFile(path.join(projectRoot, 'CSHARP.md'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'csharp', 'index.html'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'csharp', 'browser', 'index.html'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'csharp', 'api', 'index.html'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'csharp', 'guide', 'index.html'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'csharp', 'example', 'index.html'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'csharp', 'coverage', 'index.html'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'csharp', 'browser', 'browser.js'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'csharp', 'browser', 'runner.html'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'dotnet', 'src', 'VanillaTest', 'VanillaTest.csproj'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'dotnet', 'src', 'VanillaTest', 'VanillaTest.cs'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'dotnet', 'src', 'VanillaTest', 'TestResult.cs'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'dotnet', 'src', 'VanillaTest', 'VanillaTestError.cs'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'dotnet', 'src', 'VanillaTest', 'VanillaTestException.cs'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'dotnet', 'tools', 'VanillaTest.Tool', 'VanillaTest.Tool.csproj'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'dotnet', 'tools', 'VanillaTest.Tool', 'Program.cs'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'dotnet', 'tools', 'VanillaTest.Tool', 'BrowserTemplates.cs'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'dotnet', 'benchmarks', 'VanillaTest.Benchmarks', 'VanillaTest.Benchmarks.csproj'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'dotnet', 'benchmarks', 'VanillaTest.Benchmarks', 'Program.cs'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'dotnet', 'scripts', 'build-coverage-report.js'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'dotnet', 'VanillaTest.slnx'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'global.json'), 'utf8')
+    ]);
     const apiDocumentation = `${javascriptReadme}\n${api}`;
     const cliDocumentation = `${javascriptReadme}\n${cli}`;
-    const site = `${home}\n${javascript}\n${rust}\n${rustBrowser}\n${rustApi}\n${rustGuide}\n${rustExample}\n${rustCoverage}\n${guide}\n${example}\n${api}\n${playground}\n${cli}\n${testing}\n${benchmark}\n${coverage}`;
+    const site = `${home}\n${javascript}\n${rust}\n${csharp}\n${rustBrowser}\n${csharpBrowser}\n${rustApi}\n${csharpApi}\n${rustGuide}\n${csharpGuide}\n${rustExample}\n${csharpExample}\n${rustCoverage}\n${csharpCoverage}\n${guide}\n${example}\n${api}\n${playground}\n${cli}\n${testing}\n${benchmark}\n${coverage}`;
     const rustBenchmark = JSON.parse(rustBenchmarkSource);
     const navigationPages = [
         { page: home, current: 'Overview', prefix: './' },
         { page: javascript, current: 'JavaScript' },
         { page: rust, current: 'Rust', language: 'rust' },
+        { page: csharp, current: 'C#', language: 'csharp' },
         { page: rustBrowser, current: 'Rust', prefix: '../../', language: 'rust' },
+        { page: csharpBrowser, current: 'C#', prefix: '../../', language: 'csharp' },
         { page: rustGuide, current: 'Guide', prefix: '../../', language: 'rust' },
         { page: rustExample, current: 'Examples', prefix: '../../', language: 'rust' },
         { page: rustApi, current: 'API', prefix: '../../', language: 'rust' },
         { page: rustCoverage, current: 'Coverage', prefix: '../../', language: 'rust' },
+        { page: csharpGuide, current: 'Guide', prefix: '../../', language: 'csharp' },
+        { page: csharpExample, current: 'Examples', prefix: '../../', language: 'csharp' },
+        { page: csharpApi, current: 'API', prefix: '../../', language: 'csharp' },
+        { page: csharpCoverage, current: 'Coverage', prefix: '../../', language: 'csharp' },
         { page: guide, current: 'Guide' },
         { page: example, current: 'Examples' },
         { page: api, current: 'API' },
-        { page: playground, current: 'Playground' },
+        { page: playground, current: 'Playground', legacy: true },
         { page: cli, current: 'CLI' },
         { page: testing, current: 'Testing' },
         { page: benchmark, current: 'Benchmarks' },
         { page: coverage, current: 'Coverage' },
-        { page: browserVerification, current: 'Testing' }
+        { page: browserVerification, current: 'Testing', legacy: true }
     ];
     const navigationRoutes = [
         ['', 'Overview'],
         ['javascript/', 'JavaScript'],
         ['rust/', 'Rust'],
+        ['csharp/', 'C#'],
         ['guide/', 'Guide'],
         ['example/', 'Examples'],
         ['api/', 'API'],
@@ -540,8 +594,19 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         ['Coverage', 'rust/coverage/']
     ]);
     const rustNavigationRoutes = navigationRoutes.map(([route, label]) => [rustRouteOverrides.get(label) ?? route, label]);
+    const csharpRouteOverrides = new Map([
+        ['Overview', '#csharp-overview'],
+        ['Guide', 'csharp/guide/'],
+        ['Examples', 'csharp/example/'],
+        ['API', 'csharp/api/'],
+        ['CLI', 'cli/#csharp-browser-builder'],
+        ['Testing', 'testing/#csharp-tests'],
+        ['Benchmarks', 'benchmark/#csharp-benchmark-heading'],
+        ['Coverage', 'csharp/coverage/']
+    ]);
+    const csharpNavigationRoutes = navigationRoutes.map(([route, label]) => [csharpRouteOverrides.get(label) ?? route, label]);
 
-    for (const { page, current, prefix = '../', language = 'javascript' } of navigationPages) {
+    for (const { page, current, prefix = '../', language = 'javascript', legacy = false } of navigationPages) {
         const navigation = page.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)?.[0];
         assert.ok(navigation, 'A documentation page is missing primary navigation.');
         const actual = [...navigation.matchAll(/<a\b([^>]*)>([^<]+)<\/a>/g)]
@@ -550,7 +615,13 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
                 label: match[2],
                 current: /\baria-current="page"/.test(match[1])
             }));
-        const routes = language === 'rust' ? rustNavigationRoutes : navigationRoutes;
+        const routes = legacy
+            ? navigationRoutes.filter(([, label]) => label !== 'C#')
+            : language === 'rust'
+                ? rustNavigationRoutes
+                : language === 'csharp'
+                    ? csharpNavigationRoutes
+                    : navigationRoutes;
         const expected = routes.map(([route, label]) => ({
             href: `${prefix}${route}`,
             label,
@@ -627,15 +698,23 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(readme, /riaevangelist\.github\.io\/vanilla-test/);
     assert.match(readme, /npm\/dm\/vanilla-test/);
     assert.match(readme, /crates\/d\/vanilla-test/);
+    assert.match(readme, /nuget\/dt\/vanilla-test/);
     assert.match(readme, /JavaScript · Node/);
     assert.match(readme, /Rust · browser/);
+    assert.match(readme, /C# · browser/);
     assert.match(readme, /Multi-language releases/);
     assert.match(releaseWorkflow, /cargo metadata --no-deps --format-version 1/);
     assert.doesNotMatch(releaseWorkflow, /cargo pkgid/);
     assert.match(releaseWorkflow, /npm pack "vanilla-test@\$NODE_VERSION"/);
     assert.match(releaseWorkflow, /crates\.io\/api\/v1\/crates\/vanilla-test\/\$RUST_VERSION\/download/);
+    assert.match(releaseWorkflow, /read_project_version dotnet\/src\/VanillaTest\/VanillaTest\.csproj/);
+    assert.match(releaseWorkflow, /read_project_version dotnet\/tools\/VanillaTest\.Tool\/VanillaTest\.Tool\.csproj/);
+    assert.match(releaseWorkflow, /api\.nuget\.org\/v3-flatcontainer\/vanilla-test\/\$CSHARP_LIBRARY_VERSION\/\$CSHARP_LIBRARY_ASSET/);
+    assert.match(releaseWorkflow, /api\.nuget\.org\/v3-flatcontainer\/vanilla-test\.tool\/\$CSHARP_TOOL_VERSION\/\$CSHARP_TOOL_ASSET/);
     assert.match(releaseWorkflow, /--user-agent "vanilla-test-release\/\$GITHUB_REF_NAME \(\+https:\/\/github\.com\/\$GITHUB_REPOSITORY\)"/);
     assert.match(releaseWorkflow, /gh release create "\$TAG"[\s\S]*\$NODE_ASSET#[\s\S]*\$RUST_ASSET#[\s\S]*--title "\$TAG"/);
+    assert.match(releaseWorkflow, /\$CSHARP_LIBRARY_ASSET#C#\/NuGet vanilla-test \$CSHARP_LIBRARY_VERSION/);
+    assert.match(releaseWorkflow, /\$CSHARP_TOOL_ASSET#C#\/NuGet vanilla-test\.tool \$CSHARP_TOOL_VERSION/);
     assert.match(javascriptReadme, /test-results\.json/);
     assert.match(javascriptReadme, /\.vanilla-test-coverage\.json/);
     assert.match(rustReadme, /wasm32-unknown-unknown/);
@@ -646,19 +725,33 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     for (const route of ['rust/guide/', 'rust/example/', 'rust/api/', 'rust/coverage/']) {
         assert.ok(rustReadme.includes(route), `Rust README is missing ${route}.`);
     }
+    assert.match(csharpReadme, /dotnet add package vanilla-test/);
+    assert.match(csharpReadme, /dotnet tool install --global vanilla-test\.tool/);
+    assert.match(csharpReadme, /dotnet vanilla-test --browser/);
+    assert.match(csharpReadme, /multi-file|multiple files|AppBundle/i);
+    assert.match(csharpReadme, /MSTest[\s\S]*parameterless/i);
+    for (const route of ['csharp/guide/', 'csharp/example/', 'csharp/api/', 'csharp/coverage/']) {
+        assert.ok(csharpReadme.includes(route), `C# README is missing ${route}.`);
+    }
     const languagePagePairs = [
-        { name: 'API', javascript: api, rust: rustApi, rustRoute: '../rust/api/' },
-        { name: 'Guide', javascript: guide, rust: rustGuide, rustRoute: '../rust/guide/' },
-        { name: 'Example', javascript: example, rust: rustExample, rustRoute: '../rust/example/' },
-        { name: 'Coverage', javascript: coverage, rust: rustCoverage, rustRoute: '../rust/coverage/' }
+        { name: 'API', route: 'api', javascript: api, rust: rustApi, csharp: csharpApi },
+        { name: 'Guide', route: 'guide', javascript: guide, rust: rustGuide, csharp: csharpGuide },
+        { name: 'Example', route: 'example', javascript: example, rust: rustExample, csharp: csharpExample },
+        { name: 'Coverage', route: 'coverage', javascript: coverage, rust: rustCoverage, csharp: csharpCoverage }
     ];
     for (const pair of languagePagePairs) {
         assert.match(pair.javascript, /class="language-switcher"/);
         assert.match(pair.javascript, /<a href="\.\/" aria-current="page">JavaScript<\/a>/);
-        assert.ok(pair.javascript.includes(`href="${pair.rustRoute}">Rust</a>`), `${pair.name} JavaScript page does not link its Rust page.`);
+        assert.ok(pair.javascript.includes(`href="../rust/${pair.route}/">Rust</a>`), `${pair.name} JavaScript page does not link its Rust page.`);
+        assert.ok(pair.javascript.includes(`href="../csharp/${pair.route}/">C#</a>`), `${pair.name} JavaScript page does not link its C# page.`);
         assert.match(pair.rust, /class="language-switcher"/);
         assert.match(pair.rust, /<a href="\.\.\/\.\.\/(?:api|guide|example|coverage)\/">JavaScript<\/a>/);
         assert.match(pair.rust, /<a href="\.\/" aria-current="page">Rust<\/a>/);
+        assert.ok(pair.rust.includes(`href="../../csharp/${pair.route}/">C#</a>`), `${pair.name} Rust page does not link its C# page.`);
+        assert.match(pair.csharp, /class="language-switcher"/);
+        assert.ok(pair.csharp.includes(`href="../../${pair.route}/">JavaScript</a>`), `${pair.name} C# page does not link its JavaScript page.`);
+        assert.ok(pair.csharp.includes(`href="../../rust/${pair.route}/">Rust</a>`), `${pair.name} C# page does not link its Rust page.`);
+        assert.match(pair.csharp, /<a href="\.\/" aria-current="page">C#<\/a>/);
     }
     for (const mixedPage of [home, cli, testing, benchmark]) {
         assert.match(mixedPage, /<body[^>]*data-language-scope/);
@@ -666,14 +759,19 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         assert.match(mixedPage, /data-language-switcher role="group"/);
         assert.match(mixedPage, /data-language-option="javascript" aria-pressed="true"/);
         assert.match(mixedPage, /data-language-option="rust" aria-pressed="false"/);
+        assert.match(mixedPage, /data-language-option="csharp" aria-pressed="false"/);
         assert.match(mixedPage, /data-language-content="javascript"/);
         assert.match(mixedPage, /data-language-content="rust"[^>]* hidden/);
+        assert.match(mixedPage, /data-language-content="csharp"[^>]* hidden/);
         assert.equal([...mixedPage.matchAll(/data-language-href-rust=/g)].length, 8);
+        assert.equal([...mixedPage.matchAll(/data-language-href-csharp=/g)].length, 8);
         assert.match(mixedPage, /href="https:\/\/www\.npmjs\.com\/package\/vanilla-test" data-language-content="javascript"/);
         assert.match(mixedPage, /href="https:\/\/crates\.io\/crates\/vanilla-test" data-language-content="rust" hidden/);
+        assert.match(mixedPage, /href="https:\/\/www\.nuget\.org\/packages\/vanilla-test" data-language-content="csharp" hidden/);
     }
     assert.match(siteScript, /function enableLanguageSwitchers\(\)/);
     assert.match(siteScript, /element\.hidden = element\.dataset\.languageContent !== language/);
+    assert.match(siteScript, /\[data-language-href-rust\], \[data-language-href-csharp\]/);
     assert.match(siteScript, /link\.setAttribute\('href', link\.getAttribute\(`data-language-href-\$\{language\}`\) \?\? javascriptHref\)/);
     assert.match(siteScript, /return id \? document\.getElementById\(id\) : null/);
     assert.match(siteScript, /select\('javascript'\);\s+selectHashLanguage\(\);/);
@@ -693,6 +791,29 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     }
     assert.doesNotMatch(rustCoverage, /branch/i);
     assert.match(siteScript, /for \(const name of \['regions', 'lines', 'functions'\]\)/);
+    for (const csharpApiContract of ['VanillaTestSuite', 'TestResult', 'VanillaTestException', 'VanillaTestError', 'SuiteAlreadyReported', 'ActiveTestNotDone']) {
+        assert.ok(csharpApi.includes(csharpApiContract), `C# API reference is missing ${csharpApiContract}.`);
+    }
+    assert.match(csharpGuide, /dotnet vanilla-test --browser[\s\S]*--page tests\/browser\.html/);
+    assert.match(csharpGuide, /(?:multi-file[\s\S]*AppBundle|AppBundle[\s\S]*multi-file)/i);
+    assert.match(csharpExample, /data-csharp-browser-site-check/);
+    assert.match(csharpExample, /id="browser"/);
+    for (const metric of ['lines', 'branches']) {
+        assert.match(csharpCoverage, new RegExp(`data-csharp-coverage-metric="${metric}\\.percent"`));
+        assert.match(csharpCoverage, new RegExp(`data-csharp-coverage-count="${metric}"`));
+    }
+    assert.match(csharpCoverage, /data-csharp-coverage-state/);
+    assert.match(siteScript, /function loadCSharpCoverage\(\)/);
+    assert.match(siteScript, /for \(const name of \['lines', 'branches'\]\)/);
+    assert.match(cli, /C# browser builder/);
+    assert.match(cli, /complete deployable AppBundle/);
+    for (const page of [cli, testing, csharpGuide]) {
+        assert.match(page, /npx --yes node-http-server@9\.1\.0[\s\S]*--root dist\/vanilla-test[\s\S]*--port 4173/);
+    }
+    assert.match(testing, /id="csharp-tests"/);
+    assert.match(testing, /same 6 MSTest methods/i);
+    assert.match(benchmark, /id="csharp-benchmark-heading"/);
+    assert.match(benchmark, /VanillaTest\.Benchmarks/);
     assert.match(ciWorkflow, /--component llvm-tools-preview/);
     assert.match(ciWorkflow, /-C instrument-coverage/);
     assert.match(ciWorkflow, /cargo test --tests/);
@@ -705,6 +826,25 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(ciWorkflow, /_site\/rust\/coverage/);
     assert.match(ciWorkflow, /_site\/reports\/rust\/html\/index\.html/);
     assert.doesNotMatch(ciWorkflow, /cargo llvm-cov/);
+    assert.match(ciWorkflow, /^  csharp:\s*$/m);
+    assert.match(ciWorkflow, /actions\/setup-dotnet@[0-9a-f]+/);
+    assert.match(ciWorkflow, /dotnet-version: '10\.0\.400'/);
+    assert.match(ciWorkflow, /dotnet workload install wasm-tools --skip-manifest-update/);
+    assert.match(ciWorkflow, /dotnet build dotnet\/VanillaTest\.slnx --configuration Release --no-restore --warnaserror/);
+    assert.match(ciWorkflow, /dotnet test dotnet\/tests\/VanillaTest\.Tests\/VanillaTest\.Tests\.csproj/);
+    assert.match(ciWorkflow, /dotnet test dotnet\/tests\/VanillaTest\.Tool\.Tests\/VanillaTest\.Tool\.Tests\.csproj/);
+    assert.match(ciWorkflow, /dotnet\/scripts\/build-coverage-report\.js/);
+    assert.match(ciWorkflow, /dotnet pack dotnet\/src\/VanillaTest\/VanillaTest\.csproj/);
+    assert.match(ciWorkflow, /dotnet pack dotnet\/tools\/VanillaTest\.Tool\/VanillaTest\.Tool\.csproj/);
+    assert.match(ciWorkflow, /dotnet tool install vanilla-test\.tool/);
+    assert.match(ciWorkflow, /Build the existing C# tests as a browser AppBundle/);
+    assert.match(ciWorkflow, /node csharp-browser\/runtests\.mjs/);
+    assert.match(ciWorkflow, /npx --yes node-http-server@9\.1\.0/);
+    assert.match(ciWorkflow, /data-csharp-browser="passed"/);
+    assert.match(ciWorkflow, /name: csharp-browser-appbundle/);
+    assert.match(ciWorkflow, /name: csharp-coverage/);
+    assert.match(ciWorkflow, /cp --recursive csharp-browser\/\. _site\/csharp\/browser\//);
+    assert.match(ciWorkflow, /cp --recursive csharp-coverage\/\. _site\/reports\/csharp\//);
     assert.match(cli, /Rust browser builder/);
     assert.match(cli, /--page &lt;path&gt;/);
     assert.match(rustBrowser, /same dependency-free Rust unit-test inventory/i);
@@ -740,6 +880,79 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.doesNotMatch(rustBrowserScript, /innerHTML/);
     assert.doesNotMatch(rustBrowserScript, /dataset\.rustBrowserChecks\s*=/);
     assert.match(rustBrowserRunner, /src="\.\/browser\.js"/);
+    for (const template of [csharpBrowser, csharpBrowserRunner]) {
+        assert.match(template, /data-csharp-browser-result/);
+        assert.match(template, /data-csharp-browser-score/);
+        assert.match(template, /data-csharp-browser-target[^>]*>browser-wasm/);
+        assert.match(template, /data-csharp-browser-checks/);
+        assert.match(template, /data-csharp-browser-console/);
+        assert.match(template, /role="status" aria-live="polite" aria-atomic="true"/);
+        assert.match(template, /src="\.\/browser\.js"/);
+    }
+    assert.match(csharpBrowserScript, /import\('\.\/_framework\/dotnet\.js'\)/);
+    assert.match(csharpBrowserScript, /querySelectorAll\('\[data-csharp-browser-site-check\]'\)/);
+    assert.match(csharpBrowserScript, /dataset\.csharpBrowserExpected/);
+    assert.match(csharpBrowserScript, /element\.innerText\.trim\(\)/);
+    assert.match(csharpBrowserScript, /getClientRects\(\)/);
+    assert.match(csharpBrowserScript, /\.withApplicationArguments/);
+    assert.match(csharpBrowserScript, /const \{ runMain \} = await dotnet/);
+    assert.match(csharpBrowserScript, /const exitCode = await runMain\(\)/);
+    assert.match(csharpBrowserScript, /existing C# MSTest inventory executes once/);
+    assert.match(csharpBrowserScript, /document\.createElement/);
+    assert.match(csharpBrowserScript, /item\.textContent =/);
+    assert.doesNotMatch(csharpBrowserScript, /innerHTML/);
+    assert.match(csharpLibraryProject, /<TargetFramework>net8\.0<\/TargetFramework>/);
+    assert.match(csharpLibraryProject, /<PackageId>vanilla-test<\/PackageId>/);
+    assert.match(csharpLibraryProject, /<Version>2\.1\.0<\/Version>/);
+    assert.match(csharpLibraryProject, /<IsAotCompatible>true<\/IsAotCompatible>/);
+    assert.doesNotMatch(csharpLibraryProject, /<PackageReference\b/);
+    assert.match(csharpLibrary, /public sealed class VanillaTestSuite/);
+    for (const method of ['Expects', 'Pass', 'Fail', 'Done', 'Report']) {
+        assert.match(csharpLibrary, new RegExp(`public (?:void|TestResult) ${method}\\(`));
+    }
+    assert.match(csharpLibrary, /StringComparer\.Ordinal/);
+    assert.match(csharpResult, /public sealed class TestResult/);
+    for (const property of ['Passed', 'Failed', 'Total', 'FailureCount', 'Ok', 'Report']) {
+        assert.match(csharpResult, new RegExp(`public [^\\r\\n]+ ${property} \\{ get; \\}`));
+    }
+    for (const error of ['SuiteAlreadyReported', 'TestAlreadyActive', 'DuplicateDescription', 'NoActiveTest', 'ActiveTestNotDone']) {
+        assert.match(csharpError, new RegExp(`\\b${error}\\b`));
+    }
+    assert.match(csharpException, /public VanillaTestException\(VanillaTestError error\)/);
+    assert.match(csharpException, /public VanillaTestError Error \{ get; \}/);
+    assert.match(csharpToolProject, /<TargetFramework>net10\.0<\/TargetFramework>/);
+    assert.match(csharpToolProject, /<PackAsTool>true<\/PackAsTool>/);
+    assert.match(csharpToolProject, /<ToolCommandName>dotnet-vanilla-test<\/ToolCommandName>/);
+    assert.match(csharpToolProject, /<PackageId>vanilla-test\.tool<\/PackageId>/);
+    assert.match(csharpToolProject, /<Version>2\.1\.0<\/Version>/);
+    assert.match(csharpToolProgram, /dotnet vanilla-test --browser/);
+    assert.match(csharpToolTemplates, /<RuntimeIdentifier>browser-wasm<\/RuntimeIdentifier>/);
+    assert.match(csharpToolTemplates, /<PackageReference Include="MSTest\.TestFramework" Version="\{\{MstestVersion\}\}" \/>/);
+    assert.match(csharpToolTemplates, /public parameterless|parameterless test methods/i);
+    assert.match(csharpToolTemplates, /typeof\(TestInitializeAttribute\)/);
+    assert.match(csharpToolTemplates, /typeof\(TestCleanupAttribute\)/);
+    assert.match(csharpToolTemplates, /IAsyncDisposable/);
+    assert.doesNotMatch(csharpToolTemplates, /Microsoft\.Testing\.Platform/);
+    assert.match(csharpBenchmarkProject, /<Optimize>true<\/Optimize>/);
+    assert.match(csharpBenchmarkProgram, /100_000/);
+    assert.match(csharpBenchmarkProgram, /Stopwatch\.GetTimestamp\(\)/);
+    assert.match(csharpBenchmarkProgram, /TestResult result = test\.Report\(\)/);
+    assert.match(csharpCoverageScript, /C# .* coverage/);
+    assert.match(csharpCoverageScript, /expected 100%/);
+    for (const project of [
+        'src/VanillaTest/VanillaTest.csproj',
+        'tests/VanillaTest.Tests/VanillaTest.Tests.csproj',
+        'tests/VanillaTest.Tool.Tests/VanillaTest.Tool.Tests.csproj',
+        'tools/VanillaTest.Tool/VanillaTest.Tool.csproj',
+        'benchmarks/VanillaTest.Benchmarks/VanillaTest.Benchmarks.csproj'
+    ]) {
+        assert.ok(dotnetSolution.includes(project), `The .NET solution is missing ${project}.`);
+    }
+    assert.deepEqual(JSON.parse(globalJson).sdk, {
+        version: '10.0.400',
+        rollForward: 'latestPatch',
+        allowPrerelease: false
+    });
     assert.match(coverage, /screenshot-gallery/);
     assert.match(benchmark, /1,000,000 pipeline cases/);
     assert.match(benchmark, /benchmark-core-scaling\.svg/);

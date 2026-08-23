@@ -215,7 +215,7 @@ function enableLanguageSwitchers() {
         const scope = switcher.closest('[data-language-scope]') ?? document;
         const buttons = [...switcher.querySelectorAll('[data-language-option]')];
         const content = [...scope.querySelectorAll('[data-language-content]')];
-        const links = [...scope.querySelectorAll('[data-language-href-rust]')].map((link) => ({
+        const links = [...new Set(scope.querySelectorAll('[data-language-href-rust], [data-language-href-csharp]'))].map((link) => ({
             javascriptHref: link.getAttribute('href'),
             link
         }));
@@ -289,7 +289,30 @@ async function loadRustCoverage() {
     }
 }
 
+async function loadCSharpCoverage() {
+    const coverageUrl = document.body.dataset.csharpCoverageUrl;
+    if (!coverageUrl) return;
+
+    try {
+        const response = await fetch(coverageUrl, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`C# coverage request failed with ${response.status}`);
+        const metrics = (await response.json())?.metrics;
+        if (!metrics) throw new TypeError('C# coverage metrics are missing');
+
+        for (const name of ['lines', 'branches']) {
+            const item = metrics[name];
+            if (!item || !Number.isFinite(item.percent)) continue;
+            setText(`[data-csharp-coverage-metric="${name}.percent"]`, percentage(item.percent));
+            setText(`[data-csharp-coverage-count="${name}"]`, `${item.covered}/${item.total}`);
+        }
+        setText('[data-csharp-coverage-state]', 'Published by the latest successful main build');
+    } catch {
+        setText('[data-csharp-coverage-state]', 'C# coverage report unavailable');
+    }
+}
+
 loadStatus();
 enableCopyButtons();
 enableLanguageSwitchers();
 loadRustCoverage();
+loadCSharpCoverage();

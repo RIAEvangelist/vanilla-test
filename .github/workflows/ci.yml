@@ -154,6 +154,261 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  csharp:
+    name: Test / C# .NET 10
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      DOTNET_CLI_UI_LANGUAGE: en
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: '24'
+
+      - name: Set up .NET SDK 10.0.400
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.400'
+
+      - name: Install the browser WebAssembly workload
+        shell: bash
+        run: |
+          test "$(dotnet --version)" = '10.0.400'
+          dotnet workload install wasm-tools --skip-manifest-update
+          dotnet workload list
+
+      - name: Restore C# projects
+        run: dotnet restore dotnet/VanillaTest.slnx
+
+      - name: Build C# projects without warnings
+        run: dotnet build dotnet/VanillaTest.slnx --configuration Release --no-restore --warnaserror
+
+      - name: Verify C# formatting and analyzers
+        run: dotnet format dotnet/VanillaTest.slnx --verify-no-changes --no-restore
+
+      - name: Run the six library tests and three browser-tool tests natively
+        shell: bash
+        run: |
+          set -euo pipefail
+          RESULTS_DIRECTORY="$RUNNER_TEMP/csharp-test-results"
+          mkdir -p "$RESULTS_DIRECTORY"
+          dotnet test dotnet/tests/VanillaTest.Tests/VanillaTest.Tests.csproj \
+            --configuration Release \
+            --no-build \
+            --no-restore \
+            --logger 'trx;LogFileName=library.trx' \
+            --results-directory "$RESULTS_DIRECTORY"
+          dotnet test dotnet/tests/VanillaTest.Tool.Tests/VanillaTest.Tool.Tests.csproj \
+            --configuration Release \
+            --no-build \
+            --no-restore \
+            --logger 'trx;LogFileName=tool.trx' \
+            --results-directory "$RESULTS_DIRECTORY"
+          RESULTS_DIRECTORY="$RESULTS_DIRECTORY" node --input-type=module --eval '
+            import fs from "node:fs";
+            import path from "node:path";
+            for (const [file, expected] of [["library.trx", 6], ["tool.trx", 3]]) {
+              const xml = fs.readFileSync(path.join(process.env.RESULTS_DIRECTORY, file), "utf8");
+              const counters = xml.match(/<Counters\b([^>]*)\/?\s*>/)?.[1];
+              if (!counters) throw new Error(`${file} has no TRX counters.`);
+              const count = (name) => Number(counters.match(new RegExp(`\\b${name}="(\\d+)"`))?.[1]);
+              if (count("total") !== expected || count("executed") !== expected || count("passed") !== expected || count("failed") !== 0) {
+                throw new Error(`${file} did not record exactly ${expected} passing tests: ${counters}`);
+              }
+            }
+          '
+
+      - name: Collect and verify Microsoft Code Coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p csharp-coverage/raw
+          dotnet test dotnet/tests/VanillaTest.Tests/VanillaTest.Tests.csproj \
+            --configuration Release \
+            --no-build \
+            --no-restore \
+            --settings dotnet/coverage.runsettings \
+            --collect 'Code Coverage;Format=Cobertura' \
+            --results-directory csharp-coverage/raw
+          mapfile -t COVERAGE_FILES < <(find csharp-coverage/raw -type f -name '*.cobertura.xml' -print)
+          if [[ "${#COVERAGE_FILES[@]}" -ne 1 ]]; then
+            echo "::error::Expected exactly one Cobertura result, found ${#COVERAGE_FILES[@]}."
+            exit 1
+          fi
+          node dotnet/scripts/build-coverage-report.js "${COVERAGE_FILES[0]}" csharp-coverage
+          test -f csharp-coverage/coverage.cobertura.xml
+          test -f csharp-coverage/coverage-summary.json
+
+      - name: Pack the C# library and browser tool at 2.1.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          read_version() {
+            node --input-type=module --eval '
+              import fs from "node:fs";
+              const project = fs.readFileSync(process.argv[1], "utf8");
+              const versions = [...project.matchAll(/<Version>([^<]+)<\/Version>/g)].map((match) => match[1].trim());
+              if (versions.length !== 1) throw new Error(`Expected one Version in ${process.argv[1]}.`);
+              process.stdout.write(versions[0]);
+            ' "$1"
+          }
+          LIBRARY_VERSION="$(read_version dotnet/src/VanillaTest/VanillaTest.csproj)"
+          TOOL_VERSION="$(read_version dotnet/tools/VanillaTest.Tool/VanillaTest.Tool.csproj)"
+          test "$LIBRARY_VERSION" = '2.1.0'
+          test "$TOOL_VERSION" = '2.1.0'
+          dotnet pack dotnet/src/VanillaTest/VanillaTest.csproj \
+            --configuration Release \
+            --no-build \
+            --no-restore \
+            --output csharp-packages
+          dotnet pack dotnet/tools/VanillaTest.Tool/VanillaTest.Tool.csproj \
+            --configuration Release \
+            --no-build \
+            --no-restore \
+            --output csharp-packages
+          test -f "csharp-packages/vanilla-test.$LIBRARY_VERSION.nupkg"
+          test -f "csharp-packages/vanilla-test.tool.$TOOL_VERSION.nupkg"
+          echo "CSHARP_LIBRARY_VERSION=$LIBRARY_VERSION" >> "$GITHUB_ENV"
+          echo "CSHARP_TOOL_VERSION=$TOOL_VERSION" >> "$GITHUB_ENV"
+
+      - name: Smoke-test the source-mapped local C# library package
+        shell: bash
+        run: |
+          set -euo pipefail
+          LOCAL_NUGET_CONFIG="$RUNNER_TEMP/vanilla-test-local-nuget.config"
+          LOCAL_NUGET_PACKAGES="$RUNNER_TEMP/vanilla-test-local-packages"
+          printf '%s\n' \
+            '<?xml version="1.0" encoding="utf-8"?>' \
+            '<configuration>' \
+            '  <packageSources>' \
+            '    <clear />' \
+            "    <add key=\"local\" value=\"$GITHUB_WORKSPACE/csharp-packages\" />" \
+            '    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" protocolVersion="3" />' \
+            '  </packageSources>' \
+            '  <packageSourceMapping>' \
+            '    <packageSource key="local">' \
+            '      <package pattern="vanilla-test" />' \
+            '      <package pattern="vanilla-test.tool" />' \
+            '    </packageSource>' \
+            '    <packageSource key="nuget.org">' \
+            '      <package pattern="*" />' \
+            '    </packageSource>' \
+            '  </packageSourceMapping>' \
+            '</configuration>' > "$LOCAL_NUGET_CONFIG"
+          dotnet restore dotnet/test-assets/VanillaTest.PackageSmoke/VanillaTest.PackageSmoke.csproj \
+            --configfile "$LOCAL_NUGET_CONFIG" \
+            --packages "$LOCAL_NUGET_PACKAGES" \
+            -p:NuGetAudit=false
+          NUGET_PACKAGES="$LOCAL_NUGET_PACKAGES" dotnet run \
+            --project dotnet/test-assets/VanillaTest.PackageSmoke/VanillaTest.PackageSmoke.csproj \
+            --configuration Release \
+            --no-restore
+          echo "LOCAL_NUGET_CONFIG=$LOCAL_NUGET_CONFIG" >> "$GITHUB_ENV"
+
+      - name: Install and verify the packed C# browser tool
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOOL_DIRECTORY="$RUNNER_TEMP/vanilla-test-tools"
+          dotnet tool install vanilla-test.tool \
+            --tool-path "$TOOL_DIRECTORY" \
+            --version "$CSHARP_TOOL_VERSION" \
+            --configfile "$LOCAL_NUGET_CONFIG" \
+            --no-cache
+          TOOL_EXECUTABLE="$TOOL_DIRECTORY/dotnet-vanilla-test"
+          test -x "$TOOL_EXECUTABLE"
+          test "$("$TOOL_EXECUTABLE" --version)" = "$CSHARP_TOOL_VERSION"
+          echo "CSHARP_TOOL_EXECUTABLE=$TOOL_EXECUTABLE" >> "$GITHUB_ENV"
+
+      - name: Build the existing C# tests as a browser AppBundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$CSHARP_TOOL_EXECUTABLE" \
+            --browser \
+            --project "$GITHUB_WORKSPACE/dotnet/tests/VanillaTest.Tests/VanillaTest.Tests.csproj" \
+            --out-dir "$GITHUB_WORKSPACE/csharp-browser" \
+            --page "$GITHUB_WORKSPACE/csharp/browser/index.html"
+          test -f csharp-browser/index.html
+          test -f csharp-browser/browser.js
+          test -f csharp-browser/runtests.mjs
+          test -f csharp-browser/_framework/dotnet.js
+          find csharp-browser/_framework -type f -name '*.wasm' -print -quit | grep --quiet .
+
+      - name: Run the C# browser AppBundle with its Node runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          node csharp-browser/runtests.mjs --output Detailed | tee "$RUNNER_TEMP/csharp-browser-node.log"
+          grep --extended-regexp --quiet 'total:[[:space:]]+6' "$RUNNER_TEMP/csharp-browser-node.log"
+          grep --extended-regexp --quiet 'succeeded:[[:space:]]+6' "$RUNNER_TEMP/csharp-browser-node.log"
+          grep --extended-regexp --quiet 'failed:[[:space:]]+0' "$RUNNER_TEMP/csharp-browser-node.log"
+
+      - name: Run the C# browser AppBundle in real Chrome
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || true)"
+          test -n "$CHROME_PATH"
+          npx --yes node-http-server@9.1.0 \
+            --host 127.0.0.1 \
+            --port 4174 \
+            --root csharp-browser \
+            --no-cache > "$RUNNER_TEMP/csharp-browser-server.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for ATTEMPT in {1..50}; do
+            if curl --silent --fail http://127.0.0.1:4174/ > /dev/null; then break; fi
+            if [[ "$ATTEMPT" == 50 ]]; then exit 1; fi
+            sleep 0.1
+          done
+          "$CHROME_PATH" \
+            --headless=new \
+            --no-sandbox \
+            --disable-gpu \
+            --disable-dev-shm-usage \
+            --virtual-time-budget=30000 \
+            --dump-dom \
+            http://127.0.0.1:4174/ > "$RUNNER_TEMP/csharp-browser-result.html"
+          grep --fixed-strings --quiet 'data-csharp-browser="passed"' "$RUNNER_TEMP/csharp-browser-result.html"
+          grep --fixed-strings --quiet '6/6 C# tests' "$RUNNER_TEMP/csharp-browser-result.html"
+
+      - name: Upload packed C# packages
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: packed-csharp-packages
+          path: |
+            csharp-packages/*.nupkg
+            csharp-packages/*.snupkg
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload C# browser AppBundle
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: csharp-browser-appbundle
+          path: csharp-browser/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload C# coverage
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: csharp-coverage
+          path: |
+            csharp-coverage/coverage.cobertura.xml
+            csharp-coverage/coverage-summary.json
+          if-no-files-found: error
+          retention-days: 14
+
   coverage:
     name: Native V8 coverage / Node 24 + Chrome
     runs-on: ubuntu-latest
@@ -338,6 +593,7 @@ jobs:
     needs:
       - test
       - rust
+      - csharp
       - coverage
       - package-smoke
     permissions:
@@ -386,6 +642,18 @@ jobs:
           name: rust-coverage
           path: rust-coverage
 
+      - name: Download C# browser AppBundle
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: csharp-browser-appbundle
+          path: csharp-browser
+
+      - name: Download C# coverage
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: csharp-coverage
+          path: csharp-coverage
+
       - name: Build quality status data and badges
         shell: bash
         run: |
@@ -407,6 +675,11 @@ jobs:
             _site/rust/example \
             _site/rust/guide \
             _site/rust/coverage \
+            _site/csharp/browser \
+            _site/csharp/api \
+            _site/csharp/example \
+            _site/csharp/guide \
+            _site/csharp/coverage \
             _site/api \
             _site/testing \
             _site/benchmark/runners \
@@ -419,6 +692,7 @@ jobs:
             _site/data \
             _site/badges \
             _site/reports/rust \
+            _site/reports/csharp \
             _site/node_modules/ansi-colors-es6 \
             _site/node_modules/strong-type
 
@@ -430,6 +704,12 @@ jobs:
           cp rust/example/index.html _site/rust/example/
           cp rust/guide/index.html _site/rust/guide/
           cp rust/coverage/index.html _site/rust/coverage/
+          cp csharp/index.html CSHARP.md _site/csharp/
+          cp csharp/api/index.html _site/csharp/api/
+          cp csharp/example/index.html _site/csharp/example/
+          cp csharp/guide/index.html _site/csharp/guide/
+          cp csharp/coverage/index.html _site/csharp/coverage/
+          cp --recursive csharp-browser/. _site/csharp/browser/
           cp guide/index.html _site/guide/
           cp api/index.html _site/api/
           cp testing/index.html _site/testing/
@@ -451,6 +731,10 @@ jobs:
           cp --recursive coverage/node _site/reports/node
           cp --recursive coverage/chrome _site/reports/chrome
           cp --recursive rust-coverage/. _site/reports/rust/
+          cp --recursive csharp-coverage/. _site/reports/csharp/
+          if [[ -f data/csharp-benchmark.json ]]; then
+            cp data/csharp-benchmark.json _site/data/
+          fi
 
           test -f _site/index.html
           test -f _site/javascript/index.html
@@ -462,6 +746,17 @@ jobs:
           test -f _site/rust/example/index.html
           test -f _site/rust/guide/index.html
           test -f _site/rust/coverage/index.html
+          test -f _site/csharp/index.html
+          test -f _site/csharp/CSHARP.md
+          test -f _site/csharp/api/index.html
+          test -f _site/csharp/example/index.html
+          test -f _site/csharp/guide/index.html
+          test -f _site/csharp/coverage/index.html
+          test -f _site/csharp/browser/index.html
+          test -f _site/csharp/browser/browser.js
+          test -f _site/csharp/browser/runtests.mjs
+          test -f _site/csharp/browser/_framework/dotnet.js
+          find _site/csharp/browser/_framework -type f -name '*.wasm' -print -quit | grep --quiet .
           test -f _site/guide/index.html
           test -f _site/api/index.html
           test -f _site/testing/index.html
@@ -498,6 +793,11 @@ jobs:
           test -f _site/reports/rust/coverage-summary.json
           test -f _site/reports/rust/html/index.html
           test -f _site/reports/rust/lcov.info
+          test -f _site/reports/csharp/coverage-summary.json
+          test -f _site/reports/csharp/coverage.cobertura.xml
+          if [[ -f data/csharp-benchmark.json ]]; then
+            test -f _site/data/csharp-benchmark.json
+          fi
           test -f _site/node_modules/ansi-colors-es6/index.js
           test -f _site/node_modules/strong-type/index.js
 

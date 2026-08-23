@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="C# vanilla-test native source coverage: enforced 100% line and branch coverage for the .NET core assembly.">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/csharp/coverage/">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <title>C# coverage · vanilla-test</title>
+</head>
+<body data-status-url="../../data/status.json" data-csharp-coverage-url="../../reports/csharp/coverage-summary.json">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header"><div class="site-shell site-header__inner"><a class="brand" href="../../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a><nav class="site-nav" aria-label="Primary navigation"><ul>
+        <li><a href="../../#csharp-overview">Overview</a></li><li><a href="../../javascript/">JavaScript</a></li><li><a href="../../rust/">Rust</a></li><li><a href="../../csharp/">C#</a></li><li><a href="../../csharp/guide/">Guide</a></li><li><a href="../../csharp/example/">Examples</a></li><li><a href="../../csharp/api/">API</a></li><li><a href="../../playground/">Playground</a></li><li><a href="../../cli/#csharp-browser-builder">CLI</a></li><li><a href="../../testing/#csharp-tests">Testing</a></li><li><a href="../../benchmark/#csharp-benchmark-heading">Benchmarks</a></li><li><a href="../../csharp/coverage/" aria-current="page">Coverage</a></li>
+    </ul></nav></div></header>
+
+    <main id="main-content">
+        <header class="site-shell hero--single">
+            <nav class="language-switcher" aria-label="Coverage language"><a href="../../coverage/">JavaScript</a><a href="../../rust/coverage/">Rust</a><a href="./" aria-current="page">C#</a></nav>
+            <p class="eyebrow">C# · native source coverage</p>
+            <h1>Every core line and branch is exercised.</h1>
+            <p class="lede">The native six-method MSTest inventory collects Cobertura evidence for the <code>VanillaTest</code> assembly. CI rejects the run unless both instrumented line and branch coverage are exactly 100%.</p>
+        </header>
+
+        <div class="site-shell page-layout">
+            <article class="prose">
+                <section id="metrics">
+                    <div class="status-band__header"><h2>Latest published native metrics</h2><p class="status-provenance" data-csharp-coverage-state aria-live="polite">Loading C# coverage…</p></div>
+                    <div class="table-wrap"><table><thead><tr><th>Metric</th><th>Percent</th><th>Covered</th></tr></thead><tbody>
+                        <tr><td>Executable lines</td><td class="metric-value" data-csharp-coverage-metric="lines.percent">100%</td><td data-csharp-coverage-count="lines">All instrumented lines</td></tr>
+                        <tr><td>Branches</td><td class="metric-value" data-csharp-coverage-metric="branches.percent">100%</td><td data-csharp-coverage-count="branches">All instrumented branches</td></tr>
+                    </tbody></table></div>
+                    <div class="actions"><a class="button" href="../../reports/csharp/coverage-summary.json">Open the generated summary</a><a class="button button--secondary" href="../../reports/csharp/coverage.cobertura.xml">Download Cobertura XML</a></div>
+                </section>
+
+                <section id="scope">
+                    <h2>Measured scope</h2>
+                    <p>The run executes the six native methods in <code>VanillaTest.Tests</code> and instruments only the production <code>VanillaTest.dll</code> module. The test assembly is excluded from the totals. The measured package code is the <code>net8.0</code> core even though the repository's current test project runs on .NET 10.</p>
+                    <p>The inventory covers:</p>
+                    <ul>
+                        <li>empty-suite reporting, cached result identity, and final suite state;</li>
+                        <li>first-decision behavior, undecided failure, numbering, ordering, and exact report rendering;</li>
+                        <li>all five typed lifecycle transition errors without unintended state changes;</li>
+                        <li>suite isolation and exact Unicode descriptions;</li>
+                        <li>stable exception messages, null rejection, and undefined enum rejection; and</li>
+                        <li>read-only result snapshots.</li>
+                    </ul>
+                    <div class="callout"><strong>Keep unlike evidence separate.</strong><p>Native coverage answers which instrumented C# lines and branches ran. The browser lane separately proves that the multi-file AppBundle loads and that the same six MSTest methods complete under .NET WebAssembly. Browser adapter checks are not merged into the source percentage.</p></div>
+                </section>
+
+                <section id="commands">
+                    <h2>Reproduce the collection</h2>
+                    <div class="code-block"><pre><code>dotnet test dotnet/tests/VanillaTest.Tests/VanillaTest.Tests.csproj \
+  --configuration Release \
+  --collect:"Code Coverage" \
+  --settings dotnet/coverage.runsettings</code></pre></div>
+                    <p>The runsettings select only <code>VanillaTest.dll</code>, exclude the test assembly, and request Cobertura output. CI then locates the generated XML and applies the repository's exact gate:</p>
+                    <div class="code-block"><pre><code>node dotnet/scripts/build-coverage-report.js \
+  path/to/coverage.cobertura.xml \
+  csharp-coverage</code></pre></div>
+                    <p>The report builder validates the Cobertura counts and rates, fails unless covered equals valid and the rate is 100% for both metrics, then emits <code>coverage-summary.json</code> and <code>coverage.cobertura.xml</code>.</p>
+                </section>
+
+                <section id="browser">
+                    <h2>Browser compatibility is its own gate</h2>
+                    <p><code>dotnet vanilla-test --browser</code> publishes the core test project through a generated .NET 10 <code>browser-wasm</code> host. The live page checks its visible site content, runtime import, target label, and complete six-method MSTest summary. That proves a different property than native instrumentation.</p>
+                    <div class="actions"><a class="button" href="../browser/">Run the live C# browser suite</a><a class="button button--secondary" href="../../testing/#csharp-tests">Review every C# gate</a></div>
+                </section>
+
+                <section id="interpret">
+                    <h2>Interpret 100% narrowly</h2>
+                    <ul>
+                        <li>Coverage proves execution of instrumented source, not correctness by itself.</li>
+                        <li>Line and branch metrics come from .NET's Cobertura collector; they are not V8 ranges or Rust LLVM regions.</li>
+                        <li>The custom browser adapter and generated reflection host have separate behavioral and tool tests.</li>
+                        <li>The published files are tied to the successful <code>main</code> workflow that produced them.</li>
+                    </ul>
+                </section>
+
+                <section id="benchmark">
+                    <h2>Coverage is published; the benchmark is pending</h2>
+                    <p>The native benchmark harness can already be reproduced, but no provenance-bearing C# performance record has been published. No C# timing or throughput value is inferred from the coverage run.</p>
+                    <a class="card__link" href="../../benchmark/#csharp-benchmark-heading">Read the C# benchmark status →</a>
+                </section>
+            </article>
+
+            <aside class="page-aside" aria-label="C# coverage sections"><strong>Coverage</strong><ul><li><a href="#metrics">Published metrics</a></li><li><a href="#scope">Measured scope</a></li><li><a href="#commands">Reproduce</a></li><li><a href="#browser">Browser gate</a></li><li><a href="#interpret">Interpretation</a></li><li><a href="#benchmark">Benchmark status</a></li></ul><p>Use <a href="../../coverage/">JavaScript coverage</a> or <a href="../../rust/coverage/">Rust coverage</a> for their runtime-specific evidence.</p></aside>
+        </div>
+    </main>
+
+    <footer class="site-footer"><div class="site-shell site-footer__inner"><p>C# · 100% native line and branch coverage</p><nav aria-label="Project links"><a href="https://github.com/RIAEvangelist/vanilla-test/actions/workflows/ci.yml">CI workflow</a><a href="https://www.nuget.org/packages/vanilla-test">NuGet</a><a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a></nav></div></footer>
+    <script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

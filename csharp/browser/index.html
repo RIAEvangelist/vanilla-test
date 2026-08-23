@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en" data-csharp-browser="running">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Live execution of the vanilla-test six-method C# MSTest inventory in a .NET browser WebAssembly AppBundle.">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/csharp/browser/">
+    <style>
+        :root {
+            color-scheme: dark;
+            --background: #061019;
+            --surface: #0b1925;
+            --surface-code: #041018;
+            --border: #284359;
+            --text: #edf7ff;
+            --muted: #a8bed0;
+            --green: #7ee787;
+            --cyan: #67e8f9;
+            --red: #fda4af;
+            --focus: #f7d154;
+            --content: 72rem;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        html { min-width: 0; background: var(--background); }
+        body { min-height: 100vh; margin: 0; background: radial-gradient(circle at 12% -12%, rgb(20 184 166 / 0.16), transparent 30rem), radial-gradient(circle at 96% 5%, rgb(14 165 233 / 0.11), transparent 26rem), var(--background); color: var(--text); line-height: 1.65; }
+        a { color: var(--cyan); text-underline-offset: 0.18em; }
+        a:hover { color: #b6f4ff; }
+        a:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+        .skip-link { position: fixed; z-index: 100; top: 0.75rem; left: 0.75rem; padding: 0.7rem 1rem; border-radius: 0.5rem; background: var(--focus); color: #111827; font-weight: 800; transform: translateY(-160%); }
+        .skip-link:focus { transform: translateY(0); }
+        .site-shell { width: min(100% - 2.5rem, var(--content)); margin-inline: auto; }
+        .site-header { border-bottom: 1px solid rgb(62 102 130 / 0.56); background: rgb(6 16 25 / 0.92); }
+        .site-header__inner { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4.75rem; padding-block: 0.65rem; }
+        .brand { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 0.75rem; color: var(--text); font-weight: 850; text-decoration: none; }
+        .brand__mark { display: grid; width: 2.35rem; height: 2.35rem; place-items: center; border: 1px solid #397c68; border-radius: 0.7rem; background: #0b3429; color: var(--green); font-size: 0.76rem; }
+        .site-nav ul { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.2rem; margin: 0; padding: 0; list-style: none; }
+        .site-nav a { display: flex; min-height: 2.75rem; align-items: center; padding: 0.48rem 0.68rem; border-radius: 0.48rem; color: var(--muted); font-size: 0.88rem; font-weight: 700; text-decoration: none; }
+        .site-nav a:hover { background: var(--surface); color: var(--text); }
+        .site-nav a[aria-current="page"] { background: #123426; color: var(--green); }
+        .live-shell { padding-block: clamp(3rem, 8vw, 6rem); }
+        .live-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.5rem; }
+        .live-header h1 { max-width: none; margin: 0; font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1.12; letter-spacing: -0.04em; }
+        .eyebrow { margin: 0 0 0.65rem; color: var(--green); font-size: 0.77rem; font-weight: 850; letter-spacing: 0.14em; text-transform: uppercase; }
+        .lede, .prose p, .callout p, .live-summary p { color: var(--muted); }
+        .lede { max-width: 62ch; margin: 1.1rem 0 0; font-size: 1.1rem; }
+        .runtime-badge { padding: 0.45rem 0.7rem; border: 1px solid #397c68; border-radius: 999px; background: #0b3429; color: var(--green); font: 800 0.73rem ui-monospace, Consolas, monospace; letter-spacing: 0.07em; text-transform: uppercase; }
+        .result-panel { padding: 1.4rem; border: 1px solid var(--border); border-radius: 1rem; background: rgb(11 25 37 / 0.86); box-shadow: 0 24px 70px rgb(0 0 0 / 0.28); }
+        .live-summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; align-items: center; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+        .live-summary h2 { margin: 0; font-size: 1.35rem; line-height: 1.2; }
+        .live-summary p { margin: 0.4rem 0 0; }
+        .live-score { color: var(--green); font-size: 2rem; font-weight: 850; }
+        [data-csharp-browser="failed"] .live-score { color: var(--red); }
+        .check-list { display: grid; gap: 0.55rem; margin: 1.25rem 0; padding: 0; list-style: none; }
+        .check-list li { padding: 0.7rem 0.85rem; border: 1px solid var(--border); border-radius: 0.55rem; background: #08151f; color: var(--muted); font-size: 0.88rem; }
+        [data-check-status="passed"] { color: var(--green) !important; }
+        [data-check-status="failed"] { color: var(--red) !important; }
+        .callout { margin-block: 1.5rem; padding: 1rem 1.15rem; border: 1px solid var(--border); border-left: 4px solid var(--cyan); border-radius: 0.5rem; background: rgb(11 25 37 / 0.86); }
+        .callout p { margin: 0.35rem 0 0; }
+        pre, code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+        pre[data-csharp-browser-console] { min-height: 8rem; max-height: 28rem; overflow: auto; padding: 1rem; border: 1px solid var(--border); border-radius: 0.7rem; background: var(--surface-code); color: var(--muted); white-space: pre-wrap; }
+        .section { padding-block: clamp(3rem, 7vw, 5.75rem); border-top: 1px solid var(--border); }
+        .prose h2 { margin: 0 0 1rem; font-size: clamp(1.65rem, 4vw, 2.35rem); line-height: 1.12; letter-spacing: -0.04em; }
+        .code-block { margin: 1.25rem 0; overflow: auto; border: 1px solid var(--border); border-radius: 0.8rem; background: var(--surface-code); }
+        .code-block pre { margin: 0; padding: 1.15rem 1.25rem; }
+        .code-keyword { color: #c4b5fd; }
+        .code-string { color: #86efac; }
+        .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.4rem; }
+        .button { display: inline-flex; min-height: 2.8rem; align-items: center; justify-content: center; padding: 0.67rem 1rem; border: 1px solid #488a75; border-radius: 0.58rem; background: #133c2d; color: #d8ffe6; font-weight: 800; text-decoration: none; }
+        .button--secondary { border-color: #3e6682; background: var(--surface); color: var(--text); }
+        .site-footer { padding-block: 2.25rem; border-top: 1px solid var(--border); background: #050d14; }
+        .site-footer__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+        .site-footer p { margin: 0; color: var(--muted); font-size: 0.84rem; }
+        .site-footer nav { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; }
+        .site-footer a { font-size: 0.84rem; }
+        @media (max-width: 64rem) { .site-header__inner { flex-wrap: wrap; } .site-nav { width: 100%; } .site-nav ul { justify-content: flex-start; } }
+        @media (max-width: 42rem) { .site-shell { width: min(100% - 1.5rem, var(--content)); } .site-nav ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .site-nav a { justify-content: center; } .live-summary { grid-template-columns: 1fr; } }
+    </style>
+    <title>C# browser test · vanilla-test</title>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+        <div class="site-shell site-header__inner">
+            <a class="brand" href="../../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a>
+            <nav class="site-nav" aria-label="Primary navigation">
+                <ul>
+                    <li><a href="../../#csharp-overview">Overview</a></li>
+                    <li><a href="../../javascript/">JavaScript</a></li>
+                    <li><a href="../../rust/">Rust</a></li>
+                    <li><a href="../../csharp/" aria-current="page">C#</a></li>
+                    <li><a href="../../csharp/guide/">Guide</a></li>
+                    <li><a href="../../csharp/example/">Examples</a></li>
+                    <li><a href="../../csharp/api/">API</a></li>
+                    <li><a href="../../playground/">Playground</a></li>
+                    <li><a href="../../cli/#csharp-browser-builder">CLI</a></li>
+                    <li><a href="../../testing/#csharp-tests">Testing</a></li>
+                    <li><a href="../../benchmark/#csharp-benchmark-heading">Benchmarks</a></li>
+                    <li><a href="../../csharp/coverage/">Coverage</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" class="site-shell live-shell">
+        <header class="live-header">
+            <div>
+                <p class="eyebrow">Live runtime verification</p>
+                <h1 data-csharp-browser-site-check="browser page renders the C# test heading" data-csharp-browser-expected="C# tests in this browser">C# tests in this browser</h1>
+                <p class="lede">A .NET 10 AppBundle is loading the same six parameterless MSTest methods used by the native core lane. The runtime identifier is <code data-csharp-browser-target data-csharp-browser-site-check="browser page names the canonical C# target" data-csharp-browser-expected="browser-wasm">browser-wasm</code>.</p>
+            </div>
+            <span class="runtime-badge">C# · .NET WebAssembly</span>
+        </header>
+
+        <section class="result-panel" aria-labelledby="status-title">
+            <div class="live-summary">
+                <div role="status" aria-live="polite" aria-atomic="true">
+                    <h2 id="status-title" data-csharp-browser-result>Starting the .NET runtime…</h2>
+                    <p>Page checks run first. The adapter then imports the generated runtime, executes the compiled MSTest assembly once, and validates its summary.</p>
+                </div>
+                <div class="live-score" data-csharp-browser-score aria-label="C# browser checks pending">0/?</div>
+            </div>
+
+            <h3>Checks running in this page</h3>
+            <ol class="check-list" data-csharp-browser-checks aria-label="C# browser example checks"></ol>
+
+            <div class="callout">
+                <strong>Same six C# test methods, one browser host.</strong>
+                <p>This compiled inventory contains six methods. The adapter requires a zero exit code, a readable nonempty MSTest summary, and every discovered method to succeed. It also checks this page's visible heading and canonical target. Result rows appear here and in DevTools.</p>
+            </div>
+
+            <h3>.NET and adapter console</h3>
+            <pre data-csharp-browser-console role="log" aria-label="Captured C# browser test output">Waiting for .NET console output…</pre>
+        </section>
+
+        <section class="section prose" aria-labelledby="basic-csharp-suite-title">
+            <p class="eyebrow">Copy-ready example</p>
+            <h2 id="basic-csharp-suite-title">A basic C# suite inside MSTest</h2>
+            <p>Keep the test method public and parameterless when it must run through both native MSTest and the stable browser reflection host.</p>
+            <div class="code-block"><pre><code><span class="code-keyword">using</span> Microsoft.VisualStudio.TestTools.UnitTesting;
+<span class="code-keyword">using</span> VanillaTest;
+
+[TestClass]
+<span class="code-keyword">public sealed class</span> BasicTests
+{
+    [TestMethod]
+    <span class="code-keyword">public void</span> LifecyclePasses()
+    {
+        <span class="code-keyword">var</span> test = <span class="code-keyword">new</span> VanillaTestSuite();
+
+        test.Expects(<span class="code-string">"2 + 2 equals 4"</span>);
+        <span class="code-keyword">if</span> (2 + 2 == 4) test.Pass(); <span class="code-keyword">else</span> test.Fail();
+        test.Done();
+
+        test.Expects(<span class="code-string">"uppercase preserves the word"</span>);
+        <span class="code-keyword">if</span> (<span class="code-string">"csharp"</span>.ToUpperInvariant() == <span class="code-string">"CSHARP"</span>) test.Pass(); <span class="code-keyword">else</span> test.Fail();
+        test.Done();
+
+        TestResult result = test.Report();
+        Assert.IsTrue(result.Ok, result.Report);
+        Assert.AreEqual(2, result.Total);
+    }
+}</code></pre></div>
+            <div class="code-block"><pre><code>dotnet test --configuration Release
+dotnet vanilla-test --browser --project BasicTests.csproj</code></pre></div>
+            <div class="callout">
+                <strong>This is not MTP in the browser.</strong>
+                <p>Stable MSTest 4.3.3 does not provide the Microsoft.Testing.Platform browser execution path needed here. The generated .NET 10 host discovers public parameterless <code>[TestMethod]</code> methods with reflection, honors the supported lifecycle attributes, and prints a deterministic summary. Use native MSTest for data rows, injected runner context, filtering, and full adapter behavior.</p>
+            </div>
+        </section>
+
+        <section class="section prose" aria-labelledby="bundle-title">
+            <p class="eyebrow">Deployment boundary</p>
+            <h2 id="bundle-title">The browser result is a multi-file AppBundle.</h2>
+            <p>This page is deployed beside <code>browser.js</code> and the generated <code>_framework/</code> tree. Keep the full output directory together. Copying only this HTML file cannot load .NET or the compiled test assembly.</p>
+            <div class="actions"><a class="button" href="https://github.com/RIAEvangelist/vanilla-test/blob/main/csharp/browser/browser.js">Read the browser adapter</a><a class="button button--secondary" href="../guide/#browser">Build your AppBundle</a><a class="button button--secondary" href="../coverage/">Review C# coverage</a></div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-shell site-footer__inner">
+            <p>Six C# MSTest methods · .NET 10 browser WebAssembly</p>
+            <nav aria-label="Project links"><a href="../">C# documentation</a><a href="https://www.nuget.org/packages/vanilla-test.tool">NuGet tool</a><a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a></nav>
+        </div>
+    </footer>
+    <script type="module" src="./browser.js"></script>
+</body>
+</html>

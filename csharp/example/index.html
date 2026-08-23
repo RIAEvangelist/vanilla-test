@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Copy-ready C# vanilla-test examples for the native lifecycle, MSTest, browser WebAssembly, and a custom browser page.">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/csharp/example/">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <title>C# examples · vanilla-test</title>
+</head>
+<body data-status-url="../../data/status.json">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header"><div class="site-shell site-header__inner"><a class="brand" href="../../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a><nav class="site-nav" aria-label="Primary navigation"><ul>
+        <li><a href="../../#csharp-overview">Overview</a></li><li><a href="../../javascript/">JavaScript</a></li><li><a href="../../rust/">Rust</a></li><li><a href="../../csharp/">C#</a></li><li><a href="../../csharp/guide/">Guide</a></li><li><a href="../../csharp/example/" aria-current="page">Examples</a></li><li><a href="../../csharp/api/">API</a></li><li><a href="../../playground/">Playground</a></li><li><a href="../../cli/#csharp-browser-builder">CLI</a></li><li><a href="../../testing/#csharp-tests">Testing</a></li><li><a href="../../benchmark/#csharp-benchmark-heading">Benchmarks</a></li><li><a href="../../csharp/coverage/">Coverage</a></li>
+    </ul></nav></div></header>
+
+    <main id="main-content">
+        <header class="site-shell hero--single">
+            <nav class="language-switcher" aria-label="Examples language"><a href="../../example/">JavaScript</a><a href="../../rust/example/">Rust</a><a href="./" aria-current="page">C#</a></nav>
+            <p class="eyebrow">C# examples</p>
+            <h1>Copy the smallest complete shape.</h1>
+            <p class="lede">Start with the native PascalCase lifecycle, place it inside ordinary MSTest methods when useful, then build that same assembly into the browser AppBundle.</p>
+        </header>
+
+        <div class="site-shell page-layout">
+            <article class="prose">
+                <section id="basic">
+                    <h2>Basic passing and failing cases</h2>
+                    <div class="code-block"><pre><code><span class="code-keyword">using</span> VanillaTest;
+
+<span class="code-keyword">var</span> test = <span class="code-keyword">new</span> VanillaTestSuite();
+
+test.Expects(<span class="code-string">"2 + 2 equals 4"</span>);
+<span class="code-keyword">if</span> (2 + 2 == 4)
+{
+    test.Pass();
+}
+<span class="code-keyword">else</span>
+{
+    test.Fail();
+}
+test.Done();
+
+test.Expects(<span class="code-string">"uppercase preserves the word"</span>);
+<span class="code-keyword">if</span> (<span class="code-string">"csharp"</span>.ToUpperInvariant() == <span class="code-string">"CSHARP"</span>)
+{
+    test.Pass();
+}
+<span class="code-keyword">else</span>
+{
+    test.Fail();
+}
+test.Done();
+
+TestResult result = test.Report();
+Console.WriteLine(result.Report);
+<span class="code-keyword">return</span> result.Ok ? 0 : 1;</code></pre></div>
+                    <p>The first decision for a case wins. <code>Done()</code> moves the completed numbered row into <code>Passed</code> or <code>Failed</code>, and <code>Report()</code> seals the suite.</p>
+                </section>
+
+                <section id="result">
+                    <h2>Inspect the immutable result</h2>
+                    <div class="code-block"><pre><code>TestResult result = test.Report();
+
+Console.WriteLine($<span class="code-string">"Total: {result.Total}"</span>);
+Console.WriteLine($<span class="code-string">"Failures: {result.FailureCount}"</span>);
+Console.WriteLine($<span class="code-string">"OK: {result.Ok}"</span>);
+
+<span class="code-keyword">foreach</span> (<span class="code-keyword">string</span> row <span class="code-keyword">in</span> result.Passed)
+{
+    Console.WriteLine($<span class="code-string">"PASS {row}"</span>);
+}
+
+<span class="code-keyword">foreach</span> (<span class="code-keyword">string</span> row <span class="code-keyword">in</span> result.Failed)
+{
+    Console.Error.WriteLine($<span class="code-string">"FAIL {row}"</span>);
+}
+
+TestResult cached = test.Report();
+Console.WriteLine(ReferenceEquals(result, cached)); <span class="code-comment">// True</span></code></pre></div>
+                    <p><code>Passed</code> and <code>Failed</code> are read-only snapshots. Each value includes its one-based case number and the <code>.expects</code> label, such as <code>1) .expects addition preserves the total</code>.</p>
+                </section>
+
+                <section id="errors">
+                    <h2>Handle typed lifecycle errors</h2>
+                    <div class="code-block"><pre><code><span class="code-keyword">var</span> test = <span class="code-keyword">new</span> VanillaTestSuite();
+test.Expects(<span class="code-string">"only one active case"</span>);
+
+<span class="code-keyword">try</span>
+{
+    test.Expects(<span class="code-string">"blocked while the first is active"</span>);
+}
+<span class="code-keyword">catch</span> (VanillaTestException error)
+    <span class="code-keyword">when</span> (error.Error == VanillaTestError.TestAlreadyActive)
+{
+    Console.WriteLine(error.Message);
+}
+
+test.Pass();
+test.Done();
+Console.WriteLine(test.Report().Report);</code></pre></div>
+                    <p>The rejected transition leaves the suite unchanged. That is why the active case can still pass, finish, and report normally after the exception.</p>
+                </section>
+
+                <section id="mstest">
+                    <h2>Use the lifecycle inside MSTest</h2>
+                    <div class="code-block"><pre><code><span class="code-keyword">using</span> Microsoft.VisualStudio.TestTools.UnitTesting;
+<span class="code-keyword">using</span> VanillaTest;
+
+<span class="code-keyword">namespace</span> Sample.Tests;
+
+[TestClass]
+<span class="code-keyword">public sealed class</span> CalculationTests
+{
+    [TestMethod]
+    <span class="code-keyword">public void</span> AdditionPreservesTheTotal()
+    {
+        <span class="code-keyword">var</span> test = <span class="code-keyword">new</span> VanillaTestSuite();
+        test.Expects(<span class="code-string">"addition preserves the total"</span>);
+        <span class="code-keyword">if</span> (1 + 2 == 3) test.Pass(); <span class="code-keyword">else</span> test.Fail();
+        test.Done();
+
+        TestResult result = test.Report();
+        Assert.IsTrue(result.Ok, result.Report);
+        Assert.AreEqual(1, result.Total);
+    }
+
+    [TestMethod]
+    <span class="code-keyword">public async</span> Task AsyncWorkIsSupported()
+    {
+        <span class="code-keyword">await</span> Task.Yield();
+        Assert.IsTrue(<span class="code-keyword">new</span> VanillaTestSuite().Report().Ok);
+    }
+}</code></pre></div>
+                    <div class="code-block"><pre><code>dotnet test --configuration Release</code></pre></div>
+                    <p>These public, parameterless methods also fit the browser host. Standard native MSTest remains available for methods that need data rows, injected runner context, filters, or other adapter services.</p>
+                </section>
+
+                <section id="inventory">
+                    <h2>The repository's six-method core inventory</h2>
+                    <p>The live C# browser example does not maintain a second test copy. It publishes these same six methods from <code>VanillaTest.Tests</code>:</p>
+                    <div class="table-wrap"><table><thead><tr><th>Method</th><th>Contract covered</th></tr></thead><tbody>
+                        <tr><td><code>EmptyReportIsPassingCachedAndFinal</code></td><td>Empty pass, cached result, sealed suite.</td></tr>
+                        <tr><td><code>LifecyclePreservesFirstDecisionsOrderAndReport</code></td><td>First decision, undecided failure, ordering, exact report.</td></tr>
+                        <tr><td><code>InvalidTransitionsAreTypedAndDoNotAdvanceNumbering</code></td><td>Stable lifecycle errors and unchanged state.</td></tr>
+                        <tr><td><code>SuitesIsolateUnicodeDescriptionsAndOutcomes</code></td><td>Suite isolation, exact Unicode descriptions.</td></tr>
+                        <tr><td><code>ErrorMessagesAndNullContractAreStable</code></td><td>Error messages, codes, and null handling.</td></tr>
+                        <tr><td><code>ResultCollectionsAreReadOnlySnapshots</code></td><td>Immutable result collections and cached identity.</td></tr>
+                    </tbody></table></div>
+                </section>
+
+                <section id="browser">
+                    <h2>Build the same MSTest assembly for the browser</h2>
+                    <div class="code-block"><pre><code>dotnet workload install wasm-tools
+dotnet tool install --global vanilla-test.tool --version 2.1.0
+
+dotnet vanilla-test --browser \
+  --project tests/Sample.Tests/Sample.Tests.csproj \
+  --out-dir dist/vanilla-test</code></pre></div>
+                    <p>The tool emits a .NET 10 <code>browser-wasm</code> AppBundle. Deploy all of <code>dist/vanilla-test/</code>, including its <code>_framework/</code> directory; this is intentionally not a single-file artifact.</p>
+                </section>
+
+                <section id="custom-page">
+                    <h2>Use a compatible custom browser page</h2>
+                    <div class="code-block"><pre><code>&lt;!doctype html&gt;
+&lt;html lang="en" data-csharp-browser="running"&gt;
+&lt;head&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+    &lt;title&gt;Dashboard browser tests&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1
+      data-csharp-browser-site-check="dashboard renders its heading"
+      data-csharp-browser-expected="Dashboard browser tests"
+    &gt;Dashboard browser tests&lt;/h1&gt;
+
+    &lt;p&gt;Runtime: &lt;code data-csharp-browser-target&gt;browser-wasm&lt;/code&gt;&lt;/p&gt;
+    &lt;p data-csharp-browser-result role="status" aria-live="polite"&gt;Starting…&lt;/p&gt;
+    &lt;strong data-csharp-browser-score&gt;0/?&lt;/strong&gt;
+    &lt;ol data-csharp-browser-checks&gt;&lt;/ol&gt;
+    &lt;pre data-csharp-browser-console role="log"&gt;&lt;/pre&gt;
+
+    &lt;script type="module" src="./browser.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+                    <div class="code-block"><pre><code>dotnet vanilla-test --browser \
+  --project tests/Sample.Tests/Sample.Tests.csproj \
+  --page tests/browser.html</code></pre></div>
+                    <p>The result, score, checks, target, console, and module markers connect the custom page to the generated adapter. The visible heading marker adds one exact browser-site assertion before .NET starts.</p>
+                </section>
+
+                <section id="benchmark">
+                    <h2>Run the pending benchmark harness</h2>
+                    <div class="code-block"><pre><code>dotnet run \
+  --project dotnet/benchmarks/VanillaTest.Benchmarks/VanillaTest.Benchmarks.csproj \
+  --configuration Release -- 100000 5</code></pre></div>
+                    <p>The first number is the case count and the second is the measured sample count. The harness warms up once and validates the report after each timed lifecycle run. Publication is pending, so this site does not present a C# timing or throughput figure.</p>
+                </section>
+            </article>
+
+            <aside class="page-aside" aria-label="C# example sections"><strong>Examples</strong><ul><li><a href="#basic">Basic suite</a></li><li><a href="#result">Result</a></li><li><a href="#errors">Typed errors</a></li><li><a href="#mstest">MSTest</a></li><li><a href="#inventory">Six-method inventory</a></li><li><a href="#browser">Browser build</a></li><li><a href="#custom-page">Custom page</a></li><li><a href="#benchmark">Benchmark harness</a></li></ul><p>See the <a href="../guide/">C# guide</a> for the full deployment path.</p></aside>
+        </div>
+    </main>
+
+    <footer class="site-footer"><div class="site-shell site-footer__inner"><p>C# examples · native lifecycle + existing MSTest browser inventory</p><nav aria-label="Project links"><a href="../browser/">Live browser test</a><a href="https://www.nuget.org/packages/vanilla-test">NuGet</a><a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a></nav></div></footer>
+    <script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

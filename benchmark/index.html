@@ -3,17 +3,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Reproducible JavaScript Node/browser and Rust native vanilla-test benchmarks, with raw samples, exact protocols, and machine provenance.">
+    <meta name="description" content="Reproducible JavaScript, Rust, and C# vanilla-test benchmarks with separate protocols, raw samples, and machine provenance.">
     <meta name="color-scheme" content="dark">
-    <meta property="og:title" content="JavaScript and Rust benchmarks · vanilla-test">
-    <meta property="og:description" content="Separate reproducible benchmark lanes for JavaScript in Node and Chrome and optimized native Rust.">
+    <meta property="og:title" content="JavaScript, Rust, and C# benchmarks · vanilla-test">
+    <meta property="og:description" content="Separate reproducible benchmark lanes for JavaScript, optimized native Rust, and native .NET.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://riaevangelist.github.io/vanilla-test/benchmark/">
     <meta property="og:image" content="https://riaevangelist.github.io/vanilla-test/assets/og.png">
-    <meta property="og:image:alt" content="vanilla-test — native JavaScript testing for Node.js and browsers">
+    <meta property="og:image:alt" content="vanilla-test — separate JavaScript, Rust, and C# benchmark lanes">
     <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/benchmark/">
     <link rel="stylesheet" href="../assets/site.css">
-    <title>JavaScript and Rust benchmarks · vanilla-test</title>
+    <title>JavaScript, Rust, and C# benchmarks · vanilla-test</title>
 </head>
 <body data-status-url="../data/status.json" data-language-scope>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -22,17 +22,18 @@
             <a class="brand" href="../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a>
             <nav class="site-nav" aria-label="Primary navigation">
                 <ul>
-                    <li><a href="../" data-language-href-rust="../#rust-overview">Overview</a></li>
+                    <li><a href="../" data-language-href-rust="../#rust-overview" data-language-href-csharp="../#csharp-overview">Overview</a></li>
                     <li><a href="../javascript/">JavaScript</a></li>
                     <li><a href="../rust/">Rust</a></li>
-                    <li><a href="../guide/" data-language-href-rust="../rust/guide/">Guide</a></li>
-                    <li><a href="../example/" data-language-href-rust="../rust/example/">Examples</a></li>
-                    <li><a href="../api/" data-language-href-rust="../rust/api/">API</a></li>
+                    <li><a href="../csharp/">C#</a></li>
+                    <li><a href="../guide/" data-language-href-rust="../rust/guide/" data-language-href-csharp="../csharp/guide/">Guide</a></li>
+                    <li><a href="../example/" data-language-href-rust="../rust/example/" data-language-href-csharp="../csharp/example/">Examples</a></li>
+                    <li><a href="../api/" data-language-href-rust="../rust/api/" data-language-href-csharp="../csharp/api/">API</a></li>
                     <li><a href="../playground/">Playground</a></li>
-                    <li><a href="../cli/" data-language-href-rust="../cli/#rust-browser-builder">CLI</a></li>
-                    <li><a href="../testing/" data-language-href-rust="../testing/#rust-tests">Testing</a></li>
-                    <li><a href="../benchmark/" data-language-href-rust="../benchmark/#rust-benchmark-heading" aria-current="page">Benchmarks</a></li>
-                    <li><a href="../coverage/" data-language-href-rust="../rust/coverage/">Coverage</a></li>
+                    <li><a href="../cli/" data-language-href-rust="../cli/#rust-browser-builder" data-language-href-csharp="../cli/#csharp-browser-builder">CLI</a></li>
+                    <li><a href="../testing/" data-language-href-rust="../testing/#rust-tests" data-language-href-csharp="../testing/#csharp-tests">Testing</a></li>
+                    <li><a href="../benchmark/" data-language-href-rust="../benchmark/#rust-benchmark-heading" data-language-href-csharp="../benchmark/#csharp-benchmark-heading" aria-current="page">Benchmarks</a></li>
+                    <li><a href="../coverage/" data-language-href-rust="../rust/coverage/" data-language-href-csharp="../csharp/coverage/">Coverage</a></li>
                 </ul>
             </nav>
         </div>
@@ -43,10 +44,11 @@
             <div class="language-switcher" data-language-switcher role="group" aria-label="Benchmark language">
                 <button type="button" data-language-option="javascript" aria-pressed="true">JavaScript</button>
                 <button type="button" data-language-option="rust" aria-pressed="false">Rust</button>
+                <button type="button" data-language-option="csharp" aria-pressed="false">C#</button>
             </div>
             <p class="eyebrow">Auditable performance evidence</p>
             <h1>Benchmarks stay inside their language lanes.</h1>
-            <p class="lede">JavaScript measures core scaling plus one million cases through Node and real-Chrome pipelines. Rust measures its optimized native lifecycle with the standard-library-only harness. Each lane publishes its own boundary and provenance; unlike workloads are never collapsed into one leaderboard.</p>
+            <p class="lede">JavaScript measures core scaling plus one million cases through Node and real-Chrome pipelines. Rust and C# each measure their optimized native lifecycle with a dependency-free harness. Every lane publishes its own boundary and provenance; unlike workloads are never collapsed into one leaderboard.</p>
             <ul class="pill-row" aria-label="JavaScript benchmark protocol summary" data-language-content="javascript">
                 <li class="pill">250–16,000 core cases</li>
                 <li class="pill">1,000,000 pipeline cases</li>
@@ -58,6 +60,12 @@
                 <li class="pill">1 warmup</li>
                 <li class="pill">5 measured samples</li>
                 <li class="pill">0 dependencies</li>
+            </ul>
+            <ul class="pill-row" aria-label="C# benchmark protocol summary" data-language-content="csharp" hidden>
+                <li class="pill">100,000 C# cases</li>
+                <li class="pill">1 warmup</li>
+                <li class="pill">5 measured samples</li>
+                <li class="pill">0 runtime dependencies</li>
             </ul>
         </header>
 
@@ -129,6 +137,14 @@
                     <p>This is a native Rust lifecycle result, not a ranking against the JavaScript end-to-end pipelines. <a href="../data/rust-benchmark.json">Download the Rust benchmark record.</a> <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/benches/lifecycle.rs">Inspect the exact harness.</a></p>
                 </section>
 
+                <section aria-labelledby="csharp-benchmark-heading" data-language-content="csharp" hidden>
+                    <div class="benchmark-heading"><div><p class="eyebrow">Optimized native C#</p><h2 id="csharp-benchmark-heading">Dependency-free .NET lifecycle</h2></div><p>.NET 10 · five measured samples</p></div>
+                    <p>The C# harness performs one warmup, then records five raw samples while putting 100,000 uniquely named passing cases through suite construction, description formatting, <code>Expects()</code>, <code>Pass()</code>, and <code>Done()</code>. <code>Report()</code> is built and validated after the timed lifecycle boundary.</p>
+                    <div class="code-block"><pre><code>dotnet run --project dotnet/benchmarks/VanillaTest.Benchmarks -c Release -- 100000 5</code></pre></div>
+                    <div class="callout"><strong>Publish only a clean, anchored run.</strong><p>The numeric record is added after the implementation commit is clean and identified. This is a native .NET lifecycle protocol, not a ranking against JavaScript pipelines or optimized Rust.</p></div>
+                    <p><a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/dotnet/benchmarks/VanillaTest.Benchmarks/Program.cs">Inspect the exact C# harness.</a></p>
+                </section>
+
                 <section aria-labelledby="method-heading" data-language-content="javascript">
                     <h2 id="method-heading">What “end to end” means here</h2>
                     <ol class="benchmark-steps">
@@ -175,7 +191,7 @@
             <aside class="page-aside" aria-label="JavaScript benchmark controls" data-language-content="javascript">
                 <strong>Fairness controls</strong>
                 <ul>
-                    <li>Separate JavaScript and Rust protocols</li>
+                    <li>Separate JavaScript, Rust, and C# protocols</li>
                     <li>Exact tagged 2.1.1 scaling baseline</li>
                     <li>Same dependencies for both core versions</li>
                     <li>Same unique names and workload</li>
@@ -204,6 +220,19 @@
                 </ul>
                 <p><a href="../data/rust-benchmark.json">Download exact Rust provenance.</a></p>
             </aside>
+            <aside class="page-aside" aria-label="C# benchmark controls" data-language-content="csharp" hidden>
+                <strong>C# protocol</strong>
+                <ul>
+                    <li>.NET 10 Release build</li>
+                    <li>100,000 unique cases</li>
+                    <li>One warmup</li>
+                    <li>Five raw samples</li>
+                    <li>No outlier deletion</li>
+                    <li>Report built and validated</li>
+                    <li>Zero runtime dependencies</li>
+                </ul>
+                <p>Use the commit-anchored record for results, runtime, and machine provenance.</p>
+            </aside>
         </div>
     </main>
 
@@ -213,7 +242,7 @@
         <pre tabindex="0"><code data-source-code>Choose a source file to load it here.</code></pre>
     </dialog>
 
-    <footer class="site-footer"><div class="site-shell site-footer__inner"><p>vanilla-test <span data-status-version>v2</span> · MIT licensed</p><nav aria-label="Project links"><a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a><a href="https://www.npmjs.com/package/vanilla-test" data-language-content="javascript">npm</a><a href="https://crates.io/crates/vanilla-test" data-language-content="rust" hidden>crates.io</a><a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence">License</a></nav></div></footer>
+    <footer class="site-footer"><div class="site-shell site-footer__inner"><p>vanilla-test <span data-status-version>v2</span> · MIT licensed</p><nav aria-label="Project links"><a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a><a href="https://www.npmjs.com/package/vanilla-test" data-language-content="javascript">npm</a><a href="https://crates.io/crates/vanilla-test" data-language-content="rust" hidden>crates.io</a><a href="https://www.nuget.org/packages/vanilla-test" data-language-content="csharp" hidden>NuGet</a><a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence">License</a></nav></div></footer>
     <script type="module" src="../assets/site.js"></script>
     <script type="module" src="./site.js"></script>
 </body>

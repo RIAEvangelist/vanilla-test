@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A C# guide to the vanilla-test .NET 8 lifecycle, native MSTest, and a .NET 10 browser WebAssembly AppBundle.">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/csharp/guide/">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <title>C# guide · vanilla-test</title>
+</head>
+<body data-status-url="../../data/status.json">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header"><div class="site-shell site-header__inner"><a class="brand" href="../../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a><nav class="site-nav" aria-label="Primary navigation"><ul>
+        <li><a href="../../#csharp-overview">Overview</a></li><li><a href="../../javascript/">JavaScript</a></li><li><a href="../../rust/">Rust</a></li><li><a href="../../csharp/">C#</a></li><li><a href="../../csharp/guide/" aria-current="page">Guide</a></li><li><a href="../../csharp/example/">Examples</a></li><li><a href="../../csharp/api/">API</a></li><li><a href="../../playground/">Playground</a></li><li><a href="../../cli/#csharp-browser-builder">CLI</a></li><li><a href="../../testing/#csharp-tests">Testing</a></li><li><a href="../../benchmark/#csharp-benchmark-heading">Benchmarks</a></li><li><a href="../../csharp/coverage/">Coverage</a></li>
+    </ul></nav></div></header>
+
+    <main id="main-content">
+        <header class="site-shell hero--single">
+            <nav class="language-switcher" aria-label="Guide language"><a href="../../guide/">JavaScript</a><a href="../../rust/guide/">Rust</a><a href="./" aria-current="page">C#</a></nav>
+            <p class="eyebrow">C# guide</p>
+            <h1>From .NET test to browser AppBundle.</h1>
+            <p class="lede">Build on the dependency-free .NET 8 lifecycle, keep ordinary MSTest as the native source of diagnostics, and publish the same parameterless test methods through a focused .NET 10 WebAssembly host.</p>
+            <div class="actions"><a class="button" href="../browser/">Run the live C# suite</a><a class="button button--secondary" href="../example/">Copy the examples</a></div>
+        </header>
+
+        <div class="site-shell page-layout">
+            <article class="prose">
+                <section id="requirements">
+                    <h2>1. Choose the lane</h2>
+                    <div class="table-wrap"><table><thead><tr><th>Work</th><th>Required runtime</th><th>Package</th></tr></thead><tbody>
+                        <tr><td>Use <code>VanillaTestSuite</code> natively</td><td>.NET 8 or newer</td><td><code>vanilla-test</code> 2.1.0</td></tr>
+                        <tr><td>Run ordinary MSTest natively</td><td>Your supported .NET test SDK</td><td>MSTest adapter/framework</td></tr>
+                        <tr><td>Publish browser WebAssembly</td><td>.NET 10 SDK + <code>wasm-tools</code></td><td><code>vanilla-test.tool</code> 2.1.0</td></tr>
+                    </tbody></table></div>
+                    <p>The core library does not require the browser tool. Add the tool only to projects that need a deployable browser test.</p>
+                </section>
+
+                <section id="install">
+                    <h2>2. Install the core</h2>
+                    <div class="code-block"><pre><code>dotnet add package vanilla-test --version 2.1.0</code></pre></div>
+                    <p>The package targets <code>net8.0</code> and has no third-party runtime dependencies. It exposes one sequential suite, an immutable result type, and typed lifecycle errors.</p>
+                    <div class="code-block"><pre><code><span class="code-keyword">using</span> VanillaTest;
+
+<span class="code-keyword">var</span> test = <span class="code-keyword">new</span> VanillaTestSuite();
+test.Expects(<span class="code-string">"addition preserves the total"</span>);
+<span class="code-keyword">if</span> (1 + 2 == 3) test.Pass(); <span class="code-keyword">else</span> test.Fail();
+test.Done();
+
+TestResult result = test.Report();
+<span class="code-keyword">if</span> (!result.Ok) <span class="code-keyword">throw new</span> InvalidOperationException(result.Report);</code></pre></div>
+                    <p>Call <code>Done()</code> for every active case. Calling it without a prior decision intentionally records a failure. Once <code>Report()</code> succeeds, the same result object is returned on every later call.</p>
+                </section>
+
+                <section id="mstest">
+                    <h2>3. Keep the inventory in MSTest</h2>
+                    <p>A browser-capable test project can use the ordinary MSTest attributes. This minimal project pins the versions used by this repository:</p>
+                    <div class="code-block"><pre><code>&lt;Project Sdk="Microsoft.NET.Sdk"&gt;
+  &lt;PropertyGroup&gt;
+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+    &lt;IsTestProject&gt;true&lt;/IsTestProject&gt;
+  &lt;/PropertyGroup&gt;
+  &lt;ItemGroup&gt;
+    &lt;PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.9.0" /&gt;
+    &lt;PackageReference Include="MSTest.TestAdapter" Version="4.3.3" /&gt;
+    &lt;PackageReference Include="MSTest.TestFramework" Version="4.3.3" /&gt;
+    &lt;PackageReference Include="vanilla-test" Version="2.1.0" /&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Project&gt;</code></pre></div>
+                    <p>Run it natively first:</p>
+                    <div class="code-block"><pre><code>dotnet test --configuration Release</code></pre></div>
+                    <p>Native MSTest is the canonical path for filters, data-driven cases, runner integrations, and complete failure diagnostics.</p>
+                </section>
+
+                <section id="browser">
+                    <h2>4. Build the browser AppBundle</h2>
+                    <div class="code-block"><pre><code>dotnet workload install wasm-tools
+dotnet tool install --global vanilla-test.tool --version 2.1.0
+dotnet vanilla-test --browser --project tests/MyProject.Tests.csproj</code></pre></div>
+                    <p>The tool resolves paths from the selected project, creates a generated host under <code>obj/vanilla-test/browser-host/</code>, and publishes a Release <code>net10.0</code> application for <code>browser-wasm</code>. With no <code>--out-dir</code>, the AppBundle lands in <code>dist/vanilla-test/</code> beside that project.</p>
+                    <div class="code-block"><pre><code>dist/vanilla-test/
+├── index.html
+├── browser.js
+├── runtests.mjs
+├── _framework/
+└── .vanilla-test-browser-output</code></pre></div>
+                    <p>This is a multi-file deployment. Keep the complete <code>_framework/</code> tree beside the page and scripts. The ownership marker lets later builds safely refresh the directory; the tool refuses to overwrite an unrelated nonempty destination.</p>
+                    <div class="callout"><strong>Stable host, narrow contract.</strong><p>MSTest 4.3.3 does not expose the stable Microsoft.Testing.Platform browser path this lane needs. The generated host therefore uses MSTest attributes plus deterministic reflection. It runs public, parameterless test methods; parameterized and data-expanded runner features stay native.</p></div>
+                </section>
+
+                <section id="page">
+                    <h2>5. Test a custom page</h2>
+                    <p>Start from the tool's <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/csharp/browser/runner.html">built-in runner</a>, preserve its required hooks, and add visible site checks:</p>
+                    <div class="code-block"><pre><code>&lt;h1
+  data-csharp-browser-site-check="browser site renders its heading"
+  data-csharp-browser-expected="Dashboard tests"
+&gt;Dashboard tests&lt;/h1&gt;
+
+&lt;code data-csharp-browser-target&gt;browser-wasm&lt;/code&gt;
+&lt;p data-csharp-browser-result&gt;Starting…&lt;/p&gt;
+&lt;strong data-csharp-browser-score&gt;0/?&lt;/strong&gt;
+&lt;ol data-csharp-browser-checks&gt;&lt;/ol&gt;
+&lt;pre data-csharp-browser-console&gt;&lt;/pre&gt;
+&lt;script type="module" src="./browser.js"&gt;&lt;/script&gt;</code></pre></div>
+                    <div class="code-block"><pre><code>dotnet vanilla-test --browser \
+  --project tests/MyProject.Tests.csproj \
+  --page tests/browser.html \
+  --out-dir artifacts/browser</code></pre></div>
+                    <p>The custom page becomes the AppBundle's <code>index.html</code>. Each marked element must be visible. When <code>data-csharp-browser-expected</code> is present, its rendered text must match exactly. The target marker must say <code>browser-wasm</code>.</p>
+                </section>
+
+                <section id="run">
+                    <h2>6. Serve and verify the whole directory</h2>
+                    <div class="code-block"><pre><code>npx --yes node-http-server@9.1.0 \
+  --root dist/vanilla-test \
+  --port 4173</code></pre></div>
+                    <p>Open <code>http://localhost:4173/</code>. The pinned <code>node-http-server</code> command serves the complete AppBundle from its generated root. The page imports <code>_framework/dotnet.js</code>, captures the .NET console stream, renders browser checks, and verifies that the MSTest summary has no failed methods. Static hosting must preserve the generated paths and serve WebAssembly assets with an appropriate MIME type.</p>
+                    <p>For a command-line CI pass, run the included Node entry from the AppBundle:</p>
+                    <div class="code-block"><pre><code>node tests/dist/vanilla-test/runtests.mjs --output Detailed</code></pre></div>
+                </section>
+
+                <section id="host-contract">
+                    <h2>7. Know what the reflection host runs</h2>
+                    <ul>
+                        <li>Public instance methods with <code>[TestMethod]</code> on <code>[TestClass]</code> types are discovered in deterministic type-and-method order.</li>
+                        <li>A fresh class instance is constructed for every method.</li>
+                        <li>Parameterless synchronous, <code>Task</code>, and <code>ValueTask</code> methods are supported.</li>
+                        <li><code>[Ignore]</code>, <code>[TestInitialize]</code>, <code>[TestCleanup]</code>, <code>IDisposable</code>, and <code>IAsyncDisposable</code> are honored.</li>
+                        <li>Parameterized methods fail with an explicit unsupported message; data-row expansion and <code>TestContext</code> injection are not emulated.</li>
+                    </ul>
+                    <p>The repository uses this exact host to run its same six core MSTest methods in the browser. Use native <code>dotnet test</code> when a suite depends on broader adapter behavior.</p>
+                </section>
+
+                <section id="next">
+                    <h2>Next</h2>
+                    <div class="grid grid--two"><article class="card"><span class="card__label">Copy</span><h3>Complete examples</h3><p>Use the native class, MSTest inventory, CLI invocation, or custom page directly.</p><a class="card__link" href="../example/">Open C# examples →</a></article><article class="card"><span class="card__label">Inspect</span><h3>API contract</h3><p>Review every public member, stable error code, result property, and tool option.</p><a class="card__link" href="../api/">Open the C# API →</a></article></div>
+                </section>
+            </article>
+
+            <aside class="page-aside" aria-label="C# guide sections"><strong>On this page</strong><ul><li><a href="#requirements">Requirements</a></li><li><a href="#install">Install</a></li><li><a href="#mstest">Native MSTest</a></li><li><a href="#browser">Browser build</a></li><li><a href="#page">Custom page</a></li><li><a href="#run">Serve and verify</a></li><li><a href="#host-contract">Host contract</a></li></ul><p>Need exact signatures? Open the <a href="../api/">C# API reference</a>.</p></aside>
+        </div>
+    </main>
+
+    <footer class="site-footer"><div class="site-shell site-footer__inner"><p>C# guide · native .NET + browser WebAssembly</p><nav aria-label="Project links"><a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/CSHARP.md">C# README</a><a href="https://www.nuget.org/packages/vanilla-test.tool">NuGet tool</a><a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a></nav></div></footer>
+    <script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

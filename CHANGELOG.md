@@ -6,7 +6,7 @@ All notable changes to this project are documented here.
 
 ## [2.1.3] - 2026-08-22
 
-Package snapshot: JavaScript/npm `2.1.3`; Rust/crates.io `2.1.0`.
+Package snapshot: JavaScript/npm `2.1.3`; Rust/crates.io `2.1.0`; C#/NuGet library and tool `2.1.0`.
 
 ### Added
 
@@ -19,15 +19,22 @@ Package snapshot: JavaScript/npm `2.1.3`; Rust/crates.io `2.1.0`.
 - A dependency-free optimized Rust lifecycle benchmark with raw samples, a recorded protocol, and machine provenance.
 - A numeric-tag release workflow that validates the shared version line and attaches the exact published npm and crates.io artifacts before creating the GitHub release.
 - Built-in Rust/LLVM source coverage for the native unit-test run, publishing region, executable-line, function, LCOV, JSON, and detailed HTML evidence without a coverage crate or Cargo plugin.
+- A dependency-free C# `net8.0` library with the same sequential lifecycle, exact unique descriptions, first-decision behavior, automatic undecided failure, immutable results, typed lifecycle errors, and cached reporting.
+- A companion `vanilla-test.tool` .NET tool that publishes an existing MSTest project as a complete `browser-wasm` AppBundle and executes its public parameterless test methods through a focused reflection host.
+- Native C# lifecycle and tool tests, 100% line and branch coverage gates, clean NuGet library/tool smoke checks, and a real-Chrome run of the generated .NET AppBundle.
+- A visible C# browser example plus custom-page checks that report the reused MSTest inventory, AppBundle target, site assertions, and captured .NET console output on-page.
+- A dependency-free optimized C# lifecycle benchmark harness with the same warmup, five-sample, timed-lifecycle, and post-timer report-validation shape as the native Rust lane.
 
 ### Documentation
 
 - Defined multi-language versioning: major and minor versions stay aligned, language-specific patches may differ, and every GitHub release includes the current artifact and exact version for every supported language.
-- Split the project overview, JavaScript README, and Rust README by ownership; added persistent JavaScript/Rust documentation selectors and dedicated language landing pages.
-- Added npm and crates.io install/download badges, a four-runtime support matrix, per-language benchmark evidence, and native/browser test data to the project README.
+- Split the project overview and three language READMEs by ownership; added persistent JavaScript/Rust/C# documentation selectors and dedicated language landing pages.
+- Added npm, crates.io, and NuGet install/download badges, a six-runtime support matrix, per-language benchmark evidence, and native/browser test data to the project README.
 - Added dedicated Rust Guide, Examples, API, and Coverage pages paired with the existing JavaScript pages; JavaScript remains the default documentation lane.
-- Added one shared dependency-free JavaScript/Rust selector to the mixed Overview, CLI, Testing, and Benchmark pages, with JavaScript visible by default and deep-linked Rust sections activated automatically.
-- Split JavaScript V8 and Rust LLVM coverage evidence while keeping Rust browser WebAssembly as a separate pass/fail compatibility gate.
+- Added one shared dependency-free JavaScript/Rust/C# selector to the mixed Overview, CLI, Testing, and Benchmark pages, with JavaScript visible by default and deep-linked language sections activated automatically.
+- Split JavaScript V8, Rust LLVM, and C# .NET coverage evidence while keeping both browser WebAssembly paths as separate pass/fail compatibility gates.
+- Added a C# README and dedicated landing, Guide, Examples, API, Coverage, and live browser pages; expanded shared language selectors, navigation, CLI, Testing, and Benchmark documentation to three languages.
+- Documented that .NET browser WebAssembly ships as a coordinated multi-file AppBundle rather than a single standalone WASM file, and kept native .NET coverage separate from browser compatibility evidence.
 
 ## [2.1.2] - 2026-08-21
 

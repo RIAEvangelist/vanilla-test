@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-csharp-browser="running">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>C# browser tests · vanilla-test</title>
+    <style>
+        :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+        body { max-width: 52rem; margin: 0 auto; padding: 3rem 1.25rem; background: #061019; color: #edf7ff; }
+        code { color: #67e8f9; }
+        [data-check-status="passed"] { color: #7ee787; }
+        [data-check-status="failed"] { color: #fda4af; }
+        pre { overflow: auto; padding: 1rem; border: 1px solid #284359; background: #041018; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1 data-csharp-browser-site-check="browser page renders its heading" data-csharp-browser-expected="C# browser tests">C# browser tests</h1>
+        <p>The existing MSTest assembly runs through .NET WebAssembly on <code data-csharp-browser-target>browser-wasm</code>.</p>
+        <p data-csharp-browser-result role="status" aria-live="polite" aria-atomic="true">Starting the .NET runtime…</p>
+        <p><strong data-csharp-browser-score>0/?</strong></p>
+        <ol data-csharp-browser-checks></ol>
+        <pre data-csharp-browser-console role="log" aria-label="C# test output"></pre>
+    </main>
+    <script type="module" src="./browser.js"></script>
+</body>
+</html>

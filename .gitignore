@@ -9,3 +9,10 @@ node_modules/
 /.coverage-shared/
 /benchmark/.work/
 *.tgz
+*.nupkg
+*.snupkg
+/dotnet/**/bin/
+/dotnet/**/obj/
+/.work/
+/csharp-browser/
+/TestResults/

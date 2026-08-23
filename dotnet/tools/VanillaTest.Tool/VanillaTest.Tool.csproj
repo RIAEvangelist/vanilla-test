@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>dotnet-vanilla-test</AssemblyName>
+    <RootNamespace>VanillaTest.Tool</RootNamespace>
+    <InformationalVersion>2.1.0</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>dotnet-vanilla-test</ToolCommandName>
+    <PackageId>vanilla-test.tool</PackageId>
+    <Version>2.1.0</Version>
+    <Authors>Roshi _ _</Authors>
+    <Description>Build an existing MSTest assembly as a deployable .NET browser WebAssembly test bundle</Description>
+    <PackageTags>testing;mstest;browser;wasm;dotnet-tool</PackageTags>
+    <PackageReadmeFile>CSHARP.md</PackageReadmeFile>
+    <PackageLicenseFile>licence</PackageLicenseFile>
+    <RepositoryUrl>https://github.com/RIAEvangelist/vanilla-test</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://riaevangelist.github.io/vanilla-test/csharp/</PackageProjectUrl>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../../../csharp/browser/browser.js" LogicalName="VanillaTest.Tool.browser.js" />
+    <EmbeddedResource Include="../../../csharp/browser/runner.html" LogicalName="VanillaTest.Tool.runner.html" />
+    <EmbeddedResource Include="../../../csharp/browser/runtests.mjs" LogicalName="VanillaTest.Tool.runtests.mjs" />
+    <None Include="../../../CSHARP.md" Pack="true" PackagePath="/" />
+    <None Include="../../../licence" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>VanillaTest</AssemblyName>
+    <RootNamespace>VanillaTest</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+
+    <IsPackable>true</IsPackable>
+    <PackageId>vanilla-test</PackageId>
+    <Version>2.1.0</Version>
+    <Authors>Roshi _ _</Authors>
+    <Description>Minimal, dependency-free testing for native C# and browser WebAssembly</Description>
+    <PackageTags>testing;test;minimal;zero-dependency;wasm</PackageTags>
+    <PackageReadmeFile>CSHARP.md</PackageReadmeFile>
+    <PackageLicenseFile>licence</PackageLicenseFile>
+    <RepositoryUrl>https://github.com/RIAEvangelist/vanilla-test</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://riaevangelist.github.io/vanilla-test/csharp/</PackageProjectUrl>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../../CSHARP.md" Pack="true" PackagePath="/" />
+    <None Include="../../../licence" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

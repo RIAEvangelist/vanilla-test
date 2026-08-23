@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="API reference for the vanilla-test C# core, result and error types, and .NET browser WebAssembly tool.">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/csharp/api/">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <title>C# API · vanilla-test</title>
+</head>
+<body data-status-url="../../data/status.json">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header"><div class="site-shell site-header__inner"><a class="brand" href="../../" aria-label="vanilla-test documentation home"><span class="brand__mark" aria-hidden="true">VT</span><span>vanilla-test</span></a><nav class="site-nav" aria-label="Primary navigation"><ul>
+        <li><a href="../../#csharp-overview">Overview</a></li><li><a href="../../javascript/">JavaScript</a></li><li><a href="../../rust/">Rust</a></li><li><a href="../../csharp/">C#</a></li><li><a href="../../csharp/guide/">Guide</a></li><li><a href="../../csharp/example/">Examples</a></li><li><a href="../../csharp/api/" aria-current="page">API</a></li><li><a href="../../playground/">Playground</a></li><li><a href="../../cli/#csharp-browser-builder">CLI</a></li><li><a href="../../testing/#csharp-tests">Testing</a></li><li><a href="../../benchmark/#csharp-benchmark-heading">Benchmarks</a></li><li><a href="../../csharp/coverage/">Coverage</a></li>
+    </ul></nav></div></header>
+
+    <main id="main-content">
+        <header class="site-shell hero--single">
+            <nav class="language-switcher" aria-label="API language"><a href="../../api/">JavaScript</a><a href="../../rust/api/">Rust</a><a href="./" aria-current="page">C#</a></nav>
+            <p class="eyebrow">C# API reference · vanilla-test 2.1.0</p>
+            <h1>One suite, one result, typed transitions.</h1>
+            <p class="lede">The dependency-free <code>net8.0</code> package exposes four public types. The separate .NET 10 tool turns an existing MSTest project into a browser WebAssembly AppBundle.</p>
+        </header>
+
+        <div class="site-shell page-layout">
+            <article class="prose">
+                <section id="namespace">
+                    <h2>Namespace and package</h2>
+                    <div class="table-wrap"><table><tbody>
+                        <tr><th>NuGet package</th><td><code>vanilla-test</code> 2.1.0</td></tr>
+                        <tr><th>Target framework</th><td><code>net8.0</code></td></tr>
+                        <tr><th>Namespace</th><td><code>VanillaTest</code></td></tr>
+                        <tr><th>Runtime dependencies</th><td>None beyond the .NET base class library</td></tr>
+                        <tr><th>Public types</th><td><code>VanillaTestSuite</code>, <code>TestResult</code>, <code>VanillaTestException</code>, <code>VanillaTestError</code></td></tr>
+                    </tbody></table></div>
+                    <div class="code-block"><pre><code>dotnet add package vanilla-test --version 2.1.0</code></pre></div>
+                </section>
+
+                <section id="suite">
+                    <h2><code>VanillaTestSuite</code></h2>
+                    <p>A sealed, single-use, sequential suite. Its public parameterless constructor creates an empty instance with no active case.</p>
+                    <div class="table-wrap"><table><thead><tr><th>Member</th><th>Return</th><th>Contract</th></tr></thead><tbody>
+                        <tr><td><code>VanillaTestSuite()</code></td><td>—</td><td>Creates an empty isolated suite.</td></tr>
+                        <tr><td><code>Expects(string description)</code></td><td><code>void</code></td><td>Starts one case. Descriptions use ordinal, case-sensitive uniqueness; an empty string is allowed.</td></tr>
+                        <tr><td><code>Pass()</code></td><td><code>void</code></td><td>Records the active case as passed when it has no earlier decision.</td></tr>
+                        <tr><td><code>Fail()</code></td><td><code>void</code></td><td>Records the active case as failed when it has no earlier decision.</td></tr>
+                        <tr><td><code>Done()</code></td><td><code>void</code></td><td>Closes the active case; no decision defaults to failure.</td></tr>
+                        <tr><td><code>Report()</code></td><td><code>TestResult</code></td><td>Rejects an active case, otherwise seals the suite and returns the same cached result thereafter.</td></tr>
+                    </tbody></table></div>
+                    <h3>First-decision rule</h3>
+                    <div class="code-block"><pre><code>test.Expects(<span class="code-string">"first decision wins"</span>);
+test.Pass();
+test.Fail();
+test.Done();
+
+Console.WriteLine(test.Report().Ok); <span class="code-comment">// True</span></code></pre></div>
+                    <p>Calling <code>Pass()</code> or <code>Fail()</code> again while the same case is active is a no-op. Calling either method without an active case throws <code>VanillaTestException</code>.</p>
+                </section>
+
+                <section id="result">
+                    <h2><code>TestResult</code></h2>
+                    <p>A sealed immutable summary. Users obtain it from <code>Report()</code>; its constructor is internal.</p>
+                    <div class="table-wrap"><table><thead><tr><th>Property</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+                        <tr><td><code>Passed</code></td><td><code>IReadOnlyList&lt;string&gt;</code></td><td>Read-only numbered rows that passed, in original case order.</td></tr>
+                        <tr><td><code>Failed</code></td><td><code>IReadOnlyList&lt;string&gt;</code></td><td>Read-only numbered rows that failed, in original case order.</td></tr>
+                        <tr><td><code>Total</code></td><td><code>int</code></td><td>Completed passed plus failed cases.</td></tr>
+                        <tr><td><code>FailureCount</code></td><td><code>int</code></td><td>Number of failed cases.</td></tr>
+                        <tr><td><code>Ok</code></td><td><code>bool</code></td><td><code>true</code> when <code>FailureCount</code> is zero, including an empty suite.</td></tr>
+                        <tr><td><code>Report</code></td><td><code>string</code></td><td>Plain-text summary with totals followed by failed and passed rows.</td></tr>
+                    </tbody></table></div>
+                    <p>Rendered rows preserve their original one-based number and exact description:</p>
+                    <div class="code-block"><pre><code>1) .expects first passes
+2) .expects second fails</code></pre></div>
+                    <p><code>Passed</code> and <code>Failed</code> are backed by read-only snapshots. Casting them to a mutable collection does not make mutation valid.</p>
+                </section>
+
+                <section id="errors">
+                    <h2><code>VanillaTestException</code> and <code>VanillaTestError</code></h2>
+                    <p><code>VanillaTestException</code> is a sealed <code>InvalidOperationException</code> with an <code>Error</code> property containing the stable enum value. A rejected lifecycle transition does not otherwise advance the suite.</p>
+                    <div class="table-wrap"><table><thead><tr><th>Error</th><th>Thrown when</th><th>Message</th></tr></thead><tbody>
+                        <tr><td><code>SuiteAlreadyReported</code></td><td><code>Expects()</code> follows a successful report.</td><td><code>this vanilla-test suite has already reported</code></td></tr>
+                        <tr><td><code>TestAlreadyActive</code></td><td><code>Expects()</code> is called while a case is active.</td><td><code>a test is already active; call Done() first</code></td></tr>
+                        <tr><td><code>DuplicateDescription</code></td><td>An exact description is reused in one suite.</td><td><code>test descriptions must be unique</code></td></tr>
+                        <tr><td><code>NoActiveTest</code></td><td><code>Pass()</code>, <code>Fail()</code>, or <code>Done()</code> has no active case.</td><td><code>there is no active test; call Expects() first</code></td></tr>
+                        <tr><td><code>ActiveTestNotDone</code></td><td><code>Report()</code> is called while a case is active.</td><td><code>the active test is not complete; call Done() before Report()</code></td></tr>
+                    </tbody></table></div>
+                    <p><code>Expects(null)</code> throws <code>ArgumentNullException</code>. Constructing <code>VanillaTestException</code> with an undefined enum value throws <code>ArgumentOutOfRangeException</code>.</p>
+                </section>
+
+                <section id="state">
+                    <h2>Lifecycle state</h2>
+                    <div class="table-wrap"><table><thead><tr><th>State</th><th>Allowed next calls</th><th>Rejected calls</th></tr></thead><tbody>
+                        <tr><td>Empty or between cases</td><td><code>Expects()</code>, <code>Report()</code></td><td><code>Pass()</code>, <code>Fail()</code>, <code>Done()</code></td></tr>
+                        <tr><td>Case active</td><td><code>Pass()</code>, <code>Fail()</code>, <code>Done()</code></td><td><code>Expects()</code>, <code>Report()</code></td></tr>
+                        <tr><td>Reported</td><td><code>Report()</code> returns cached result</td><td><code>Expects()</code>; decision/completion calls still have no active case</td></tr>
+                    </tbody></table></div>
+                    <div class="callout"><strong>Sequential by design.</strong><p>A suite owns one mutable active case and is not a concurrent scheduler. Use a separate <code>VanillaTestSuite</code> instance for each independent flow.</p></div>
+                </section>
+
+                <section id="tool">
+                    <h2><code>vanilla-test.tool</code> 2.1.0</h2>
+                    <p>The .NET 10 global tool installs the <code>dotnet vanilla-test</code> command:</p>
+                    <div class="code-block"><pre><code>dotnet tool install --global vanilla-test.tool --version 2.1.0
+dotnet vanilla-test --browser [--project PATH] [--out-dir PATH] [--page PATH]</code></pre></div>
+                    <div class="table-wrap"><table><thead><tr><th>Option</th><th>Contract</th></tr></thead><tbody>
+                        <tr><td><code>--browser</code></td><td>Required explicit build mode.</td></tr>
+                        <tr><td><code>--project PATH</code></td><td>Selects an MSTest <code>.csproj</code>. Without it, the current directory must contain exactly one project.</td></tr>
+                        <tr><td><code>--out-dir PATH</code></td><td>AppBundle output relative to the selected project. Default: <code>dist/vanilla-test</code>.</td></tr>
+                        <tr><td><code>--page PATH</code></td><td>Compatible custom HTML page relative to the selected project.</td></tr>
+                        <tr><td><code>--help</code>, <code>-h</code></td><td>Prints usage and exits successfully.</td></tr>
+                        <tr><td><code>--version</code>, <code>-V</code></td><td>Prints the tool version and exits successfully.</td></tr>
+                    </tbody></table></div>
+                    <p>Unknown options, missing values, missing projects/pages, ambiguous default projects, unsafe nonempty output directories, metadata failures, publish failures, and incomplete AppBundles are reported as tool errors with exit code 2.</p>
+                </section>
+
+                <section id="browser-host">
+                    <h2>Generated browser host contract</h2>
+                    <p>The tool publishes a generated <code>net10.0</code>, <code>browser-wasm</code>, self-contained AppBundle. It references the selected project and MSTest.TestFramework 4.3.3. It does not invoke Microsoft.Testing.Platform.</p>
+                    <div class="table-wrap"><table><thead><tr><th>Supported</th><th>Deliberately outside the host</th></tr></thead><tbody>
+                        <tr><td>Public instance <code>[TestMethod]</code> discovery on <code>[TestClass]</code></td><td>MTP and adapter protocol emulation</td></tr>
+                        <tr><td>Parameterless synchronous, <code>Task</code>, and <code>ValueTask</code> methods</td><td>Parameterized and data-row expansion</td></tr>
+                        <tr><td><code>[Ignore]</code>, test initialization and cleanup</td><td><code>TestContext</code> or other runner injection</td></tr>
+                        <tr><td>Per-method construction and sync/async disposal</td><td>Native filters and rich adapter diagnostics</td></tr>
+                    </tbody></table></div>
+                    <p>Discovery order is ordinal by declaring type full name and then method name. The host prints <code>PASS</code>, <code>FAIL</code>, or <code>SKIP</code> lines, followed by total, failed, succeeded, and skipped counts. Any failure produces a nonzero result.</p>
+                </section>
+
+                <section id="page-contract">
+                    <h2>Compatible page hooks</h2>
+                    <div class="table-wrap"><table><thead><tr><th>Hook</th><th>Purpose</th></tr></thead><tbody>
+                        <tr><td><code>data-csharp-browser-result</code></td><td>Receives the aggregate human-readable result.</td></tr>
+                        <tr><td><code>data-csharp-browser-score</code></td><td>Receives MSTest and browser-check totals.</td></tr>
+                        <tr><td><code>data-csharp-browser-checks</code></td><td>Receives one row per browser-side check.</td></tr>
+                        <tr><td><code>data-csharp-browser-target</code></td><td>Must visibly contain <code>browser-wasm</code>.</td></tr>
+                        <tr><td><code>data-csharp-browser-console</code></td><td>Receives captured .NET and adapter console output.</td></tr>
+                        <tr><td><code>data-csharp-browser-site-check</code></td><td>Names a visible element assertion.</td></tr>
+                        <tr><td><code>data-csharp-browser-expected</code></td><td>Optionally requires exact visible text.</td></tr>
+                        <tr><td><code>&lt;script type="module" src="./browser.js"&gt;</code></td><td>Loads the generated adapter beside the page.</td></tr>
+                    </tbody></table></div>
+                    <p>The tool validates the result, score, checks, target, and module hooks before publishing. The console and site-check hooks make a custom page fully observable.</p>
+                </section>
+            </article>
+
+            <aside class="page-aside" aria-label="C# API sections"><strong>API</strong><ul><li><a href="#namespace">Package</a></li><li><a href="#suite">VanillaTestSuite</a></li><li><a href="#result">TestResult</a></li><li><a href="#errors">Errors</a></li><li><a href="#state">State</a></li><li><a href="#tool">CLI tool</a></li><li><a href="#browser-host">Browser host</a></li><li><a href="#page-contract">Page hooks</a></li></ul><p>See <a href="../example/">copy-ready examples</a> for complete source.</p></aside>
+        </div>
+    </main>
+
+    <footer class="site-footer"><div class="site-shell site-footer__inner"><p>C# API · vanilla-test 2.1.0 + vanilla-test.tool 2.1.0</p><nav aria-label="Project links"><a href="https://www.nuget.org/packages/vanilla-test">NuGet package</a><a href="https://www.nuget.org/packages/vanilla-test.tool">NuGet tool</a><a href="https://github.com/RIAEvangelist/vanilla-test">Source</a></nav></div></footer>
+    <script type="module" src="../../assets/site.js"></script>
+</body>
+</html>
