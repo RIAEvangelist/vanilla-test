@@ -89,7 +89,24 @@ cargo install vanilla-test --version 2.1.0
 cargo vanilla-test --browser
 ```
 
-`cargo vanilla-test --browser` compiles the selected package's existing library tests and emits a deployable `dist/vanilla-test/` directory containing `index.html`, `browser.js`, and `vanilla-test-tests.wasm`. Use `--out-dir PATH` to change the destination or `--manifest-path crates/name/Cargo.toml` to select a workspace member.
+`cargo vanilla-test --browser` compiles the selected package's existing library tests and emits a deployable `dist/vanilla-test/` directory containing `index.html`, `browser.js`, and `vanilla-test-tests.wasm`. Use `--out-dir PATH` to change the destination or `--manifest-path crates/name/Cargo.toml` to select a workspace member. The generated page is a working example: it verifies visible document text (including the canonical target label), result hooks, artifact response, WASM MIME type, streaming instantiation, and `main()` export, then runs the Rust harness. The same lines are written to the page and the browser console.
+
+Use a compatible custom page when the browser site itself is part of the test:
+
+```sh
+cargo vanilla-test --browser --page tests/browser.html
+```
+
+`--page` validates and copies that file into the deployable directory as `index.html`. Start from the [built-in runner](https://github.com/RIAEvangelist/vanilla-test/blob/main/rust/browser/runner.html), keep its result hooks and `./browser.js` module, then mark any visible text that the page should verify:
+
+```html
+<h1
+  data-rust-browser-site-check="browser site renders its heading"
+  data-rust-browser-expected="Dashboard"
+>Dashboard</h1>
+```
+
+Each marked element becomes one named browser check without another library or JavaScript test wrapper. Site-check failures are reported but do not suppress the Rust harness; a failed WASM delivery step skips only the browser steps that depend on it.
 
 Under the hood, the dependency-free Cargo subcommand runs:
 
@@ -107,11 +124,11 @@ const exitCode = instance.exports.main();
 if (exitCode !== 0) throw new Error(`Rust tests exited with ${exitCode}`);
 ```
 
-The repository's deploy workflow resolves that generated artifact, runs it in real Chrome, and publishes it at the [live Rust browser path](https://riaevangelist.github.io/vanilla-test/rust/browser/). The Rust test logic appears once in `src/lib.rs`; native Cargo and browser WASM execute that same unit-test inventory.
+The repository's deploy workflow resolves that generated artifact, runs it in real Chrome, verifies the visible checks, and publishes it at the [live Rust browser path](https://riaevangelist.github.io/vanilla-test/rust/browser/). That page also contains a copy-ready basic Rust suite. The Rust test logic appears once in `src/lib.rs`; native Cargo and browser WASM execute that same unit-test inventory.
 
-The `wasm32-unknown-unknown` target is intentionally minimal. This crate's `String`, `Vec`, `HashSet`, `Arc`, formatting, and result paths are supported. Browser execution provides a pass/fail exit status; native Cargo remains responsible for full libtest diagnostics and doctests. A panic traps the WASM run, and operating-system or thread-dependent tests do not belong in this browser lane.
+The exact target name is `wasm32-unknown-unknown`. It is intentionally minimal and provides no browser DOM or console host API; standard output is inert, so the generated libtest harness exposes aggregate status rather than per-test console lines. The adapter does not copy or pretend to recover Rust test names: it reports its browser-side checks and the real Rust harness status. Native Cargo remains responsible for individual Rust test names, full libtest diagnostics, and doctests. This crate's `String`, `Vec`, `HashSet`, `Arc`, formatting, and result paths are supported; a panic traps the WASM run, and operating-system or thread-dependent tests do not belong in this browser lane. See Rust's [`wasm32-unknown-unknown` target documentation](https://doc.rust-lang.org/stable/rustc/platform-support/wasm32-unknown-unknown.html).
 
-Deploy the output directory to any static HTTP host. Serve `.wasm` with `application/wasm` so the browser can compile it while streaming.
+Deploy the output directory and any assets referenced by a custom page to the same static HTTP host. Serve `.wasm` with `application/wasm` so the browser can compile it while streaming.
 
 ## Benchmark
 

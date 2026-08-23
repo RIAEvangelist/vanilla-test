@@ -8,15 +8,17 @@ use std::process::{self, Command, Stdio};
 const TARGET: &str = "wasm32-unknown-unknown";
 const RUNNER_HTML: &[u8] = include_bytes!("../../rust/browser/runner.html");
 const BROWSER_JS: &[u8] = include_bytes!("../../rust/browser/browser.js");
-const USAGE: &str = "cargo vanilla-test --browser [--out-dir PATH] [--manifest-path PATH]\n\
+const USAGE: &str = "cargo vanilla-test --browser [--out-dir PATH] [--manifest-path PATH] [--page PATH]\n\
 \n\
 Compile the selected package's existing library tests to browser WebAssembly.\n\
+Use --page to replace the built-in runner with a compatible browser test page.\n\
 Default output: dist/vanilla-test";
 
 #[derive(Debug)]
 struct Options {
     out_dir: PathBuf,
     manifest_path: PathBuf,
+    page: Option<PathBuf>,
 }
 
 fn main() {
@@ -54,6 +56,14 @@ fn run(arguments: impl Iterator<Item = String>) -> Result<(), String> {
         .manifest_path
         .parent()
         .ok_or("--manifest-path must name a Cargo.toml file")?;
+    let page = options
+        .page
+        .as_deref()
+        .map(|path| {
+            let path = absolute(project, path);
+            fs::read(&path).map_err(|error| format!("could not read {}: {error}", path.display()))
+        })
+        .transpose()?;
     let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let mut command = Command::new(cargo);
     command
@@ -82,7 +92,11 @@ fn run(arguments: impl Iterator<Item = String>) -> Result<(), String> {
     fs::create_dir_all(&out_dir)
         .map_err(|error| format!("could not create {}: {error}", out_dir.display()))?;
     copy(&artifact, &out_dir.join("vanilla-test-tests.wasm"))?;
-    write(&out_dir.join("index.html"), RUNNER_HTML)?;
+    if let Some(page) = page {
+        write(&out_dir.join("index.html"), &page)?;
+    } else {
+        write(&out_dir.join("index.html"), RUNNER_HTML)?;
+    }
     write(&out_dir.join("browser.js"), BROWSER_JS)?;
     println!("Rust browser test ready at {}", out_dir.display());
     Ok(())
@@ -92,11 +106,13 @@ fn parse(mut arguments: impl Iterator<Item = String>) -> Result<Options, String>
     let mut browser = false;
     let mut out_dir = PathBuf::from("dist/vanilla-test");
     let mut manifest_path = PathBuf::from("Cargo.toml");
+    let mut page = None;
     while let Some(argument) = arguments.next() {
         match argument.as_str() {
             "--browser" => browser = true,
             "--out-dir" => out_dir = value(&mut arguments, "--out-dir")?.into(),
             "--manifest-path" => manifest_path = value(&mut arguments, "--manifest-path")?.into(),
+            "--page" => page = Some(value(&mut arguments, "--page")?.into()),
             _ => return Err(format!("unknown option {argument}")),
         }
     }
@@ -111,6 +127,7 @@ fn parse(mut arguments: impl Iterator<Item = String>) -> Result<Options, String>
     Ok(Options {
         out_dir,
         manifest_path,
+        page,
     })
 }
 
@@ -190,6 +207,15 @@ mod tests {
         let options = parse(["--browser".into()].into_iter()).unwrap();
         assert_eq!(options.out_dir, PathBuf::from("dist/vanilla-test"));
         assert!(options.manifest_path.ends_with("Cargo.toml"));
+        assert_eq!(options.page, None);
+
+        let options = parse(
+            ["--browser", "--page", "tests/browser.html"]
+                .map(String::from)
+                .into_iter(),
+        )
+        .unwrap();
+        assert_eq!(options.page, Some(PathBuf::from("tests/browser.html")));
     }
 
     #[test]

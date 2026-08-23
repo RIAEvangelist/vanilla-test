@@ -162,13 +162,13 @@ npm run coverage:chrome</code></pre></div>
 
                 <section id="rust-tests">
                     <h2>Rust native + browser topology</h2>
-                    <p>Rust's six focused unit tests live once in <code>src/lib.rs</code>. Native Cargo runs them with full diagnostics; the browser deploy compiles that exact libtest harness to <code>wasm32-unknown-unknown</code> and calls its safe exported <code>main()</code> in real Chrome.</p>
+                    <p>Rust's six focused unit tests live once in <code>src/lib.rs</code>. Native Cargo runs them with full names and diagnostics; the browser deploy runs declarative site checks and its WebAssembly delivery contract, compiles that exact libtest harness to <code>wasm32-unknown-unknown</code>, and calls its safe exported <code>main()</code> once in real Chrome.</p>
                     <div class="table-wrap">
                         <table>
                             <thead><tr><th>Gate</th><th>Runtime</th><th>Evidence</th><th>Failure means</th></tr></thead>
                             <tbody>
                                 <tr><td>Rust native tests</td><td>Rust 1.85 native</td><td>6 lifecycle/result/error/Unicode/thread-safety library tests + 3 browser-build CLI tests + 1 README doctest</td><td>The native Rust API, browser builder, or documented usage is broken.</td></tr>
-                                <tr><td>Rust browser harness</td><td>Real Chrome WebAssembly</td><td>The same 6 unit tests compiled by Cargo with zero host imports; status <code>0</code> passes</td><td>The safe Rust implementation does not execute correctly on the minimal browser target.</td></tr>
+                                <tr><td>Rust browser harness</td><td>Real Chrome WebAssembly</td><td>Visible browser/site-delivery checks plus 1 aggregate check that executes the same 6 unit tests with zero host imports; status <code>0</code> passes</td><td>The browser page, WASM delivery, safe export, or Rust implementation is broken.</td></tr>
                                 <tr><td>Rust package</td><td>Cargo package verifier</td><td>Explicit crate allowlist, dependency-free build, formatting, and warnings denied</td><td>The crates.io artifact or minimum-toolchain contract is broken.</td></tr>
                             </tbody>
                         </table>
@@ -179,7 +179,7 @@ cargo run --bin cargo-vanilla-test -- --browser
 cargo package</code></pre></div>
                     <div class="callout">
                         <strong>Count the Rust cases once.</strong>
-                        <p>Native and WASM are two executions of the same six unit tests, not twelve unique tests. Native Cargo also runs the separate README doctest and remains the detailed diagnostic host.</p>
+                        <p>Native and WASM are two executions of the same six unit tests, not twelve unique tests. Browser-side delivery checks execute once in that lane, and the final row is explicitly the aggregate Rust harness result. Native Cargo also runs the separate README doctest and remains the detailed diagnostic host.</p>
                     </div>
                     <div class="actions">
                         <a class="button" href="../rust/browser/">Run the Rust suite in this browser</a>

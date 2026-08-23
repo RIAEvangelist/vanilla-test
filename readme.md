@@ -89,7 +89,7 @@ cargo install vanilla-test --version 2.1.0
 cargo vanilla-test --browser
 ```
 
-The Cargo subcommand builds the current package's existing library tests and emits `dist/vanilla-test/` with the WASM harness and static loader. The deploy page uses the browser's built-in `WebAssembly` API to call the generated harness's safe exported `main()`. A zero status passes; a panic or nonzero status fails. [Run the current Rust suite in the browser](https://riaevangelist.github.io/vanilla-test/rust/browser/).
+The Cargo subcommand builds the current package's existing library tests and emits `dist/vanilla-test/` with the WASM harness and static loader. That page checks its visible browser UI, canonical `wasm32-unknown-unknown` target label, artifact response, WASM MIME type, streaming instantiation, and `main()` export before calling the generated Rust harness once. Every check appears on-page and in DevTools. Pass `--page tests/browser.html` to use a compatible site page whose marked visible-text checks run alongside the Rust harness. A zero harness status passes; a panic or nonzero status fails. Native `cargo test` prints the individual Rust names and assertion diagnostics because the bare browser target has no stdout. [Run and inspect the current Rust browser example](https://riaevangelist.github.io/vanilla-test/rust/browser/).
 
 ## Why Vanilla Test
 
@@ -132,7 +132,7 @@ See [benchmark methodology and raw JavaScript samples](benchmark/README.md), the
 | JavaScript · Node | 45 shared-core cases; 41 tooling cases; packed npm install/import/CLI smoke | Node 22.12 and Node 24 jobs |
 | JavaScript · browser | The same 45 shared-core cases in real Chrome; independent 100% native V8 gates | Chrome coverage job and live browser page |
 | Rust · native | 6 library tests + 3 browser-build CLI tests + 1 doctest; formatting; warning denial; package verification | Rust 1.85 job |
-| Rust · browser | The same 6 Rust unit tests compiled as a zero-import WASM harness and executed in real Chrome | Rust browser artifact and live browser page |
+| Rust · browser | Visible browser/site-delivery checks plus one aggregate check that executes the same 6 Rust unit tests as a zero-import WASM harness in real Chrome | Rust browser artifact, on-page result list, DevTools output, and live browser example |
 
 [![Quality gates](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fquality.json)](https://riaevangelist.github.io/vanilla-test/testing/)
 [![Node core tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fnode-tests.json)](https://riaevangelist.github.io/vanilla-test/testing/)

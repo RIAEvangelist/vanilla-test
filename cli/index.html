@@ -3,21 +3,21 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="vanilla-test coverage CLI reference: commands, options, strict JSON configuration, exit codes, output files, and CI integration.">
+    <meta name="description" content="vanilla-test CLI reference for JavaScript coverage and Rust browser WebAssembly builds, including commands, options, outputs, and CI integration.">
     <meta name="color-scheme" content="dark">
-    <meta property="og:title" content="Coverage CLI · vanilla-test">
-    <meta property="og:description" content="vanilla-test coverage CLI reference: commands, options, strict JSON configuration, exit codes, output files, and CI integration.">
+    <meta property="og:title" content="CLI · vanilla-test">
+    <meta property="og:description" content="JavaScript coverage and Rust browser WebAssembly CLI reference for vanilla-test.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://riaevangelist.github.io/vanilla-test/cli/">
     <meta property="og:image" content="https://riaevangelist.github.io/vanilla-test/assets/og.png">
     <meta property="og:image:alt" content="vanilla-test — native JavaScript testing for Node.js and browsers">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Coverage CLI · vanilla-test">
-    <meta name="twitter:description" content="vanilla-test coverage CLI reference: commands, options, strict JSON configuration, exit codes, output files, and CI integration.">
+    <meta name="twitter:title" content="CLI · vanilla-test">
+    <meta name="twitter:description" content="JavaScript coverage and Rust browser WebAssembly CLI reference for vanilla-test.">
     <meta name="twitter:image" content="https://riaevangelist.github.io/vanilla-test/assets/og.png">
     <link rel="canonical" href="https://riaevangelist.github.io/vanilla-test/cli/">
     <link rel="stylesheet" href="../assets/site.css">
-    <title>Coverage CLI · vanilla-test</title>
+    <title>CLI · vanilla-test</title>
 </head>
 <body data-status-url="../data/status.json">
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -44,15 +44,40 @@
 
     <main id="main-content">
         <header class="site-shell hero--single">
-            <p class="eyebrow">Coverage CLI</p>
-            <h1>Strict inputs, explicit hosts, stable exit codes.</h1>
-            <p class="lede">The CLI wraps native Node and Chrome coverage without changing the shared source. Its configuration rejects ambiguous keys and paths before either collector starts.</p>
+            <p class="eyebrow">JavaScript + Rust CLI</p>
+            <h1>Strict inputs, explicit hosts, deployable evidence.</h1>
+            <p class="lede">JavaScript collects native Node and Chrome coverage. Rust compiles the existing Cargo test inventory into a deployable browser WebAssembly runner. Each path stays native to its language.</p>
         </header>
 
         <div class="site-shell page-layout">
             <article class="prose">
+                <section id="rust-browser-builder">
+                    <h2>Rust browser builder</h2>
+                    <p>The Cargo subcommand compiles the selected package's existing library tests to <code>wasm32-unknown-unknown</code> and emits one static test directory.</p>
+                    <div class="code-block"><pre><code>cargo vanilla-test --browser [options]
+
+cargo vanilla-test --browser
+cargo vanilla-test --browser --out-dir dist/browser-tests
+cargo vanilla-test --browser --manifest-path crates/app/Cargo.toml
+cargo vanilla-test --browser --page tests/browser.html</code></pre></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Option</th><th>Behavior</th></tr></thead>
+                            <tbody>
+                                <tr><td><code>--browser</code></td><td>Required explicit browser-build mode.</td></tr>
+                                <tr><td><code>--out-dir &lt;path&gt;</code></td><td>Output directory. Default: <code>dist/vanilla-test</code>.</td></tr>
+                                <tr><td><code>--manifest-path &lt;path&gt;</code></td><td>Select a package or workspace member by its <code>Cargo.toml</code>.</td></tr>
+                                <tr><td><code>--page &lt;path&gt;</code></td><td>Use a compatible site-test page instead of the built-in runner.</td></tr>
+                                <tr><td><code>--help</code> / <code>--version</code></td><td>Print Cargo subcommand help or the installed crate version.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>A custom page keeps the standard result hooks and <code>./browser.js</code>. Mark rendered text with <code>data-rust-browser-site-check</code> and optional <code>data-rust-browser-expected</code>; those checks run beside—not instead of—the Rust harness. See the <a href="../rust/browser/">live site example</a> and <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/RUST.md">Rust README</a>.</p>
+                    <div class="callout"><strong>Check the page and DevTools.</strong><p>Site, delivery, and aggregate Rust results appear once on-page and are logged once to the real browser console.</p></div>
+                </section>
+
                 <section>
-                    <h2>Commands</h2>
+                    <h2>JavaScript coverage commands</h2>
                     <div class="code-block"><pre><code>vanilla-test coverage [all|node|chrome] [options]
 
 vanilla-test coverage
@@ -300,6 +325,7 @@ npm run coverage:chrome -- --chrome-path "/Applications/Google Chrome.app/Conten
             <aside class="page-aside" aria-label="CLI guarantees">
                 <strong>CLI guarantees</strong>
                 <ul>
+                    <li><a href="#rust-browser-builder">Rust browser builder</a></li>
                     <li>Unknown input is rejected</li>
                     <li>Project paths stay contained</li>
                     <li>Collectors report independently</li>

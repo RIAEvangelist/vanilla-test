@@ -14,6 +14,8 @@ Package snapshot: JavaScript/npm `2.1.3`; Rust/crates.io `2.1.0`.
 - Focused Rust lifecycle, result, error, Unicode, thread-safety, documentation, formatting, and package verification.
 - A zero-dependency Rust browser lane that compiles the same six unit tests into a zero-import `wasm32-unknown-unknown` harness, executes it in real Chrome, and deploys the verified artifact to GitHub Pages.
 - A dependency-free `cargo vanilla-test --browser` subcommand that turns a consumer package's existing library tests into a deployable static WebAssembly test directory.
+- A visible Rust browser example and generated runner that show the canonical target and report each site, delivery, instantiation, export, and aggregate harness check both on-page and in DevTools.
+- A custom-page path and declarative text checks for testing a browser site and the Rust harness in the same generated run.
 - A dependency-free optimized Rust lifecycle benchmark with raw samples, a recorded protocol, and machine provenance.
 - A numeric-tag release workflow that validates the shared version line and attaches the exact published npm and crates.io artifacts before creating the GitHub release.
 

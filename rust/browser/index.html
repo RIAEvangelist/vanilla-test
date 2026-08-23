@@ -36,29 +36,85 @@
         <header class="live-header">
             <div>
                 <p class="eyebrow">Live runtime verification</p>
-                <h1>Rust tests in this browser</h1>
-                <p class="lede">Cargo compiled the same dependency-free Rust unit-test inventory used by the native CI lane into <code>wasm32-unknown-unknown</code>.</p>
+                <h1 data-rust-browser-site-check="browser site renders the Rust test heading" data-rust-browser-expected="Rust tests in this browser">Rust tests in this browser</h1>
+                <p class="lede">Cargo compiled the same dependency-free Rust unit-test inventory used by the native CI lane into <code data-rust-browser-target data-rust-browser-site-check="browser site names the canonical Rust target" data-rust-browser-expected="wasm32-unknown-unknown">wasm32-unknown-unknown</code>. This page also tests its browser delivery contract.</p>
             </div>
             <span class="runtime-badge">Rust · WebAssembly</span>
         </header>
 
-        <section class="result-panel" aria-labelledby="status-title">
+        <section class="result-panel" data-rust-browser-result aria-labelledby="status-title">
             <div class="live-summary">
                 <div role="status" aria-live="polite" aria-atomic="true">
                     <h2 id="status-title" data-rust-browser-status>Running…</h2>
-                    <p data-rust-browser-detail>Streaming the Cargo-generated Rust test harness.</p>
+                    <p data-rust-browser-detail>Checking the page, loading WebAssembly, and running the Cargo-generated Rust test harness.</p>
                 </div>
-                <div class="live-score" aria-label="Runtime target">WASM</div>
+                <div class="live-score" data-rust-browser-score aria-label="Browser checks pending">0/?</div>
             </div>
+
+            <div class="live-metrics" aria-label="Browser result totals">
+                <div class="live-metric"><span>Passed</span><strong data-rust-browser-passed>0</strong></div>
+                <div class="live-metric"><span>Failed</span><strong data-rust-browser-failed>0</strong></div>
+                <div class="live-metric"><span>Skipped</span><strong data-rust-browser-skipped>0</strong></div>
+            </div>
+
+            <h3>Checks running in this page</h3>
+            <ul class="check-list" data-rust-browser-checks aria-label="Rust browser example checks">
+                <li class="pending" data-rust-browser-waiting>Waiting for the browser test adapter</li>
+            </ul>
+
             <div class="callout">
-                <strong>One Rust test inventory.</strong>
-                <p>The browser calls the generated libtest harness's safe exported <code>main()</code>. Status <code>0</code> passes; a nonzero status or panic fails. Native Cargo remains the detailed diagnostic path.</p>
+                <strong>Browser contract plus one Rust test inventory.</strong>
+                <p>The heading and target rows come from this page's declarative site-check markers; <code>--page</code> uses the same path with a compatible site page. The adapter then checks delivery, instantiation, and the exported <code>main()</code> before calling that safe entry point once. Every row is also logged to DevTools. Harness result: <code data-rust-browser-harness>not run</code>.</p>
+            </div>
+        </section>
+
+        <section class="section prose" aria-labelledby="basic-rust-suite-title">
+            <p class="eyebrow">Copy-ready example</p>
+            <h2 id="basic-rust-suite-title">A basic Rust suite</h2>
+            <p>Put this in your crate's <code>src/lib.rs</code>. Native Cargo prints individual Rust test names and assertion diagnostics; <code>cargo vanilla-test --browser</code> compiles the same <code>#[test]</code> inventory into the deployable runner above.</p>
+            <div class="code-block"><pre><code><span class="code-keyword">#[cfg(test)]</span>
+<span class="code-keyword">mod</span> tests {
+    <span class="code-keyword">use</span> vanilla_test::VanillaTest;
+
+    <span class="code-keyword">#[test]</span>
+    <span class="code-keyword">fn</span> basic_suite() {
+        <span class="code-keyword">let mut</span> test = VanillaTest::new();
+
+        test.expects(<span class="code-string">"2 + 2 equals 4"</span>).unwrap();
+        <span class="code-keyword">if</span> 2 + 2 == 4 {
+            test.pass().unwrap();
+        } <span class="code-keyword">else</span> {
+            test.fail().unwrap();
+        }
+        test.done().unwrap();
+
+        test.expects(<span class="code-string">"uppercase preserves the word"</span>).unwrap();
+        <span class="code-keyword">if</span> <span class="code-string">"rust"</span>.to_uppercase() == <span class="code-string">"RUST"</span> {
+            test.pass().unwrap();
+        } <span class="code-keyword">else</span> {
+            test.fail().unwrap();
+        }
+        test.done().unwrap();
+
+        <span class="code-keyword">let</span> result = test.report().unwrap();
+        assert!(result.ok, <span class="code-string">"{}"</span>, result.report);
+        assert_eq!(result.total, 2);
+    }
+}</code></pre></div>
+            <div class="code-block"><pre><code>cargo test
+cargo vanilla-test --browser</code></pre></div>
+            <div class="callout">
+                <strong>Why the split?</strong>
+                <p>Bare <code>wasm32-unknown-unknown</code> has no browser DOM or console host API. Keeping the Rust crate dependency-free and unsafe-free means the host adapter tests browser delivery, while the generated Rust libtest harness runs the crate's own tests. Nothing is copied or run twice in one lane.</p>
             </div>
         </section>
 
         <div class="link-panel">
-            <p>No <code>wasm-bindgen</code>, unsafe export, JavaScript assertion copy, generated glue, or wrapper crate is involved. The only host adapter is this page's native WebAssembly call.</p>
-            <a class="button button--secondary" href="../">Read the Rust documentation</a>
+            <p>No <code>wasm-bindgen</code>, unsafe export, JavaScript copy of the Rust assertions, generated glue, or wrapper crate is involved.</p>
+            <div class="actions">
+                <a class="button" href="https://github.com/RIAEvangelist/vanilla-test/blob/main/rust/browser/browser.js">Read the browser checks</a>
+                <a class="button button--secondary" href="../">Read the Rust documentation</a>
+            </div>
         </div>
     </main>
 
