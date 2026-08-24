@@ -56,7 +56,7 @@
                 </div>
                 <p class="eyebrow">Three languages · six runtime paths</p>
                 <h1>Test the language you ship.</h1>
-                <div data-language-content="javascript"><p class="lede">Use one native JavaScript module unchanged in Node.js and real browsers. One source inventory covers both hosts.</p><ul class="pill-row" aria-label="JavaScript capabilities"><li class="pill">Node.js</li><li class="pill">Real browser</li><li class="pill">Native V8 coverage</li></ul><div class="actions"><a class="button" href="./javascript/">Open JavaScript documentation</a></div></div>
+                <div data-language-content="javascript"><p class="lede">Use one native JavaScript module unchanged in Node.js and real browsers. vanilla-test works with bundlers and without a bundler. Native ESM uses a standard import map and no transpilation.</p><ul class="pill-row" aria-label="JavaScript capabilities"><li class="pill">Node.js</li><li class="pill">Real browser</li><li class="pill">Native V8 coverage</li></ul><div class="actions"><a class="button" href="./javascript/">Open JavaScript documentation</a></div></div>
                 <div id="rust-overview" data-language-content="rust" hidden><p class="lede">Use one dependency-free Rust implementation natively and compile the same unit-test inventory into browser WebAssembly.</p><ul class="pill-row" aria-label="Rust capabilities"><li class="pill">Native Cargo</li><li class="pill">Browser WASM</li><li class="pill">LLVM source coverage</li></ul><div class="actions"><a class="button" href="./rust/">Open Rust documentation</a></div></div>
                 <div id="csharp-overview" data-language-content="csharp" hidden><p class="lede">Use one dependency-free C# lifecycle library in .NET and execute the same parameterless MSTest inventory in a browser-hosted .NET AppBundle.</p><ul class="pill-row" aria-label="C# capabilities"><li class="pill">.NET 8 library</li><li class="pill">Browser AppBundle</li><li class="pill">Cobertura coverage</li></ul><div class="actions"><a class="button" href="./csharp/">Open C# documentation</a></div></div>
             </div>
@@ -201,7 +201,7 @@ dotnet tool install --global vanilla-test.tool --version 2.1.0 --add-source ./pa
                     <article class="card">
                         <span class="card__label">Implement</span>
                         <h3>Run one suite in two hosts</h3>
-                        <p>Create the shared entry, add the Node adapter, and configure a browser import map.</p>
+                        <p>Create the shared entry, add the Node adapter, and configure the complete document-relative browser import map.</p>
                         <a class="card__link" href="./guide/">Read the getting-started guide →</a>
                     </article>
                     <article class="card">

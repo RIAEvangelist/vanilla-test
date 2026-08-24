@@ -1,13 +1,15 @@
 # Migrating from vanilla-test v1 to v2
 
-Version 2 keeps the original promise of one Web-standard JavaScript module running in Node and the browser. The migration removes the old copied-install workflow, makes completion host-neutral, and raises the supported runtime baseline.
+Version 2 keeps the original promise of one Web-standard JavaScript module running in Node and the browser. **vanilla-test works with bundlers and without a bundler.** The migration removes the old copied-install workflow, makes completion host-neutral, and raises the supported runtime baseline.
 
 ## Runtime and installation
 
 - Use Node.js 22.12 or newer.
 - Install normally with `npm install vanilla-test`.
 - Import from the package name in Node: `import VanillaTest from 'vanilla-test'`.
-- In a browser, map that same package name and its two runtime dependencies with an import map. Do not copy nested `node_modules` trees into test and example directories.
+- In a browser, map that same package name plus the bare runtime imports `ansi-colors-es6` and `strong-type` with an import map. Bundlers resolve those names normally; native browser ESM needs the map and no build or transpilation step.
+- Put the complete import map before the module script, use paths relative to the HTML document, serve over HTTP(S), and expose the mapped files. `file://` is not supported. See the [canonical normal and nested-layout maps](JAVASCRIPT.md#browser-adapter).
+- If npm nests a dependency because the app has a conflicting root version, scope it below `./node_modules/vanilla-test/` and map it to `./node_modules/vanilla-test/node_modules/<dependency>/index.js`. Do not flatten or copy nested `node_modules` trees into test and example directories.
 - Continue using ES modules. v2 does not add a CommonJS build, bundler, transpiler, or TypeScript toolchain.
 
 ## Completion and results
@@ -78,7 +80,7 @@ Add `vanilla-test.config.json` and identify the shared entry plus the files owne
 
 There is no c8, Istanbul/nyc, Playwright, Monocart, or source instrumentation in the current coverage path. The exact JavaScript that runs normally is the JavaScript that coverage measures.
 
-See the README for the complete configuration contract and CLI options.
+The browser collector now accepts both `chrome.imports` and `chrome.scopes`; its defaults preserve Vanilla Test's dependency boundary when npm nests a conflicting version. See the README for the complete configuration contract and CLI options.
 
 ## Script replacement
 

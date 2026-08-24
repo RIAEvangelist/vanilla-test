@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- The browser contract now states plainly: vanilla-test works with bundlers and without a bundler. Its no-bundler half is proven by running the same bare-package Given/When/Then inventory in Node and real Chrome, while a packed-consumer gate poisons conflicting root dependencies and verifies the declared exact nested copies execute.
+- Import-map `scopes` support in the Chrome coverage harness, explicit browser entry metadata, complete normal/nested no-bundler maps, and static deployment assertions that keep package and dependency mappings present.
 - Release CI now builds each language artifact once, runs one shared Given/When/Then lifecycle against the exact `.tgz`, `.crate`, and `.nupkg` bytes, verifies the C# tool, and publishes a checked `SHA256SUMS` manifest. C# distribution is described accurately as GitHub-release-only until its package IDs exist on NuGet.org.
 - One equivalent Given/When/Then Behavioral scenario implemented in JavaScript, Rust, and C#, with each language's implementation reused unchanged by its native and browser test lanes.
 - An aligned one-million-case C# benchmark that executes one shared managed workload natively and in a dedicated .NET browser WebAssembly AppBundle.
@@ -18,6 +20,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- JavaScript runtime dependencies are pinned to exact versions and remain bare package imports; native browser scopes now preserve the same package boundary as Node and bundlers without a build or transpilation step.
 - JavaScript, Rust, and C# native/browser benchmark rows now share one initialized-runtime timing contract: one discarded warmup, five fresh timed lifecycle pipelines, and identical inclusions/exclusions. A single recorder publishes all six lanes from one machine and source commit.
 - The Rust browser benchmark now reuses one compiled and instantiated module through a repeat-call-safe workload export instead of creating a fresh instance for every sample.
 - Rust lifecycle coverage now explicitly verifies repeated same-direction decisions and cached nonempty reports; the Behavioral scenario raises the shared native/browser inventory to seven functions.

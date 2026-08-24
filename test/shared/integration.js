@@ -1,4 +1,4 @@
-import VanillaTest, { VANILLA_TEST_COMPLETE_EVENT } from '../../index.js';
+import VanillaTest, { VANILLA_TEST_COMPLETE_EVENT } from 'vanilla-test';
 import {
     assert,
     deeplyFrozenSnapshot,

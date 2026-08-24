@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
+      VANILLA_TEST_CHROME_NO_SANDBOX: '1'
 
     steps:
       - name: Check out repository
@@ -26,6 +27,13 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+
+      - name: Locate preinstalled Google Chrome Stable
+        shell: bash
+        run: |
+          CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || true)"
+          test -n "$CHROME_PATH"
+          echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
 
       - name: Set up Rust 1.85
         run: rustup toolchain install 1.85.0 --profile minimal
@@ -67,6 +75,11 @@ jobs:
             || "${TAG%.*}" != "${CSHARP_LIBRARY_VERSION%.*}" \
             || "${TAG%.*}" != "${CSHARP_TOOL_VERSION%.*}" ]]; then
             echo "::error::GitHub, Node, Rust, and C# major/minor versions must match."
+            exit 1
+          fi
+
+          if [[ "$TAG" != "$NODE_VERSION" ]]; then
+            echo "::error::The Git tag must exactly match the JavaScript package version."
             exit 1
           fi
 
@@ -165,6 +178,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
+          node "$GITHUB_WORKSPACE/test/packed-consumer-conformance.js" \
+            "$GITHUB_WORKSPACE/release-assets/$NODE_ASSET"
 
           JS_SMOKE="$RUNNER_TEMP/vanilla-test-js-release-smoke"
           mkdir "$JS_SMOKE"

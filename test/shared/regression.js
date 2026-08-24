@@ -1,4 +1,4 @@
-import VanillaTest from '../../index.js';
+import VanillaTest from 'vanilla-test';
 import { equal, flushMicrotasks, includes, throws } from './assertions.js';
 
 export default Object.freeze({

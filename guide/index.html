@@ -122,8 +122,9 @@ process.exitCode = result.ok ? 0 : 1;</code></pre></div>
 
                 <section id="browser-runner">
                     <h2>4. Run it in Chrome</h2>
-                    <p>Map package specifiers to browser-loadable files, import the same suite, and render the result. Serve this page over HTTP rather than opening it as a <code>file:</code> URL.</p>
-                    <div class="code-block"><pre><code><span class="code-comment">&lt;!-- test/browser.html --&gt;</span>
+                    <p><strong>vanilla-test works with bundlers and without a bundler.</strong> Bundlers resolve bare package imports normally. Native browser ESM needs the complete import map below and no build or transpilation step.</p>
+                    <p>Every mapped path is relative to this HTML document. Serve it over HTTP(S), ensure the server exposes the mapped files, and do not open it through <code>file://</code>.</p>
+                    <div class="code-block"><pre><code><span class="code-comment">&lt;!-- browser.html at the project root --&gt;</span>
 &lt;!doctype html&gt;
 &lt;html lang="en"&gt;
 &lt;head&gt;
@@ -132,9 +133,15 @@ process.exitCode = result.ok ? 0 : 1;</code></pre></div>
     &lt;script type="importmap"&gt;
     {
         "imports": {
-            "vanilla-test": "/node_modules/vanilla-test/index.js",
-            "ansi-colors-es6": "/node_modules/ansi-colors-es6/index.js",
-            "strong-type": "/node_modules/strong-type/index.js"
+            "vanilla-test": "./node_modules/vanilla-test/index.js",
+            "ansi-colors-es6": "./node_modules/ansi-colors-es6/index.js",
+            "strong-type": "./node_modules/strong-type/index.js"
+        },
+        "scopes": {
+            "./node_modules/vanilla-test/": {
+                "ansi-colors-es6": "./node_modules/ansi-colors-es6/index.js",
+                "strong-type": "./node_modules/strong-type/index.js"
+            }
         }
     }
     &lt;/script&gt;
@@ -142,7 +149,7 @@ process.exitCode = result.ok ? 0 : 1;</code></pre></div>
 &lt;body&gt;
     &lt;p data-status&gt;Running…&lt;/p&gt;
     &lt;script type="module"&gt;
-        import run from './shared-suite.js';
+        import run from './test/shared-suite.js';
 
         const result = await run();
         document.querySelector('[data-status]').textContent =
@@ -150,6 +157,7 @@ process.exitCode = result.ok ? 0 : 1;</code></pre></div>
     &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre></div>
+                    <p>If npm nests a conflicting dependency, keep the <code>./node_modules/vanilla-test/</code> scope and point that dependency to <code>./node_modules/vanilla-test/node_modules/&lt;dependency&gt;/index.js</code>. The <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/JAVASCRIPT.md#browser-adapter">canonical browser contract</a> shows the complete nested-layout map.</p>
                     <div class="code-block"><pre><code>npx serve .</code></pre></div>
                     <div class="callout">
                         <strong>Check the terminal, then check the console or DevTools.</strong>
@@ -176,6 +184,7 @@ process.exitCode = result.ok ? 0 : 1;</code></pre></div>
     "chrome": {
         "include": ["src/**/*.js"],
         "imports": {},
+        "scopes": {},
         "headless": true,
         "executablePath": null
     }

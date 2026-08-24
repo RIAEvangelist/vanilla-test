@@ -288,6 +288,12 @@ function sandboxRuntime(parentOrigin, ownSessionToken) {
                 'ansi-colors-es6': ansiUrl,
                 'strong-type': strongTypeUrl,
                 'vanilla-test': vanillaTestUrl
+            },
+            scopes: {
+                [vanillaTestUrl]: {
+                    'ansi-colors-es6': ansiUrl,
+                    'strong-type': strongTypeUrl
+                }
             }
         });
         document.head.append(importMap);

@@ -251,6 +251,7 @@ process.exitCode = result.ok ? 0 : 1;</code></pre></div>
 
                 <section id="shared-runners">
                     <h2>One suite in Node and Chrome</h2>
+                    <p><strong>vanilla-test works with bundlers and without a bundler.</strong> Bundlers resolve bare imports normally; native browser ESM uses the document-relative import map below with no build or transpilation step.</p>
                     <p>These three complete files form a minimal cross-runtime project. The shared suite avoids host-specific globals.</p>
 
                     <h3><code>shared-suite.js</code></h3>
@@ -295,9 +296,15 @@ process.exitCode = result.ok ? 0 : 1;</code></pre></div>
     &lt;script type="importmap"&gt;
     {
         "imports": {
-            "vanilla-test": "/node_modules/vanilla-test/index.js",
-            "ansi-colors-es6": "/node_modules/ansi-colors-es6/index.js",
-            "strong-type": "/node_modules/strong-type/index.js"
+            "vanilla-test": "./node_modules/vanilla-test/index.js",
+            "ansi-colors-es6": "./node_modules/ansi-colors-es6/index.js",
+            "strong-type": "./node_modules/strong-type/index.js"
+        },
+        "scopes": {
+            "./node_modules/vanilla-test/": {
+                "ansi-colors-es6": "./node_modules/ansi-colors-es6/index.js",
+                "strong-type": "./node_modules/strong-type/index.js"
+            }
         }
     }
     &lt;/script&gt;
@@ -316,6 +323,7 @@ process.exitCode = result.ok ? 0 : 1;</code></pre></div>
     &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre></div>
+                    <p>The paths are relative to <code>browser-runner.html</code>. Serve the app over HTTP(S) and expose the mapped files; <code>file://</code> is not supported. If npm nests a conflicting dependency, keep the package scope and change its scoped target to <code>./node_modules/vanilla-test/node_modules/&lt;dependency&gt;/index.js</code>.</p>
                     <div class="callout"><strong>Check the console or DevTools.</strong><p>Open DevTools after loading the served page to see the expectation and full report.</p></div>
                     <div class="code-block"><pre><code>npx serve .</code></pre></div>
                     <div class="callout"><strong>Check the terminal.</strong><p>Open the local HTTP URL printed by the server. Do not open the HTML as a <code>file:</code> URL.</p></div>

@@ -16,6 +16,7 @@ import {
 import { isCoverageRequestAllowed } from '../lib/coverage/chrome.js';
 import { loadConfig, packagePathFromModule } from '../lib/coverage/config.js';
 import { createIncludeMatcher, globToRegExp, toPosix } from '../lib/coverage/glob.js';
+import { createHarness } from '../lib/coverage/harness.js';
 import { getThresholdFailures } from '../lib/coverage/native-report.js';
 import { runNodeCoverage } from '../lib/coverage/node.js';
 import { selectRun, summarizeResult, validateResult } from '../lib/coverage/result.js';
@@ -220,6 +221,7 @@ test('configuration resolves, freezes, and validates project-local inputs', asyn
         chrome: {
             include: ['entry.js'],
             imports: { fixture: './browser.js' },
+            scopes: { './': { scopedFixture: './browser.js' } },
             headless: true,
             executablePath: null
         },
@@ -238,10 +240,14 @@ test('configuration resolves, freezes, and validates project-local inputs', asyn
     assert.deepEqual(config.thresholds, { statements: 90, branches: 80, functions: 70, lines: 60 });
     assert.deepEqual(config.node.include, ['entry.js']);
     assert.equal(config.chrome.imports.fixture, '/browser.js');
+    assert.equal(config.chrome.scopes['/'].scopedFixture, '/browser.js');
     assert.equal(config.chrome.headless, false);
     assert.equal(config.chrome.executablePath, chromePath);
     assert.equal(Object.isFrozen(config), true);
     assert.equal(Object.isFrozen(config.chrome.imports), true);
+    assert.equal(Object.isFrozen(config.chrome.scopes), true);
+    assert.equal(Object.isFrozen(config.chrome.scopes['/']), true);
+    assert.match(createHarness(config), /"imports".+"scopes"/s);
     assert.equal(packagePathFromModule(new URL('../lib/coverage/config.js', import.meta.url).href), path.join(projectRoot, 'package.json'));
 
     await write({ ...base, unexpected: true });
@@ -252,6 +258,8 @@ test('configuration resolves, freezes, and validates project-local inputs', asyn
     assert.throws(() => loadConfig(configPath), /positive project-relative glob/);
     await write({ ...base, thresholds: { ...base.thresholds, lines: 101 } });
     assert.throws(() => loadConfig(configPath), /0 through 100/);
+    await write({ ...base, chrome: { ...base.chrome, scopes: { 'https://example.test/': {} } } });
+    assert.throws(() => loadConfig(configPath), /must refer to a directory inside the project/);
 
     const { chrome, ...nodeOnly } = base;
     await write(nodeOnly);
@@ -262,6 +270,160 @@ test('configuration resolves, freezes, and validates project-local inputs', asyn
     await write(chromeOnly);
     assert.deepEqual(loadConfig(configPath, { target: 'chrome' }).chrome.include, ['entry.js']);
     assert.throws(() => loadConfig(configPath), /node must be an object/);
+});
+
+test('default browser import map preserves a consumer package dependency boundary', async (context) => {
+    const root = await temporaryDirectory(context);
+    const packageRoot = path.join(root, 'node_modules', 'vanilla-test');
+    const nestedAnsi = path.join(packageRoot, 'node_modules', 'ansi-colors-es6');
+    const rootAnsi = path.join(root, 'node_modules', 'ansi-colors-es6');
+    const rootStrongType = path.join(root, 'node_modules', 'strong-type');
+    await Promise.all([
+        fs.mkdir(nestedAnsi, { recursive: true }),
+        fs.mkdir(rootAnsi, { recursive: true }),
+        fs.mkdir(rootStrongType, { recursive: true })
+    ]);
+    await Promise.all([
+        fs.writeFile(path.join(root, 'entry.js'), 'export default () => ({ ok: true, failureCount: 0 });\n'),
+        fs.writeFile(path.join(packageRoot, 'index.js'), 'export default class VanillaTest {}\n'),
+        fs.writeFile(path.join(nestedAnsi, 'index.js'), 'export default {};\n'),
+        fs.writeFile(path.join(rootAnsi, 'index.js'), 'throw new Error("consumer root ansi");\n'),
+        fs.writeFile(path.join(rootStrongType, 'index.js'), 'export default class StrongType {}\n')
+    ]);
+    const configPath = path.join(root, 'vanilla-test.config.json');
+    await fs.writeFile(configPath, `${JSON.stringify({
+        entry: './entry.js',
+        reportsDirectory: './coverage',
+        thresholds: { statements: 0, branches: 0, functions: 0, lines: 0 },
+        node: { include: ['entry.js'] },
+        chrome: { include: ['entry.js'], imports: {}, scopes: {}, headless: true, executablePath: null }
+    })}\n`);
+
+    const config = loadConfig(configPath);
+    assert.deepEqual(config.chrome.imports, {
+        'vanilla-test': '/node_modules/vanilla-test/index.js',
+        'ansi-colors-es6': '/node_modules/ansi-colors-es6/index.js',
+        'strong-type': '/node_modules/strong-type/index.js'
+    });
+    assert.deepEqual(config.chrome.scopes, {
+        '/node_modules/vanilla-test/': {
+            'ansi-colors-es6': '/node_modules/vanilla-test/node_modules/ansi-colors-es6/index.js',
+            'strong-type': '/node_modules/strong-type/index.js'
+        }
+    });
+    assert.equal(config.chrome.imports['ansi-colors-es6'], '/node_modules/ansi-colors-es6/index.js');
+    assert.notEqual(
+        config.chrome.imports['ansi-colors-es6'],
+        config.chrome.scopes['/node_modules/vanilla-test/']['ansi-colors-es6']
+    );
+});
+
+test('JavaScript package, shared-suite, and browser-map boundaries stay explicit', async () => {
+    const manifest = JSON.parse(await fs.readFile(path.join(projectRoot, 'package.json'), 'utf8'));
+    assert.equal(manifest.main, 'index.js');
+    assert.equal(manifest.browser, './index.js');
+    assert.equal(manifest.exports['.'], './index.js');
+    assert.deepEqual(manifest.dependencies, {
+        'ansi-colors-es6': '5.0.0',
+        'strong-type': '2.0.1'
+    });
+
+    const packageSource = await fs.readFile(path.join(projectRoot, 'index.js'), 'utf8');
+    assert.match(packageSource, /import ansi from 'ansi-colors-es6';/);
+    assert.match(packageSource, /import Is from 'strong-type';/);
+    assert.doesNotMatch(packageSource, /from ['"]\.\.\//);
+
+    const categories = ['unit', 'functional', 'integration', 'behavioral', 'regression'];
+    for (const category of categories) {
+        const source = await fs.readFile(path.join(projectRoot, 'test', 'shared', `${category}.js`), 'utf8');
+        assert.match(source, /from 'vanilla-test';/);
+        assert.doesNotMatch(source, /\.\.\/\.\.\/index\.js/);
+    }
+
+    const executableMaps = (source) => [...source.matchAll(
+        /<script\s+type="importmap"[^>]*>([\s\S]*?)<\/script>/g
+    )].map((match) => ({ index: match.index, end: match.index + match[0].length, value: JSON.parse(match[1]) }));
+    const expectedPageImports = new Map([
+        ['example/index.html', ['ansi-colors-es6', 'strong-type', 'vanilla-test']],
+        ['test/index.html', ['ansi-colors-es6', 'strong-type', 'vanilla-test']],
+        ['benchmark/index.html', ['ansi-colors-es6', 'strong-type']],
+        ['benchmark/language-runner.html', ['ansi-colors-es6', 'strong-type']]
+    ]);
+    for (const [relative, expected] of expectedPageImports) {
+        const source = await fs.readFile(path.join(projectRoot, ...relative.split('/')), 'utf8');
+        const maps = executableMaps(source);
+        assert.equal(maps.length, 1, `${relative} must contain one executable import map.`);
+        assert.deepEqual(Object.keys(maps[0].value.imports ?? {}).sort(), expected);
+        assert.doesNotMatch(JSON.stringify(maps[0].value), /"\/node_modules\//);
+        const nextModule = source.indexOf('type="module"', maps[0].end);
+        if (nextModule === -1) {
+            assert.equal(relative, 'benchmark/language-runner.html');
+        } else {
+            assert.ok(nextModule > maps[0].end, `${relative} import map must precede its module scripts.`);
+        }
+    }
+
+    const repositoryConfig = loadConfig(path.join(projectRoot, 'vanilla-test.config.json'), { target: 'chrome' });
+    assert.deepEqual(repositoryConfig.chrome.imports, {
+        'vanilla-test': '/index.js',
+        'ansi-colors-es6': '/node_modules/ansi-colors-es6/index.js',
+        'strong-type': '/node_modules/strong-type/index.js'
+    });
+    assert.deepEqual(repositoryConfig.chrome.scopes, {});
+
+    const playgroundSource = await fs.readFile(path.join(projectRoot, 'playground', 'playground.js'), 'utf8');
+    for (const specifier of ['vanilla-test', 'ansi-colors-es6', 'strong-type']) {
+        assert.match(playgroundSource, new RegExp(`['"]${specifier.replaceAll('-', '\\-')}['"]`));
+    }
+    assert.match(playgroundSource, /scopes:\s*\{\s*\[vanillaTestUrl\]/);
+    assert.ok(
+        playgroundSource.indexOf('document.head.append(importMap)') < playgroundSource.indexOf('await import(sourceUrl)'),
+        'Playground must append its explicit map before importing user code.'
+    );
+
+    const javascriptReadme = await fs.readFile(path.join(projectRoot, 'JAVASCRIPT.md'), 'utf8');
+    const packageLock = JSON.parse(await fs.readFile(path.join(projectRoot, 'package-lock.json'), 'utf8'));
+    assert.equal(packageLock.version, manifest.version);
+    assert.equal(packageLock.packages[''].version, manifest.version);
+    for (const [name, version] of Object.entries(manifest.dependencies)) {
+        const locked = packageLock.packages[`node_modules/${name}`];
+        assert.equal(locked.version, version);
+        assert.match(locked.integrity, /^sha512-/);
+        assert.ok(javascriptReadme.includes(locked.integrity), `${name} documented integrity is stale.`);
+    }
+    const documentedMaps = executableMaps(javascriptReadme);
+    assert.equal(documentedMaps.length, 2);
+    for (const { value } of documentedMaps) {
+        assert.deepEqual(Object.keys(value.imports).sort(), ['ansi-colors-es6', 'strong-type', 'vanilla-test']);
+        assert.deepEqual(Object.keys(value.scopes['./node_modules/vanilla-test/']).sort(), ['ansi-colors-es6', 'strong-type']);
+    }
+    assert.equal(
+        documentedMaps[1].value.scopes['./node_modules/vanilla-test/']['strong-type'],
+        './node_modules/vanilla-test/node_modules/strong-type/index.js'
+    );
+
+    const phrase = 'vanilla-test works with bundlers and without a bundler.';
+    const contractSurfaces = [
+        'readme.md',
+        'JAVASCRIPT.md',
+        'MIGRATION.md',
+        'CHANGELOG.md',
+        'index.html',
+        'javascript/index.html',
+        'guide/index.html',
+        'example/index.html',
+        'api/index.html',
+        'cli/index.html',
+        'playground/index.html',
+        'testing/index.html',
+        'coverage/index.html',
+        'benchmark/index.html',
+        'test/index.html'
+    ];
+    for (const relative of contractSurfaces) {
+        const source = await fs.readFile(path.join(projectRoot, ...relative.split('/')), 'utf8');
+        assert.ok(source.includes(phrase), `${relative} is missing the browser support contract.`);
+    }
 });
 
 test('local coverage server serves only files inside its root', async (context) => {
@@ -687,7 +849,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         assert.ok(cliDocumentation.includes(cliOption), `Missing CLI documentation for ${cliOption}`);
     }
 
-    for (const configField of ['entry', 'reportsDirectory', 'thresholds', 'timeoutMs', 'node.include', 'chrome.include', 'chrome.imports', 'chrome.headless', 'chrome.executablePath']) {
+    for (const configField of ['entry', 'reportsDirectory', 'thresholds', 'timeoutMs', 'node.include', 'chrome.include', 'chrome.imports', 'chrome.scopes', 'chrome.headless', 'chrome.executablePath']) {
         assert.ok(cliDocumentation.includes(configField), `Missing configuration documentation for ${configField}`);
     }
 
@@ -707,6 +869,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         'test:behavioral',
         'test:regression',
         'test:tooling',
+        'test:package-conformance',
         'benchmark',
         'benchmark:languages',
         'benchmark:smoke',

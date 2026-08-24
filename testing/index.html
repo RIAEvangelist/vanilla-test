@@ -52,7 +52,7 @@
             </div>
             <p class="eyebrow">Testing strategy</p>
             <h1>Different suites prove different claims.</h1>
-            <p class="lede">JavaScript executes one shared inventory in Node and Chrome. Rust reuses one unit-test inventory natively and as browser WebAssembly. C# reuses one parameterless MSTest inventory in native .NET and a browser-hosted .NET AppBundle. Package and host-specific gates stay separate.</p>
+            <p class="lede">JavaScript executes one shared inventory in Node and Chrome, and vanilla-test works with bundlers and without a bundler. Rust reuses one unit-test inventory natively and as browser WebAssembly. C# reuses one parameterless MSTest inventory in native .NET and a browser-hosted .NET AppBundle. Package and host-specific gates stay separate.</p>
         </header>
 
         <div class="site-shell page-layout">
@@ -81,7 +81,7 @@
                         <article class="status-card">
                             <span>Packed artifact</span>
                             <strong data-status-summary="smoke">Install verified</strong>
-                            <p>Clean-project installation and package-name import.</p>
+                            <p>Exact tarball, offline reinstall, poisoned root dependencies, bare package imports, and a scoped native-browser import map.</p>
                         </article>
                     </div>
                 </section>
@@ -96,7 +96,7 @@
                                 <tr><td>Shared categorized inventory</td><td>Node 22.12, Node 24, Chrome Stable</td><td>46 unique Unit, Functional, Integration, Behavioral, and Regression cases from the same source modules</td><td>The public Web-standard API does not behave consistently.</td></tr>
                                 <tr><td>Node tooling integration</td><td>Node 22.12 and Node 24</td><td>Argument parsing, exit codes, result validation, glob matching, configuration, local server safety, timeouts and leaked handles</td><td>The developer-facing CLI or harness boundary is broken.</td></tr>
                                 <tr><td>Native coverage gates</td><td>Node 24 and Chrome Stable</td><td>Independent executable-range, block-range, function-range, and executable-line measurements of <code>index.js</code></td><td>One runtime did not exercise the complete configured core scope.</td></tr>
-                                <tr><td>Packed npm artifact</td><td>Clean Node 24 project</td><td><code>npm pack</code>, install the tarball, import package name, run and validate one result</td><td>The repository may pass while the published file set is unusable.</td></tr>
+                                <tr><td>Packed npm artifact</td><td>Node 22.12, Node 24, Chrome Stable</td><td><code>npm pack</code>, offline reinstall, exact dependency integrity checks, poisoned incompatible root packages, static/dynamic ESM, packed CLI, and a real-Chrome Given/When/Then run through an explicit scoped import map</td><td>The repository may pass while the published file set or native no-bundler dependency boundary is unusable.</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -109,7 +109,8 @@
                 <section data-language-content="javascript">
                     <h2>Run tests locally</h2>
                     <div class="code-block"><pre><code>npm ci
-npm test</code></pre></div>
+npm test
+npm run test:package-conformance</code></pre></div>
                     <p><code>npm test</code> executes all five shared sets through the thin <code>test/node.js</code> adapter, then runs the Node-only CLI, output, server-security, status-builder, and benchmark-harness tests. Run one shared set directly when narrowing a failure:</p>
                     <div class="code-block"><pre><code>npm run test:unit
 npm run test:functional

@@ -37,7 +37,7 @@
         <header class="site-shell hero--single">
             <p class="eyebrow">JavaScript · Node + browser</p>
             <h1>One ES module. Two real hosts.</h1>
-            <p class="lede">Write a standards-only suite once and run it unchanged in Node.js and the browser. No bundle, transpiler, source rewrite, or browser shim sits between the test and the runtime.</p>
+            <p class="lede">Write a standards-only suite once and run it unchanged in Node.js and the browser. vanilla-test works with bundlers and without a bundler. No transpiler, source rewrite, or browser shim sits between the test and the runtime.</p>
             <ul class="pill-row" aria-label="JavaScript support">
                 <li class="pill">Node.js ≥ 22.12</li>
                 <li class="pill">Native ESM</li>
@@ -57,7 +57,8 @@
                     <span class="card__label">Install</span>
                     <h2>Native ESM from npm</h2>
                     <div class="code-block"><pre><code>npm install vanilla-test</code></pre></div>
-                    <p>Import the package directly in Node. Use a browser import map to resolve the same package specifier without changing the suite.</p>
+                    <p>Import the package directly in Node. Bundlers resolve its bare imports normally; native browser ESM uses the complete import-map contract in the guide with no build step.</p>
+                    <a class="card__link" href="../guide/#browser-runner">Read the import-map contract →</a>
                 </article>
                 <article class="card">
                     <span class="card__label">Runtime contract</span>

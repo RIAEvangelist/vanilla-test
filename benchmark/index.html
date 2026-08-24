@@ -144,6 +144,7 @@
 
                 <section aria-labelledby="browser-heading" data-language-content="javascript">
                     <div class="benchmark-heading"><div><p class="eyebrow">Real browser only</p><h2 id="browser-heading">Google Chrome pipeline</h2></div><p>Fresh isolated Chrome profile per sample</p></div>
+                    <p>vanilla-test works with bundlers and without a bundler. This benchmark exercises the native no-bundler ESM path through an explicit document-relative import map; package imports and startup remain outside the measured lifecycle.</p>
                     <div class="table-wrap"><table class="benchmark-table">
                         <caption>One-million-case Chrome results; lower time is better within this lane only</caption>
                         <thead><tr><th scope="col">Runner</th><th scope="col">Cold wall</th><th scope="col">Full pipeline</th><th scope="col">Runner phase</th><th scope="col">Cold throughput</th><th scope="col">Peak sampled</th></tr></thead>

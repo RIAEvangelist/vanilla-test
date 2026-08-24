@@ -1,4 +1,4 @@
-import VanillaTest from '../../index.js';
+import VanillaTest from 'vanilla-test';
 import {
     deeplyFrozenSnapshot,
     equal,

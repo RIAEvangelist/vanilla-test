@@ -1,7 +1,7 @@
 import VanillaTest, {
     VanillaTest as NamedVanillaTest,
     VANILLA_TEST_COMPLETE_EVENT
-} from '../../index.js';
+} from 'vanilla-test';
 import { assert, equal, throws } from './assertions.js';
 
 export default Object.freeze({

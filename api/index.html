@@ -603,7 +603,7 @@ process.exitCode = result.ok ? 0 : 1;</code></pre></div>
                     </div>
 
                     <h3 id="browser-adapter">Browser adapter</h3>
-                    <p>Map package specifiers to served ES modules, import the same suite, and render a small page-level status for non-console users.</p>
+                    <p><strong>vanilla-test works with bundlers and without a bundler.</strong> Bundlers resolve the bare imports normally. Native browser ESM uses this complete document-relative map before the module script, with no build or transpilation step.</p>
                     <div class="code-block"><pre><code>&lt;!doctype html&gt;
 &lt;html lang=<span class="code-string">"en"</span>&gt;
 &lt;head&gt;
@@ -611,9 +611,15 @@ process.exitCode = result.ok ? 0 : 1;</code></pre></div>
     &lt;script type=<span class="code-string">"importmap"</span>&gt;
     {
         "imports": {
-            "vanilla-test": "/node_modules/vanilla-test/index.js",
-            "ansi-colors-es6": "/node_modules/ansi-colors-es6/index.js",
-            "strong-type": "/node_modules/strong-type/index.js"
+            "vanilla-test": "./node_modules/vanilla-test/index.js",
+            "ansi-colors-es6": "./node_modules/ansi-colors-es6/index.js",
+            "strong-type": "./node_modules/strong-type/index.js"
+        },
+        "scopes": {
+            "./node_modules/vanilla-test/": {
+                "ansi-colors-es6": "./node_modules/ansi-colors-es6/index.js",
+                "strong-type": "./node_modules/strong-type/index.js"
+            }
         }
     }
     &lt;/script&gt;
@@ -633,6 +639,7 @@ process.exitCode = result.ok ? 0 : 1;</code></pre></div>
     &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre></div>
+                    <p>Serve the document over HTTP(S) and expose every mapped file; <code>file://</code> is not supported. When npm nests a conflicting dependency, point its entry inside the <code>./node_modules/vanilla-test/</code> scope to <code>./node_modules/vanilla-test/node_modules/&lt;dependency&gt;/index.js</code>.</p>
                     <div class="callout">
                         <strong>Check the console or DevTools.</strong>
                         <p>Serve the page over HTTP. The browser console contains the detailed runner output; the page text contains the structured summary.</p>

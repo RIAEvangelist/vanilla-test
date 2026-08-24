@@ -74,7 +74,32 @@ test.done();
 const result = test.report();
 ```
 
-The same module can run unchanged in Node and the browser. Host adapters decide how to display the immutable result or map it to an exit status.
+The same module can run unchanged in Node and the browser. Host adapters decide how to display the immutable result or map it to an exit status. **vanilla-test works with bundlers and without a bundler.** Bundlers resolve the package's bare imports normally. Native browser ESM needs a standard import map; it needs no build or transpilation step.
+
+For a normal npm layout, put this complete import map before the module script in an HTML document at the project root:
+
+```html
+<script type="importmap">
+{
+    "imports": {
+        "vanilla-test": "./node_modules/vanilla-test/index.js",
+        "ansi-colors-es6": "./node_modules/ansi-colors-es6/index.js",
+        "strong-type": "./node_modules/strong-type/index.js"
+    },
+    "scopes": {
+        "./node_modules/vanilla-test/": {
+            "ansi-colors-es6": "./node_modules/ansi-colors-es6/index.js",
+            "strong-type": "./node_modules/strong-type/index.js"
+        }
+    }
+}
+</script>
+<script type="module" src="./browser-runner.js"></script>
+```
+
+These URLs are relative to the HTML document. Serve the app over HTTP(S), and configure the server to expose the mapped files; `file://` is not supported. If npm nests either dependency because the app has a conflicting root version, keep the package scope and point that dependency to `./node_modules/vanilla-test/node_modules/<dependency>/index.js`. That scope preserves the same importer boundary Node and bundlers use. The [JavaScript browser contract](JAVASCRIPT.md#browser-adapter) includes the complete conflicting-layout map.
+
+The JavaScript runtime closure is pinned to `ansi-colors-es6@5.0.0` and `strong-type@2.0.1`; their immutable npm `sha512` values and the cache-backed offline workflow are listed in [JAVASCRIPT.md](JAVASCRIPT.md#install). GitHub release assets retain a separate `SHA256SUMS` manifest because a package version alone does not identify bytes from every distribution channel.
 
 ### Rust
 
@@ -188,8 +213,8 @@ See the [benchmark methodology](benchmark/README.md), the [raw JavaScript record
 
 | Lane | Current verified support | CI evidence |
 | --- | --- | --- |
-| JavaScript · Node | 46 shared-core cases; 46 tooling cases; packed npm install/import/CLI smoke | Node 22.12 and Node 24 jobs |
-| JavaScript · browser | The same 46 shared-core cases in real Chrome; independent 100% native V8 gates | Chrome coverage job and live browser page |
+| JavaScript · Node | 46 shared-core cases; tooling suite; packed npm install/import/CLI and poisoned-root dependency-conflict conformance | Node 22.12 and Node 24 jobs |
+| JavaScript · browser | The same 46 shared-core cases in real Chrome; independent 100% native V8 gates; packed no-bundler Given/When/Then conformance through an explicit scoped import map | Chrome coverage, packed artifact, and live browser jobs |
 | Rust · native | 7 library tests + 3 browser-build CLI tests + 1 doctest; LLVM region/line/function coverage; formatting; warning denial; package verification | Rust 1.85 job and [Rust coverage report](https://riaevangelist.github.io/vanilla-test/rust/coverage/) |
 | Rust · browser | Passive rendered-text/delivery checks plus one aggregate check that executes the same 7 Rust tests as a zero-import WASM harness in real Chrome | Rust browser artifact, on-page result list, DevTools output, and live browser example |
 | C# · native | 7 shared library tests + 4 browser-tool tests; 100% native line and branch gates; clean library/tool package smoke | .NET 10 test and package job plus [C# coverage](https://riaevangelist.github.io/vanilla-test/csharp/coverage/) |

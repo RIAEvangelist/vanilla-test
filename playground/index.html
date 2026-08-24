@@ -46,13 +46,17 @@
         <header class="site-shell hero--single">
             <p class="eyebrow">Browser playground</p>
             <h1>Edit, run, inspect, repeat.</h1>
-            <p class="lede">Run a real ES module against the deployed package source. Every run starts in a fresh opaque-origin sandbox that cannot read this page's origin, storage, or cookies.</p>
+            <p class="lede">Run a real ES module against the deployed package source. vanilla-test works with bundlers and without a bundler. Every run starts in a fresh opaque-origin sandbox that cannot read this page's origin, storage, or cookies.</p>
         </header>
 
         <div class="site-shell playground-shell">
             <div class="callout">
                 <strong>Check the console or DevTools.</strong>
                 <p>Console output is mirrored into the panel below, including recognized <code>ansi-colors-es6</code> styling, and remains available in your browser's developer tools.</p>
+            </div>
+            <div class="callout">
+                <strong>Native no-bundler demo plumbing.</strong>
+                <p>The sandbox creates an explicit blob-URL import map for <code>vanilla-test</code>, <code>ansi-colors-es6</code>, and <code>strong-type</code> before importing your module. A deployed npm app instead uses the complete document-relative map in the <a href="../guide/#browser-runner">browser guide</a>, serves it over HTTP(S), and exposes its mapped files; <code>file://</code> is not supported. Neither path needs a build or transpilation step.</p>
             </div>
 
             <div class="playground-grid">

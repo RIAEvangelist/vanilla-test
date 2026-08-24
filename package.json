@@ -1,8 +1,9 @@
 {
   "name": "vanilla-test",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "description": "Zero-build, Web-standard JavaScript testing for Node and browsers",
   "main": "index.js",
+  "browser": "./index.js",
   "type": "module",
   "exports": {
     ".": "./index.js"
@@ -29,6 +30,7 @@
     "test:integration": "node ./test/node.js integration",
     "test:behavioral": "node ./test/node.js behavioral",
     "test:regression": "node ./test/node.js regression",
+    "test:package-conformance": "node ./test/packed-consumer-conformance.js",
     "test:tooling": "node --test ./test/tooling.js ./test/output.js ./test/server-security.js ./test/status-builder.js ./test/benchmark.js ./test/language-benchmark.js",
     "benchmark": "node ./benchmark/run.js",
     "benchmark:languages": "node ./benchmark/record-languages.js",
@@ -59,8 +61,8 @@
     "url": "git+https://github.com/RIAEvangelist/vanilla-test.git"
   },
   "dependencies": {
-    "ansi-colors-es6": "^5.0.0",
-    "strong-type": "^2.0.1"
+    "ansi-colors-es6": "5.0.0",
+    "strong-type": "2.0.1"
   },
   "bugs": {
     "url": "https://github.com/RIAEvangelist/vanilla-test/issues"

@@ -195,7 +195,7 @@ npm run coverage:chrome -- --chrome-path "/opt/google/chrome/google-chrome"</cod
 
                 <section>
                     <h2>Configuration</h2>
-                    <p>Paths are resolved from the directory containing the configuration file, not from whichever directory contains the installed package.</p>
+                    <p><strong>vanilla-test works with bundlers and without a bundler.</strong> The Chrome collector runs native browser ESM with a generated import map and no build or transpilation step. Paths are resolved from the directory containing the configuration file, not from whichever directory contains the installed package.</p>
                     <div class="code-block"><pre><code>{
     "entry": "./test/CI.js",
     "reportsDirectory": "./coverage",
@@ -212,6 +212,7 @@ npm run coverage:chrome -- --chrome-path "/opt/google/chrome/google-chrome"</cod
     "chrome": {
         "include": ["index.js"],
         "imports": {},
+        "scopes": {},
         "headless": true,
         "executablePath": null
     }
@@ -228,13 +229,14 @@ npm run coverage:chrome -- --chrome-path "/opt/google/chrome/google-chrome"</cod
                                 <tr><td><code>node.include</code></td><td>Required with <code>node</code></td><td>Nonempty array of positive project-relative globs. At least one file must match.</td></tr>
                                 <tr><td><code>chrome</code></td><td>Required for <code>all</code>/<code>chrome</code></td><td>Chrome collector object. It may be omitted for a Node-only run.</td></tr>
                                 <tr><td><code>chrome.include</code></td><td>Required with <code>chrome</code></td><td>Independent nonempty include scope for Chrome. At least one file must match.</td></tr>
-                                <tr><td><code>chrome.imports</code></td><td><code>{}</code></td><td>Additional or overriding browser specifiers mapped to files inside the project.</td></tr>
+                                <tr><td><code>chrome.imports</code></td><td><code>{}</code></td><td>Additional or overriding global browser specifiers mapped to files inside the project. Defaults map <code>vanilla-test</code> plus root <code>ansi-colors-es6</code> and <code>strong-type</code> entries when present.</td></tr>
+                                <tr><td><code>chrome.scopes</code></td><td><code>{}</code></td><td>Additional or overriding importer scopes. Generated defaults scope <code>./node_modules/vanilla-test/</code> to nested-first dependency files, preserving Node and bundler resolution during version conflicts.</td></tr>
                                 <tr><td><code>chrome.headless</code></td><td><code>true</code></td><td>Boolean selecting visible or headless Chrome. CLI <code>--headed</code> forces <code>false</code>.</td></tr>
                                 <tr><td><code>chrome.executablePath</code></td><td><code>null</code></td><td>String path or <code>null</code>. A config path is resolved from the configuration directory. CLI <code>--chrome-path</code> takes precedence.</td></tr>
                             </tbody>
                         </table>
                     </div>
-                    <p>When you run only one collector, its sibling configuration object is optional: a Node-only configuration may omit <code>chrome</code>, and a Chrome-only configuration may omit <code>node</code>. The <code>all</code> target requires both objects.</p>
+                    <p>When you run only one collector, its sibling configuration object is optional: a Node-only configuration may omit <code>chrome</code>, and a Chrome-only configuration may omit <code>node</code>. The <code>all</code> target requires both objects. Import and scope targets must stay inside the project; configured values override matching defaults.</p>
                 </section>
 
                 <section>
@@ -244,6 +246,7 @@ npm run coverage:chrome -- --chrome-path "/opt/google/chrome/google-chrome"</cod
     "chrome": {
         "include": ["index.js"],
         "imports": {},
+        "scopes": {},
         "headless": true,
         "executablePath": null
     }
@@ -253,6 +256,7 @@ npm run coverage:chrome -- --chrome-path "/opt/google/chrome/google-chrome"</cod
     "chrome": {
         "include": ["index.js"],
         "imports": {},
+        "scopes": {},
         "headless": true,
         "executablePath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
     }

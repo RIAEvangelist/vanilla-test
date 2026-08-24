@@ -7,12 +7,13 @@
     <meta name="color-scheme" content="dark">
     <title>Live Chrome verification · vanilla-test</title>
     <script type="importmap">
-    {
-        "imports": {
-            "ansi-colors-es6": "../node_modules/ansi-colors-es6/index.js",
-            "strong-type": "../node_modules/strong-type/index.js"
+        {
+            "imports": {
+                "vanilla-test": "../index.js",
+                "ansi-colors-es6": "../node_modules/ansi-colors-es6/index.js",
+                "strong-type": "../node_modules/strong-type/index.js"
+            }
         }
-    }
     </script>
     <link rel="stylesheet" href="../assets/site.css">
 </head>
@@ -44,7 +45,7 @@
             <div>
                 <p class="eyebrow">Live runtime verification</p>
                 <h1>Shared core in this browser</h1>
-                <p class="lede">This page imports and executes the same untransformed verification module used by Node and Chrome coverage in CI.</p>
+                <p class="lede">This page imports and executes the same untransformed verification module used by Node and Chrome coverage in CI. vanilla-test works with bundlers and without a bundler. This native ESM page uses the explicit import map above and no build or transpilation step.</p>
             </div>
             <span class="runtime-badge">Google Chrome</span>
         </header>

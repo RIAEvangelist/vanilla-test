@@ -7,7 +7,7 @@
 [![Node.js >=22.12](https://img.shields.io/badge/Node.js-%3E%3D22.12-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Chrome](https://img.shields.io/badge/browser-native%20ESM-4285F4?logo=googlechrome&logoColor=white)](https://riaevangelist.github.io/vanilla-test/test/)
 
-One untransformed ES module for Node.js and real browsers. The shared core uses Web standards and does not import Node modules, inspect `process`, choose an exit code, bundle source, or instrument it.
+One untransformed ES module for Node.js and real browsers. The shared core uses Web standards and does not import Node modules, inspect `process`, choose an exit code, bundle source, or instrument it. **vanilla-test works with bundlers and without a bundler.**
 
 ## Install
 
@@ -16,6 +16,8 @@ npm install vanilla-test
 ```
 
 Node.js 22.12 or newer and native ES modules are supported.
+
+The runtime closure is exact: `ansi-colors-es6@5.0.0` and `strong-type@2.0.1`. Their registry tarball integrities are recorded in `package-lock.json` as `sha512-//DAVWjZto+Mmbm8czZxrwC1/QMi5Ka+c8H6jViO1L3McHYE5YLypSFP44EyrJVzPnTnnxOsjOHjLB262eNoDA==` and `sha512-EUAsA8f1HowvEHkS5u6F1X1lY4jIgXPNPJ8IYr16//iyFQQPKbPZkzjojMyLsDhzhilKIft2ItZx+UBhI2TfXw==`. For an offline install, first create and review the consumer lock while online, seed the npm cache, then use `npm ci --offline`; the packed conformance gate verifies the installed nested versions and these lock integrities after that offline reinstall.
 
 ## Write one shared suite
 
@@ -56,26 +58,51 @@ The adapter—not the shared core—maps the immutable result to the process exi
 
 ### Browser adapter
 
-Browsers resolve package names with an import map:
+Bundlers resolve the bare package imports normally. Native browser ESM needs a standard import map and no build or transpilation step. For a normal npm layout, place this complete map before the module script:
 
 ```html
 <script type="importmap">
 {
     "imports": {
-        "vanilla-test": "/node_modules/vanilla-test/index.js",
-        "ansi-colors-es6": "/node_modules/ansi-colors-es6/index.js",
-        "strong-type": "/node_modules/strong-type/index.js"
+        "vanilla-test": "./node_modules/vanilla-test/index.js",
+        "ansi-colors-es6": "./node_modules/ansi-colors-es6/index.js",
+        "strong-type": "./node_modules/strong-type/index.js"
+    },
+    "scopes": {
+        "./node_modules/vanilla-test/": {
+            "ansi-colors-es6": "./node_modules/ansi-colors-es6/index.js",
+            "strong-type": "./node_modules/strong-type/index.js"
+        }
     }
 }
 </script>
-<script type="module">
-    import run from './shared-test.js';
-    const result = await run();
-    document.documentElement.dataset.test = result.ok ? 'passed' : 'failed';
-</script>
+<script type="module" src="./browser-runner.js"></script>
 ```
 
-Serve the project over HTTP. The suite remains the same source in Node and the browser; only the host adapter differs.
+Every URL above is relative to the HTML document. Serve the project over HTTP(S), and ensure the server exposes those package files. Opening the page through `file://` is not supported. The suite remains the same source in Node and the browser; only the host adapter differs.
+
+If the app installs conflicting root versions and npm nests Vanilla Test's declared exact dependencies, the global imports can still expose the app's versions while the package scope selects its own. Use the actual paths reported by `npm ls`; for the standard nested layout the complete map is:
+
+```html
+<script type="importmap">
+{
+    "imports": {
+        "vanilla-test": "./node_modules/vanilla-test/index.js",
+        "ansi-colors-es6": "./node_modules/ansi-colors-es6/index.js",
+        "strong-type": "./node_modules/strong-type/index.js"
+    },
+    "scopes": {
+        "./node_modules/vanilla-test/": {
+            "ansi-colors-es6": "./node_modules/vanilla-test/node_modules/ansi-colors-es6/index.js",
+            "strong-type": "./node_modules/vanilla-test/node_modules/strong-type/index.js"
+        }
+    }
+}
+</script>
+<script type="module" src="./browser-runner.js"></script>
+```
+
+The scope applies only to imports made from files below `./node_modules/vanilla-test/`, preserving the same dependency boundary Node and bundlers use. Package-internal runtime imports remain the bare names `ansi-colors-es6` and `strong-type`; they never assume a consumer directory layout.
 
 ## Lifecycle
 
@@ -150,16 +177,15 @@ The configuration file is `vanilla-test.config.json`:
     },
     "chrome": {
         "include": ["index.js", "src/**/*.js"],
-        "imports": {
-            "vanilla-test": "./index.js"
-        },
+        "imports": {},
+        "scopes": {},
         "headless": true,
         "executablePath": null
     }
 }
 ```
 
-The CLI supports `--config`, `--chrome-path`, `--headed`, `--timeout-ms`, `--help`, and `--version`. Set `CHROME_PATH` or the config's `chrome.executablePath` when automatic discovery is not appropriate. See the [CLI reference](https://riaevangelist.github.io/vanilla-test/cli/) for target selection, security boundaries, exact reports, and exit codes.
+The CLI supports `--config`, `--chrome-path`, `--headed`, `--timeout-ms`, `--help`, and `--version`. Its generated Chrome map supplies the package and root dependency imports, plus a nested-first `vanilla-test` scope; `chrome.imports` and `chrome.scopes` can add or override project-local mappings. Set `CHROME_PATH` or the config's `chrome.executablePath` when automatic discovery is not appropriate. See the [CLI reference](https://riaevangelist.github.io/vanilla-test/cli/) for target selection, security boundaries, exact reports, and exit codes.
 
 Coverage publishes a `.vanilla-test-coverage.json` ownership marker beside each report set so replacement stays confined to project-owned output.
 
@@ -174,6 +200,7 @@ npm run test:integration
 npm run test:behavioral
 npm run test:regression
 npm run test:tooling
+npm run test:package-conformance
 npm run benchmark
 npm run benchmark:languages
 npm run benchmark:smoke

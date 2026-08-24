@@ -17,6 +17,7 @@
       "index.js"
     ],
     "imports": {},
+    "scopes": {},
     "headless": true,
     "executablePath": null
   },

@@ -42,6 +42,11 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Run packed-consumer Node conformance
+        env:
+          VANILLA_TEST_PACKAGE_CONFORMANCE_NODE_ONLY: '1'
+        run: npm run test:package-conformance
+
   rust:
     name: Test / Rust 1.85
     runs-on: ubuntu-latest
@@ -613,6 +618,8 @@ jobs:
     name: Packed npm artifact
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      VANILLA_TEST_CHROME_NO_SANDBOX: '1'
 
     steps:
       - name: Check out repository
@@ -627,10 +634,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Locate preinstalled Google Chrome Stable
+        shell: bash
+        run: |
+          CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || true)"
+          test -n "$CHROME_PATH"
+          echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
+
       - name: Verify production dependency policy
         shell: bash
         run: |
-          node --input-type=module --eval "import fs from 'node:fs'; const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8')); const actual = Object.keys(manifest.dependencies ?? {}).sort(); const expected = ['ansi-colors-es6', 'strong-type']; if (JSON.stringify(actual) !== JSON.stringify(expected)) { console.error('Unexpected production dependencies:', actual); process.exit(1); }"
+          node --input-type=module --eval "import fs from 'node:fs'; const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8')); const expected = {'ansi-colors-es6':'5.0.0','strong-type':'2.0.1'}; if (JSON.stringify(manifest.dependencies) !== JSON.stringify(expected)) throw new Error('Production dependencies are not the exact audited closure.'); if (manifest.browser !== './index.js' || manifest.main !== 'index.js' || manifest.exports?.['.'] !== './index.js') throw new Error('Node/browser entry metadata changed.');"
+          npm ls --omit=dev --all
+          npm audit --omit=dev --audit-level=high
 
       - name: Pack, install, and import the artifact
         env:
@@ -672,6 +688,8 @@ jobs:
             grep --extended-regexp '^package/(assets|badges|benchmark|coverage|data|example|scripts|test|\.github)/' "$PACK_FILE_LIST"
             exit 1
           fi
+
+          node test/packed-consumer-conformance.js "$TARBALL_PATH"
 
           SMOKE_DIRECTORY="$RUNNER_TEMP/vanilla-test-package-smoke"
           mkdir -p "$SMOKE_DIRECTORY"
@@ -926,6 +944,44 @@ jobs:
           test -f _site/reports/csharp/coverage.cobertura.xml
           test -f _site/node_modules/ansi-colors-es6/index.js
           test -f _site/node_modules/strong-type/index.js
+          test -f _site/index.js
+
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const siteRoot = path.resolve('_site');
+          const pages = new Map([
+            ['example/index.html', ['ansi-colors-es6', 'strong-type', 'vanilla-test']],
+            ['test/index.html', ['ansi-colors-es6', 'strong-type', 'vanilla-test']],
+            ['benchmark/index.html', ['ansi-colors-es6', 'strong-type']],
+            ['benchmark/language-runner.html', ['ansi-colors-es6', 'strong-type']]
+          ]);
+          for (const [page, expectedSpecifiers] of pages) {
+            const htmlPath = path.join(siteRoot, page);
+            const source = fs.readFileSync(htmlPath, 'utf8');
+            const maps = [...source.matchAll(/<script\s+type="importmap"[^>]*>([\s\S]*?)<\/script>/g)];
+            if (maps.length !== 1) throw new Error(`${page} must contain exactly one executable import map.`);
+            const map = JSON.parse(maps[0][1]);
+            const actualSpecifiers = Object.keys(map.imports ?? {}).sort();
+            if (JSON.stringify(actualSpecifiers) !== JSON.stringify(expectedSpecifiers)) {
+              throw new Error(`${page} import-map specifiers changed: ${actualSpecifiers.join(', ')}`);
+            }
+            const targets = [
+              ...Object.values(map.imports ?? {}),
+              ...Object.values(map.scopes ?? {}).flatMap((scope) => Object.values(scope))
+            ];
+            for (const target of targets) {
+              if (/^\/node_modules\//.test(target)) throw new Error(`${page} uses an origin-root node_modules target: ${target}`);
+              const resolved = path.resolve(path.dirname(htmlPath), target);
+              const relative = path.relative(siteRoot, resolved);
+              if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+                throw new Error(`${page} import-map target escapes the deployed site: ${target}`);
+              }
+              if (!fs.statSync(resolved).isFile()) throw new Error(`${page} import-map target is missing: ${target}`);
+            }
+          }
+          NODE
 
       - name: Run the interactive JavaScript benchmark in real Chrome
         shell: bash
