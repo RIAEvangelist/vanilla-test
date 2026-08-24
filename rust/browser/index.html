@@ -38,7 +38,7 @@
             <div>
                 <p class="eyebrow">Live runtime verification</p>
                 <h1 data-rust-browser-site-check="browser site renders the Rust test heading" data-rust-browser-expected="Rust tests in this browser">Rust tests in this browser</h1>
-                <p class="lede">Cargo compiled the same dependency-free Rust unit-test inventory—the same six <code>#[test]</code> functions used by the native CI lane—into <code data-rust-browser-target data-rust-browser-site-check="browser site names the canonical Rust target" data-rust-browser-expected="wasm32-unknown-unknown">wasm32-unknown-unknown</code>. A separate host adapter checks passive page output and WebAssembly delivery.</p>
+                <p class="lede">Cargo compiled the same dependency-free Rust test inventory—the same seven <code>#[test]</code> functions used by the native CI lane, including Behavioral coverage—into <code data-rust-browser-target data-rust-browser-site-check="browser site names the canonical Rust target" data-rust-browser-expected="wasm32-unknown-unknown">wasm32-unknown-unknown</code>. A separate host adapter checks passive page output and WebAssembly delivery.</p>
             </div>
             <span class="runtime-badge">Rust · WebAssembly</span>
         </header>
@@ -65,7 +65,7 @@
 
             <div class="callout">
                 <strong>Host checks plus one real Rust inventory.</strong>
-                <p>The named heading, target, and delivery rows are browser-host checks, not Rust tests. The final aggregate row calls the real Cargo-generated harness once; native Cargo and WASM execute the exact same six Rust functions. Harness result: <code data-rust-browser-harness>not run</code>.</p>
+                <p>The named heading, target, and delivery rows are browser-host checks, not Rust tests. The final aggregate row calls the real Cargo-generated harness once; native Cargo and WASM execute the exact same seven Rust functions. Harness result: <code data-rust-browser-harness>not run</code>.</p>
             </div>
         </section>
 

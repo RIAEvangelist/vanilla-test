@@ -27,6 +27,7 @@
     "test:unit": "node ./test/node.js unit",
     "test:functional": "node ./test/node.js functional",
     "test:integration": "node ./test/node.js integration",
+    "test:behavioral": "node ./test/node.js behavioral",
     "test:regression": "node ./test/node.js regression",
     "test:tooling": "node --test ./test/tooling.js ./test/output.js ./test/server-security.js ./test/status-builder.js ./test/benchmark.js ./test/language-benchmark.js",
     "benchmark": "node ./benchmark/run.js",

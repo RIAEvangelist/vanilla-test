@@ -171,6 +171,7 @@ npm run test:core
 npm run test:unit
 npm run test:functional
 npm run test:integration
+npm run test:behavioral
 npm run test:regression
 npm run test:tooling
 npm run benchmark

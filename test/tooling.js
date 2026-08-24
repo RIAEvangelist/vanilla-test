@@ -690,6 +690,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         'test:unit',
         'test:functional',
         'test:integration',
+        'test:behavioral',
         'test:regression',
         'test:tooling',
         'benchmark',
@@ -721,6 +722,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(readme, /JavaScript · Node/);
     assert.match(readme, /Rust · browser/);
     assert.match(readme, /C# · browser/);
+    assert.match(readme, /Behavioral testing in every language/);
     assert.match(readme, /six rows below now use one timing contract/i);
     assert.match(readme, /Multi-language releases/);
     assert.match(releaseWorkflow, /cargo metadata --no-deps --format-version 1/);
@@ -740,6 +742,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(rustReadme, /wasm32-unknown-unknown/);
     assert.match(readme, /cargo vanilla-test --browser/);
     assert.match(rustReadme, /cargo vanilla-test --browser/);
+    assert.match(rustReadme, /cargo test behavioral/);
     assert.match(rustReadme, /--page tests\/browser\.html/);
     assert.match(rustReadme, /cargo bench --bench lifecycle/);
     for (const route of ['rust/guide/', 'rust/example/', 'rust/api/', 'rust/coverage/']) {
@@ -748,6 +751,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(csharpReadme, /dotnet add package vanilla-test/);
     assert.match(csharpReadme, /dotnet tool install --global vanilla-test\.tool/);
     assert.match(csharpReadme, /dotnet vanilla-test --browser/);
+    assert.match(csharpReadme, /TestCategory=Behavioral/);
     assert.match(csharpReadme, /multi-file|multiple files|AppBundle/i);
     assert.match(csharpReadme, /MSTest[\s\S]*parameterless/i);
     for (const route of ['csharp/guide/', 'csharp/example/', 'csharp/api/', 'csharp/coverage/']) {
@@ -807,7 +811,8 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(rustApi, /cannot call JavaScript functions, the DOM, browser APIs, or the console/i);
     assert.match(rustApi, /Clicks, typing, focus, navigation/);
     assert.match(rustReadme, /does not parse or validate the HTML, copy referenced assets, call JavaScript functions, or wait for dynamic content/);
-    assert.match(testing, /six focused <code>#\[test\]<\/code> functions/i);
+    assert.match(testing, /seven focused <code>#\[test\]<\/code> functions/i);
+    assert.match(testing, /Behavioral Given\/When\/Then consumer journey/);
     assert.match(rustGuide, /cargo vanilla-test --browser --page tests\/browser\.html/);
     assert.match(rustExample, /Complete passive rendered-text page/);
     assert.match(rustExample, /data-rust-browser-site-check/);
@@ -841,7 +846,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         assert.match(page, /npx --yes node-http-server@9\.1\.0[\s\S]*--root dist\/vanilla-test[\s\S]*--port 4173/);
     }
     assert.match(testing, /id="csharp-tests"/);
-    assert.match(testing, /same 6 MSTest methods/i);
+    assert.match(testing, /same 7 MSTest methods/i);
     assert.match(benchmark, /id="csharp-benchmark-heading"/);
     assert.match(benchmark, /VanillaTest\.Benchmarks/);
     assert.match(ciWorkflow, /--component llvm-tools-preview/);
@@ -884,7 +889,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(cli, /--page &lt;path&gt;/);
     assert.match(cli, /copy it byte-for-byte as <code>index\.html<\/code>/);
     assert.match(cli, /--bench &lt;name&gt;/);
-    assert.match(rustBrowser, /same dependency-free Rust unit-test inventory/i);
+    assert.match(rustBrowser, /same dependency-free Rust test inventory/i);
     assert.match(rustBrowser, /A basic Rust suite/);
     assert.match(rustBrowser, /data-rust-browser-site-check/);
     assert.match(rustExample, /id="browser"/);

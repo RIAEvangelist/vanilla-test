@@ -74,14 +74,15 @@ Rust intentionally does not copy JavaScript-only runtime validators, completion 
 ```sh
 cargo fmt --check
 RUSTFLAGS="-D warnings" cargo test
+cargo test behavioral
 cargo package
 ```
 
-Native Cargo is the canonical detailed diagnostic path. Focused unit tests and this README's doctest verify the native contract.
+Native Cargo is the canonical detailed diagnostic path. Focused library tests and this README's doctest verify the native contract. The `behavioral` module contains the Given/When/Then consumer journey that is also compiled into the browser harness.
 
 ## Native source coverage
 
-CI instruments the nine native unit tests with `rustc -C instrument-coverage`, merges their profiles once with Rust's bundled `llvm-profdata`, and publishes region, executable-line, and function results through `llvm-cov`. The artifact includes LLVM summary JSON, LCOV, and detailed source HTML without a coverage crate or Cargo plugin.
+CI instruments the ten native tests with `rustc -C instrument-coverage`, merges their profiles once with Rust's bundled `llvm-profdata`, and publishes region, executable-line, and function results through `llvm-cov`. The artifact includes LLVM summary JSON, LCOV, and detailed source HTML without a coverage crate or Cargo plugin.
 
 The [Rust coverage page](https://riaevangelist.github.io/vanilla-test/rust/coverage/) displays the latest successful `main` result. Browser WebAssembly stays a separate pass/fail gate because native source coverage and browser delivery answer different questions.
 
@@ -132,7 +133,7 @@ const exitCode = instance.exports.main();
 if (exitCode !== 0) throw new Error(`Rust tests exited with ${exitCode}`);
 ```
 
-The repository's deploy workflow resolves that generated artifact, runs it in real Chrome, verifies the visible checks, and publishes it at the [live Rust browser path](https://riaevangelist.github.io/vanilla-test/rust/browser/). The project's six focused Rust `#[test]` functions appear once in `src/lib.rs`; native Cargo and browser WASM execute those exact same functions.
+The repository's deploy workflow resolves that generated artifact, runs it in real Chrome, verifies the visible checks, and publishes it at the [live Rust browser path](https://riaevangelist.github.io/vanilla-test/rust/browser/). The project's seven focused Rust `#[test]` functions—including the Behavioral consumer journey—appear once in `src/lib.rs`; native Cargo and browser WASM execute those exact same functions.
 
 The exact target name is `wasm32-unknown-unknown`. This repository's module has zero host imports, and the browser supplies no import object, so Rust cannot call JavaScript, the DOM, the browser console, or other browser APIs. Standard output is inert, and the generated libtest harness exposes aggregate status rather than per-test console lines. The adapter reports its own browser checks separately from the real Rust harness status; native Cargo remains responsible for individual Rust test names, full libtest diagnostics, and doctests. This crate's `String`, `Vec`, `HashSet`, `Arc`, formatting, and result paths are supported; a panic traps the WASM run, and operating-system or thread-dependent tests do not belong in this browser lane. See Rust's [`wasm32-unknown-unknown` target documentation](https://doc.rust-lang.org/stable/rustc/platform-support/wasm32-unknown-unknown.html).
 

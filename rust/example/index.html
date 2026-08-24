@@ -76,7 +76,7 @@ fn typed_lifecycle_error() {
 
                 <section id="browser"><h2>Build the same tests for the browser</h2><div class="code-block"><pre><code>rustup target add wasm32-unknown-unknown
 cargo install vanilla-test --version 2.1.0
-cargo vanilla-test --browser</code></pre></div><p>Serve <code>dist/vanilla-test/</code> over HTTP. The host adapter reports passive page and delivery checks on-page and in DevTools, then calls the safe exported Rust harness <code>main()</code> once. This repository's same six Rust <code>#[test]</code> functions run natively and in WASM.</p></section>
+cargo vanilla-test --browser</code></pre></div><p>Serve <code>dist/vanilla-test/</code> over HTTP. The host adapter reports passive page and delivery checks on-page and in DevTools, then calls the safe exported Rust harness <code>main()</code> once. This repository's same seven Rust <code>#[test]</code> functions, including its Behavioral consumer journey, run natively and in WASM.</p></section>
 
                 <section id="site"><h2>Complete passive rendered-text page</h2><p>This page supports passive rendered-text checks only. Save it as <code>tests/browser.html</code>; the result hooks are the adapter contract, and the two marked elements become named host checks.</p><div class="code-block"><pre><code>&lt;!doctype html&gt;
 &lt;html lang="en"&gt;

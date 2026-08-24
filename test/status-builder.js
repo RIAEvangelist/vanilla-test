@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import {
+    TOOLING_TEST_FILES,
     buildSiteStatus,
     normalizeCoverage,
     normalizeSharedTests,
@@ -87,6 +88,14 @@ test('parses Node TAP summaries into normalized tooling results', () => {
         cancelledCount: 0
     });
     assert.throws(() => parseTapSummary('not TAP'), /must be TAP/);
+    assert.deepEqual(TOOLING_TEST_FILES, [
+        'tooling.js',
+        'output.js',
+        'server-security.js',
+        'status-builder.js',
+        'benchmark.js',
+        'language-benchmark.js'
+    ]);
 });
 
 test('builds status data and shared-core Shields badges from report artifacts', async () => {

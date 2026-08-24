@@ -207,6 +207,45 @@ fn render_report(passed: &[String], failed: &[String]) -> String {
 }
 
 #[cfg(test)]
+mod behavioral {
+    use super::*;
+
+    #[test]
+    fn given_when_then_user_flow_reports_success_in_step_order() {
+        let mut test = VanillaTest::new();
+        let steps = [
+            "Given a visitor opens the sign-in page",
+            "When the visitor signs in with valid credentials",
+            "Then the visitor reaches the dashboard",
+        ];
+
+        for step in steps {
+            test.expects(step).unwrap();
+            test.pass().unwrap();
+            test.done().unwrap();
+        }
+
+        let result = test.report().unwrap();
+        assert!(result.ok);
+        assert_eq!(result.total, 3);
+        assert_eq!(result.failure_count, 0);
+        assert!(result.failed.is_empty());
+        assert_eq!(
+            &*result.passed,
+            [
+                "1) .expects Given a visitor opens the sign-in page",
+                "2) .expects When the visitor signs in with valid credentials",
+                "3) .expects Then the visitor reaches the dashboard",
+            ]
+        );
+        assert_eq!(
+            result.report,
+            "\n\nResult : PASSED\n\nTest Total : 3\nPassed : 3\nFailed : 0\n\nFAILED TESTS :\n\nPASSED TESTS :\n1) .expects Given a visitor opens the sign-in page\n2) .expects When the visitor signs in with valid credentials\n3) .expects Then the visitor reaches the dashboard\n"
+        );
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 

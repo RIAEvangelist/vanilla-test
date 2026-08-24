@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- One equivalent Given/When/Then Behavioral scenario implemented in JavaScript, Rust, and C#, with each language's implementation reused unchanged by its native and browser test lanes.
 - An aligned one-million-case C# benchmark that executes one shared managed workload natively and in a dedicated .NET browser WebAssembly AppBundle.
 - `dotnet vanilla-test --browser --bench`, which publishes a benchmark executable with a managed browser export, standalone runner, Node runner, and complete `_framework/` tree.
 - A live C# browser benchmark with raw samples, median throughput, one warmup, five managed measurements, and real-Chrome CI verification.
@@ -18,7 +19,7 @@ All notable changes to this project are documented here.
 
 - JavaScript, Rust, and C# native/browser benchmark rows now share one initialized-runtime timing contract: one discarded warmup, five fresh timed lifecycle pipelines, and identical inclusions/exclusions. A single recorder publishes all six lanes from one machine and source commit.
 - The Rust browser benchmark now reuses one compiled and instantiated module through a repeat-call-safe workload export instead of creating a fresh instance for every sample.
-- Rust lifecycle coverage now explicitly verifies repeated same-direction decisions and cached nonempty reports while keeping the same six native/browser test functions.
+- Rust lifecycle coverage now explicitly verifies repeated same-direction decisions and cached nonempty reports; the Behavioral scenario raises the shared native/browser inventory to seven functions.
 - Rust browser documentation now distinguishes Rust assertions from passive host-adapter checks and states the zero-import JavaScript/DOM boundary precisely.
 
 ## [2.1.3] - 2026-08-22

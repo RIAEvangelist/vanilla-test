@@ -2,9 +2,10 @@ import ansi from 'ansi-colors-es6';
 import unit from './shared/unit.js';
 import functional from './shared/functional.js';
 import integration from './shared/integration.js';
+import behavioral from './shared/behavioral.js';
 import regression from './shared/regression.js';
 
-const categories = Object.freeze([unit, functional, integration, regression]);
+const categories = Object.freeze([unit, functional, integration, behavioral, regression]);
 
 function selectCategories(category) {
     if (category === undefined) return categories;

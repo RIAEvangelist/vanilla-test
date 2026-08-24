@@ -93,7 +93,7 @@ cargo vanilla-test --browser</code></pre></div>
             <div class="site-shell">
                 <div class="callout">
                     <strong>Browser scope is explicit.</strong>
-                    <p>The exact minimal target is <code>wasm32-unknown-unknown</code>. This repository's module has zero host imports, so Rust cannot call JavaScript functions, the DOM, the console, or other browser APIs. The tiny host adapter performs passive page and delivery checks, then runs the same six Rust <code>#[test]</code> functions through aggregate libtest status. Native Cargo prints individual Rust names and diagnostics; a WASM panic traps the browser run, and OS- or thread-dependent tests remain native-only.</p>
+                    <p>The exact minimal target is <code>wasm32-unknown-unknown</code>. This repository's module has zero host imports, so Rust cannot call JavaScript functions, the DOM, the console, or other browser APIs. The tiny host adapter performs passive page and delivery checks, then runs the same seven Rust <code>#[test]</code> functions—including the Behavioral consumer journey—through aggregate libtest status. Native Cargo prints individual Rust names and diagnostics; a WASM panic traps the browser run, and OS- or thread-dependent tests remain native-only.</p>
                 </div>
             </div>
         </section>

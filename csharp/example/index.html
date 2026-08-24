@@ -138,11 +138,12 @@ Console.WriteLine(test.Report().Report);</code></pre></div>
                 </section>
 
                 <section id="inventory">
-                    <h2>The repository's six-method core inventory</h2>
-                    <p>The live C# browser example does not maintain a second test copy. It publishes these same six methods from <code>VanillaTest.Tests</code>:</p>
+                    <h2>The repository's seven-method core inventory</h2>
+                    <p>The live C# browser example does not maintain a second test copy. It publishes these same seven methods from <code>VanillaTest.Tests</code>:</p>
                     <div class="table-wrap"><table><thead><tr><th>Method</th><th>Contract covered</th></tr></thead><tbody>
                         <tr><td><code>EmptyReportIsPassingCachedAndFinal</code></td><td>Empty pass, cached result, sealed suite.</td></tr>
                         <tr><td><code>LifecyclePreservesFirstDecisionsOrderAndReport</code></td><td>First decision, undecided failure, ordering, exact report.</td></tr>
+                        <tr><td><code>GivenWhenThenUserFlowReportsSuccessInStepOrder</code></td><td>Behavioral user journey, successful ordered steps, exact report.</td></tr>
                         <tr><td><code>InvalidTransitionsAreTypedAndDoNotAdvanceNumbering</code></td><td>Stable lifecycle errors and unchanged state.</td></tr>
                         <tr><td><code>SuitesIsolateUnicodeDescriptionsAndOutcomes</code></td><td>Suite isolation, exact Unicode descriptions.</td></tr>
                         <tr><td><code>ErrorMessagesAndNullContractAreStable</code></td><td>Error messages, codes, and null handling.</td></tr>
@@ -203,7 +204,7 @@ dotnet vanilla-test --browser --bench \
                 </section>
             </article>
 
-            <aside class="page-aside" aria-label="C# example sections"><strong>Examples</strong><ul><li><a href="#basic">Basic suite</a></li><li><a href="#result">Result</a></li><li><a href="#errors">Typed errors</a></li><li><a href="#mstest">MSTest</a></li><li><a href="#inventory">Six-method inventory</a></li><li><a href="#browser">Browser build</a></li><li><a href="#custom-page">Custom page</a></li><li><a href="#benchmark">Benchmark harness</a></li></ul><p>See the <a href="../guide/">C# guide</a> for the full deployment path.</p></aside>
+            <aside class="page-aside" aria-label="C# example sections"><strong>Examples</strong><ul><li><a href="#basic">Basic suite</a></li><li><a href="#result">Result</a></li><li><a href="#errors">Typed errors</a></li><li><a href="#mstest">MSTest</a></li><li><a href="#inventory">Seven-method inventory</a></li><li><a href="#browser">Browser build</a></li><li><a href="#custom-page">Custom page</a></li><li><a href="#benchmark">Benchmark harness</a></li></ul><p>See the <a href="../guide/">C# guide</a> for the full deployment path.</p></aside>
         </div>
     </main>
 

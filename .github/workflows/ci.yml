@@ -195,7 +195,7 @@ jobs:
       - name: Verify C# formatting and analyzers
         run: dotnet format dotnet/VanillaTest.slnx --verify-no-changes --no-restore
 
-      - name: Run the six library tests and four browser-tool tests natively
+      - name: Run the seven library tests and four browser-tool tests natively
         shell: bash
         run: |
           set -euo pipefail
@@ -216,7 +216,7 @@ jobs:
           RESULTS_DIRECTORY="$RESULTS_DIRECTORY" node --input-type=module --eval '
             import fs from "node:fs";
             import path from "node:path";
-            for (const [file, expected] of [["library.trx", 6], ["tool.trx", 4]]) {
+            for (const [file, expected] of [["library.trx", 7], ["tool.trx", 4]]) {
               const xml = fs.readFileSync(path.join(process.env.RESULTS_DIRECTORY, file), "utf8");
               const counters = xml.match(/<Counters\b([^>]*)\/?\s*>/)?.[1];
               if (!counters) throw new Error(`${file} has no TRX counters.`);
@@ -349,8 +349,8 @@ jobs:
         run: |
           set -euo pipefail
           node csharp-browser/runtests.mjs --output Detailed | tee "$RUNNER_TEMP/csharp-browser-node.log"
-          grep --extended-regexp --quiet 'total:[[:space:]]+6' "$RUNNER_TEMP/csharp-browser-node.log"
-          grep --extended-regexp --quiet 'succeeded:[[:space:]]+6' "$RUNNER_TEMP/csharp-browser-node.log"
+          grep --extended-regexp --quiet 'total:[[:space:]]+7' "$RUNNER_TEMP/csharp-browser-node.log"
+          grep --extended-regexp --quiet 'succeeded:[[:space:]]+7' "$RUNNER_TEMP/csharp-browser-node.log"
           grep --extended-regexp --quiet 'failed:[[:space:]]+0' "$RUNNER_TEMP/csharp-browser-node.log"
 
       - name: Run the C# browser AppBundle in real Chrome
@@ -380,7 +380,7 @@ jobs:
             --dump-dom \
             http://127.0.0.1:4174/ > "$RUNNER_TEMP/csharp-browser-result.html"
           grep --fixed-strings --quiet 'data-csharp-browser="passed"' "$RUNNER_TEMP/csharp-browser-result.html"
-          grep --fixed-strings --quiet '6/6 C# tests' "$RUNNER_TEMP/csharp-browser-result.html"
+          grep --fixed-strings --quiet '7/7 C# tests' "$RUNNER_TEMP/csharp-browser-result.html"
 
       - name: Build the shared C# lifecycle benchmark as a browser AppBundle
         shell: bash
@@ -864,6 +864,7 @@ jobs:
           test -f _site/playground/index.html
           test -f _site/playground/playground.js
           test -f _site/test/shared/unit.js
+          test -f _site/test/shared/behavioral.js
           test -f _site/assets/ansi-console.js
           test -f _site/assets/og.png
           test -f _site/assets/benchmark-core-scaling.svg

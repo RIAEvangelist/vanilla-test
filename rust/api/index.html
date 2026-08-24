@@ -99,7 +99,7 @@
                 <section id="browser-boundary">
                     <p class="eyebrow">Browser contract</p>
                     <h2>Rust stays Rust; the host adapter stays JavaScript</h2>
-                    <p><code>cargo vanilla-test --browser</code> compiles the selected package's existing library <code>#[test]</code> functions into a Cargo-generated libtest harness. This repository has six focused Rust test functions; native Cargo and browser WebAssembly execute those exact same six functions, with no JavaScript copy of their assertions.</p>
+                    <p><code>cargo vanilla-test --browser</code> compiles the selected package's existing library <code>#[test]</code> functions into a Cargo-generated libtest harness. This repository has seven focused Rust test functions; native Cargo and browser WebAssembly execute those exact same seven functions, with no JavaScript copy of their assertions.</p>
                     <div class="table-wrap"><table><thead><tr><th>Layer</th><th>Supported</th><th>Not supported</th></tr></thead><tbody>
                         <tr><td>Rust harness</td><td>Target-compatible Rust logic and aggregate status from safe exported <code>main()</code>.</td><td>JavaScript or DOM calls, browser console output, per-test browser diagnostics, and OS- or thread-dependent tests.</td></tr>
                         <tr><td>Browser host adapter</td><td>Passive rendered-text checks, artifact response, exact WASM MIME type, streaming instantiation, export validation, and status <code>0</code>.</td><td>Clicks, typing, focus, navigation, arbitrary property assertions, custom network assertions, waits, or retries.</td></tr>

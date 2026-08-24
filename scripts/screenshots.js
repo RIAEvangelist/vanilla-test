@@ -139,9 +139,9 @@ try {
             categories: document.querySelectorAll('#checks .test-category').length,
             ansiSegments: document.querySelectorAll('#console-output [class*="ansi-"]').length
         }))()`);
-        if (browserRun.categories !== 4 || browserRun.total !== browserRun.categoryTotal
+        if (browserRun.categories !== 5 || browserRun.total !== browserRun.categoryTotal
             || browserRun.ansiSegments < browserRun.total) {
-            throw new Error('The browser verifier did not render four complete ANSI test sets.');
+            throw new Error('The browser verifier did not render five complete ANSI test sets.');
         }
         await page.screenshot({
             path: resolve(imageDirectory, 'vanilla-test-chrome-v2.png'),

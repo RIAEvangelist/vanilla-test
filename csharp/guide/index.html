@@ -128,7 +128,7 @@ dotnet vanilla-test --browser --project tests/MyProject.Tests.csproj</code></pre
                         <li><code>[Ignore]</code>, <code>[TestInitialize]</code>, <code>[TestCleanup]</code>, <code>IDisposable</code>, and <code>IAsyncDisposable</code> are honored.</li>
                         <li>Parameterized methods fail with an explicit unsupported message; data-row expansion and <code>TestContext</code> injection are not emulated.</li>
                     </ul>
-                    <p>The repository uses this exact host to run its same six core MSTest methods in the browser. Use native <code>dotnet test</code> when a suite depends on broader adapter behavior.</p>
+                    <p>The repository uses this exact host to run its same seven core MSTest methods, including the Behavioral Given/When/Then journey, in the browser. Use native <code>dotnet test</code> when a suite depends on broader adapter behavior.</p>
                 </section>
 
                 <section id="next">

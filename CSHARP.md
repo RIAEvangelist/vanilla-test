@@ -85,11 +85,19 @@ C# intentionally keeps the PascalCase API native to the language. It does not co
 
 ## Native MSTest
 
-The repository's core contract is expressed by six ordinary `[TestMethod]` methods. They cover the empty cached report, first-decision and ordering behavior, typed invalid transitions, isolated Unicode descriptions, stable error/null contracts, and read-only result snapshots.
+The repository's core contract is expressed by seven ordinary `[TestMethod]` methods. They cover the empty cached report, first-decision and ordering behavior, a categorized Given/When/Then consumer journey, typed invalid transitions, isolated Unicode descriptions, stable error/null contracts, and read-only result snapshots.
 
 ```sh
 dotnet test dotnet/tests/VanillaTest.Tests/VanillaTest.Tests.csproj \
   --configuration Release
+```
+
+Run only the Behavioral inventory while developing a consumer journey:
+
+```sh
+dotnet test dotnet/tests/VanillaTest.Tests/VanillaTest.Tests.csproj \
+  --configuration Release \
+  --filter TestCategory=Behavioral
 ```
 
 The native test adapter remains the detailed diagnostic path. It owns standard MSTest discovery, filtering, runner integration, and full failure output.
@@ -129,7 +137,7 @@ The host:
 
 The browser host deliberately does not emulate adapter or MTP services such as data-row expansion, parameter injection, or `TestContext` provisioning. Parameterized test methods are reported as unsupported. Keep suites that require the complete MSTest runner on the native path.
 
-The repository's live page executes the same six core MSTest methods in the AppBundle. Its JavaScript adapter captures .NET console output, renders every browser-side check, and verifies that the MSTest summary reports every discovered method successful.
+The repository's live page executes the same seven core MSTest methods in the AppBundle. Its JavaScript adapter captures .NET console output, renders every browser-side check, and verifies that the MSTest summary reports every discovered method successful.
 
 ### Use a compatible site page
 

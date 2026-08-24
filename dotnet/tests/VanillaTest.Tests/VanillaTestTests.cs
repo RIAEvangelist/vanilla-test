@@ -59,6 +59,43 @@ public sealed class VanillaTestTests
     }
 
     [TestMethod]
+    [TestCategory("Behavioral")]
+    public void GivenWhenThenUserFlowReportsSuccessInStepOrder()
+    {
+        var test = new global::VanillaTest.VanillaTestSuite();
+        string[] steps =
+        [
+            "Given a visitor opens the sign-in page",
+            "When the visitor signs in with valid credentials",
+            "Then the visitor reaches the dashboard",
+        ];
+
+        foreach (string step in steps)
+        {
+            test.Expects(step);
+            test.Pass();
+            test.Done();
+        }
+
+        TestResult result = test.Report();
+        Assert.IsTrue(result.Ok);
+        Assert.AreEqual(3, result.Total);
+        Assert.AreEqual(0, result.FailureCount);
+        Assert.AreEqual(0, result.Failed.Count);
+        CollectionAssert.AreEqual(
+            new[]
+            {
+                "1) .expects Given a visitor opens the sign-in page",
+                "2) .expects When the visitor signs in with valid credentials",
+                "3) .expects Then the visitor reaches the dashboard",
+            },
+            ToArray(result.Passed));
+        Assert.AreEqual(
+            "\n\nResult : PASSED\n\nTest Total : 3\nPassed : 3\nFailed : 0\n\nFAILED TESTS :\n\nPASSED TESTS :\n1) .expects Given a visitor opens the sign-in page\n2) .expects When the visitor signs in with valid credentials\n3) .expects Then the visitor reaches the dashboard\n",
+            result.Report);
+    }
+
+    [TestMethod]
     public void InvalidTransitionsAreTypedAndDoNotAdvanceNumbering()
     {
         var test = new global::VanillaTest.VanillaTestSuite();

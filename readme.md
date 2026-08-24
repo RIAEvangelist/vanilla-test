@@ -129,6 +129,18 @@ dotnet vanilla-test --browser --project tests/App.Tests/App.Tests.csproj
 
 The companion tool publishes the selected test project as `browser-wasm`, adds a focused reflection host for public parameterless `[TestMethod]` methods, and emits a complete directory containing `index.html`, `browser.js`, `runtests.mjs`, and `_framework/**`. Keep that AppBundle intact: .NET WebAssembly is not one standalone `.wasm` file. The browser path supports the documented initialize, cleanup, ignore, async, and disposal behaviors; native MSTest remains the full-featured diagnostic host. Pass `--page tests/browser.html` to keep a compatible site page whose visible checks run beside the same C# test assembly. [Run and inspect the current C# browser example](https://riaevangelist.github.io/vanilla-test/csharp/browser/).
 
+## Behavioral testing in every language
+
+Each implementation includes the same focused Behavioral scenario: `Given` a visitor opens the sign-in page, `When` the visitor signs in with valid credentials, `Then` the visitor reaches the dashboard. The scenario uses only the public lifecycle and requires a successful three-step result in exact order.
+
+| Language | Focused command | Browser parity |
+| --- | --- | --- |
+| JavaScript | `npm run test:behavioral` | The same `test/shared/behavioral.js` case runs in Node and Chrome. |
+| Rust | `cargo test behavioral` | The `src/lib.rs` Behavioral module is compiled into the same zero-import WASM test harness. |
+| C# | `dotnet test dotnet/tests/VanillaTest.Tests/VanillaTest.Tests.csproj --filter TestCategory=Behavioral` | The same public parameterless MSTest method is discovered in the browser AppBundle. |
+
+Behavioral is test-inventory organization, not production runtime state, so the core APIs remain small and unchanged.
+
 ## Why Vanilla Test
 
 Vanilla is a control-surface choice: keep fewer test-specific layers between source and evidence.
@@ -176,12 +188,12 @@ See the [benchmark methodology](benchmark/README.md), the [raw JavaScript record
 
 | Lane | Current verified support | CI evidence |
 | --- | --- | --- |
-| JavaScript · Node | 45 shared-core cases; 41 tooling cases; packed npm install/import/CLI smoke | Node 22.12 and Node 24 jobs |
-| JavaScript · browser | The same 45 shared-core cases in real Chrome; independent 100% native V8 gates | Chrome coverage job and live browser page |
-| Rust · native | 6 library tests + 3 browser-build CLI tests + 1 doctest; LLVM region/line/function coverage; formatting; warning denial; package verification | Rust 1.85 job and [Rust coverage report](https://riaevangelist.github.io/vanilla-test/rust/coverage/) |
-| Rust · browser | Passive rendered-text/delivery checks plus one aggregate check that executes the same 6 Rust unit tests as a zero-import WASM harness in real Chrome | Rust browser artifact, on-page result list, DevTools output, and live browser example |
-| C# · native | 6 shared library tests + 3 browser-tool tests; 100% native line and branch gates; clean library/tool package smoke | .NET 10 test and package job plus [C# coverage](https://riaevangelist.github.io/vanilla-test/csharp/coverage/) |
-| C# · browser | The same 6 parameterless MSTest methods plus 5 visible page/AppBundle checks in real Chrome | Complete AppBundle artifact, on-page and console output, and [live browser example](https://riaevangelist.github.io/vanilla-test/csharp/browser/) |
+| JavaScript · Node | 46 shared-core cases; 46 tooling cases; packed npm install/import/CLI smoke | Node 22.12 and Node 24 jobs |
+| JavaScript · browser | The same 46 shared-core cases in real Chrome; independent 100% native V8 gates | Chrome coverage job and live browser page |
+| Rust · native | 7 library tests + 3 browser-build CLI tests + 1 doctest; LLVM region/line/function coverage; formatting; warning denial; package verification | Rust 1.85 job and [Rust coverage report](https://riaevangelist.github.io/vanilla-test/rust/coverage/) |
+| Rust · browser | Passive rendered-text/delivery checks plus one aggregate check that executes the same 7 Rust tests as a zero-import WASM harness in real Chrome | Rust browser artifact, on-page result list, DevTools output, and live browser example |
+| C# · native | 7 shared library tests + 4 browser-tool tests; 100% native line and branch gates; clean library/tool package smoke | .NET 10 test and package job plus [C# coverage](https://riaevangelist.github.io/vanilla-test/csharp/coverage/) |
+| C# · browser | The same 7 parameterless MSTest methods plus 5 visible page/AppBundle checks in real Chrome | Complete AppBundle artifact, on-page and console output, and [live browser example](https://riaevangelist.github.io/vanilla-test/csharp/browser/) |
 
 [![Quality gates](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fquality.json)](https://riaevangelist.github.io/vanilla-test/testing/)
 [![Node core tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRIAEvangelist%2Fvanilla-test%2Fmain%2Fbadges%2Fnode-tests.json)](https://riaevangelist.github.io/vanilla-test/testing/)

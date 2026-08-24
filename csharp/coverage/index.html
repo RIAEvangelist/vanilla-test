@@ -20,7 +20,7 @@
             <nav class="language-switcher" aria-label="Coverage language"><a href="../../coverage/">JavaScript</a><a href="../../rust/coverage/">Rust</a><a href="./" aria-current="page">C#</a></nav>
             <p class="eyebrow">C# · native source coverage</p>
             <h1>Every core line and branch is exercised.</h1>
-            <p class="lede">The native six-method MSTest inventory collects Cobertura evidence for the <code>VanillaTest</code> assembly. CI rejects the run unless both instrumented line and branch coverage are exactly 100%.</p>
+            <p class="lede">The native seven-method MSTest inventory collects Cobertura evidence for the <code>VanillaTest</code> assembly. CI rejects the run unless both instrumented line and branch coverage are exactly 100%.</p>
         </header>
 
         <div class="site-shell page-layout">
@@ -36,7 +36,7 @@
 
                 <section id="scope">
                     <h2>Measured scope</h2>
-                    <p>The run executes the six native methods in <code>VanillaTest.Tests</code> and instruments only the production <code>VanillaTest.dll</code> module. The test assembly is excluded from the totals. The measured package code is the <code>net8.0</code> core even though the repository's current test project runs on .NET 10.</p>
+                    <p>The run executes the seven native methods in <code>VanillaTest.Tests</code> and instruments only the production <code>VanillaTest.dll</code> module. The test assembly is excluded from the totals. The measured package code is the <code>net8.0</code> core even though the repository's current test project runs on .NET 10.</p>
                     <p>The inventory covers:</p>
                     <ul>
                         <li>empty-suite reporting, cached result identity, and final suite state;</li>
@@ -46,7 +46,7 @@
                         <li>stable exception messages, null rejection, and undefined enum rejection; and</li>
                         <li>read-only result snapshots.</li>
                     </ul>
-                    <div class="callout"><strong>Keep unlike evidence separate.</strong><p>Native coverage answers which instrumented C# lines and branches ran. The browser lane separately proves that the multi-file AppBundle loads and that the same six MSTest methods complete under .NET WebAssembly. Browser adapter checks are not merged into the source percentage.</p></div>
+                    <div class="callout"><strong>Keep unlike evidence separate.</strong><p>Native coverage answers which instrumented C# lines and branches ran. The browser lane separately proves that the multi-file AppBundle loads and that the same seven MSTest methods complete under .NET WebAssembly. Browser adapter checks are not merged into the source percentage.</p></div>
                 </section>
 
                 <section id="commands">
@@ -64,7 +64,7 @@
 
                 <section id="browser">
                     <h2>Browser compatibility is its own gate</h2>
-                    <p><code>dotnet vanilla-test --browser</code> publishes the core test project through a generated .NET 10 <code>browser-wasm</code> host. The live page checks its visible site content, runtime import, target label, and complete six-method MSTest summary. That proves a different property than native instrumentation.</p>
+                    <p><code>dotnet vanilla-test --browser</code> publishes the core test project through a generated .NET 10 <code>browser-wasm</code> host. The live page checks its visible site content, runtime import, target label, and complete seven-method MSTest summary. That proves a different property than native instrumentation.</p>
                     <div class="actions"><a class="button" href="../browser/">Run the live C# browser suite</a><a class="button button--secondary" href="../../testing/#csharp-tests">Review every C# gate</a></div>
                 </section>
 

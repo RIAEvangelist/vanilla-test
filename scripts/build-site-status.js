@@ -189,14 +189,17 @@ function parseTapSummary(source, exitCode = 0) {
     });
 }
 
+const TOOLING_TEST_FILES = Object.freeze([
+    'tooling.js',
+    'output.js',
+    'server-security.js',
+    'status-builder.js',
+    'benchmark.js',
+    'language-benchmark.js'
+]);
+
 async function runToolingTests(root) {
-    const testPaths = [
-        'tooling.js',
-        'output.js',
-        'server-security.js',
-        'status-builder.js',
-        'benchmark.js'
-    ].map((name) => path.join(root, 'test', name));
+    const testPaths = TOOLING_TEST_FILES.map((name) => path.join(root, 'test', name));
     let stdout;
     let stderr = '';
     let exitCode = 0;
@@ -430,6 +433,7 @@ const isMain = process.argv[1]
 if (isMain) process.exitCode = await main();
 
 export {
+    TOOLING_TEST_FILES,
     buildSiteStatus,
     main,
     normalizeCoverage,
