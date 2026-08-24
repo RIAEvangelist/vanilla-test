@@ -154,7 +154,7 @@ Console.WriteLine(test.Report().Report);</code></pre></div>
                 <section id="browser">
                     <h2>Build the same MSTest assembly for the browser</h2>
                     <div class="code-block"><pre><code>dotnet workload install wasm-tools
-dotnet tool install --global vanilla-test.tool --version 2.1.0
+dotnet tool install --global vanilla-test.tool --version 2.1.0 --add-source ./packages
 
 dotnet vanilla-test --browser \
   --project tests/Sample.Tests/Sample.Tests.csproj \
@@ -208,7 +208,7 @@ dotnet vanilla-test --browser --bench \
         </div>
     </main>
 
-    <footer class="site-footer"><div class="site-shell site-footer__inner"><p>C# examples · native lifecycle + existing MSTest browser inventory</p><nav aria-label="Project links"><a href="../browser/">Live browser test</a><a href="https://www.nuget.org/packages/vanilla-test">NuGet</a><a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a></nav></div></footer>
+    <footer class="site-footer"><div class="site-shell site-footer__inner"><p>C# examples · native lifecycle + existing MSTest browser inventory</p><nav aria-label="Project links"><a href="../browser/">Live browser test</a><a href="https://github.com/RIAEvangelist/vanilla-test/releases/latest">Package assets</a><a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a></nav></div></footer>
     <script type="module" src="../../assets/site.js"></script>
 </body>
 </html>

@@ -75,10 +75,11 @@ cargo add vanilla-test</code></pre>
             </div>
             <div class="terminal-card" data-language-content="csharp" aria-label="C# install commands" hidden>
                 <div class="terminal-card__bar" aria-hidden="true"><span></span><span></span><span></span></div>
-                <pre><code><span class="code-comment"># C# · native .NET + browser WebAssembly</span>
-dotnet add package vanilla-test
-dotnet tool install --global vanilla-test.tool</code></pre>
-                <p class="terminal-card__note"><strong>No runtime dependencies.</strong> The core targets .NET 8; the browser tool publishes a complete .NET AppBundle.</p>
+                <pre><code><span class="code-comment"># C# · verified GitHub packages</span>
+gh release download 2.1.3 --repo RIAEvangelist/vanilla-test --pattern '*.nupkg' --dir ./packages
+dotnet add package vanilla-test --version 2.1.0 --source ./packages
+dotnet tool install --global vanilla-test.tool --version 2.1.0 --add-source ./packages</code></pre>
+                <p class="terminal-card__note"><strong>No runtime dependencies.</strong> The core targets .NET 8; the browser tool publishes a complete .NET AppBundle. Both packages currently come from the verified GitHub release bundle.</p>
             </div>
         </section>
 
@@ -137,7 +138,7 @@ dotnet tool install --global vanilla-test.tool</code></pre>
                 <article class="status-card" data-language-content="csharp" hidden>
                     <span>.NET package boundary</span>
                     <strong>Library + tool smoke</strong>
-                    <p>NuGet packing, clean consumption, tool install, and generated AppBundle are verified separately.</p>
+                    <p><code>.nupkg</code> packing, clean local-source consumption, tool install, and generated AppBundle are verified separately.</p>
                 </article>
                 <article class="status-card" data-language-content="csharp" hidden>
                     <span>C# source coverage</span>
@@ -170,8 +171,7 @@ dotnet tool install --global vanilla-test.tool</code></pre>
                     <a data-language-content="javascript" href="https://www.npmjs.com/package/vanilla-test"><img alt="monthly npm downloads" src="https://img.shields.io/npm/dm/vanilla-test.svg"></a>
                     <a data-language-content="rust" href="https://crates.io/crates/vanilla-test" hidden><img alt="crates.io package version" src="https://img.shields.io/crates/v/vanilla-test.svg"></a>
                     <a data-language-content="rust" href="https://crates.io/crates/vanilla-test" hidden><img alt="crates.io downloads" src="https://img.shields.io/crates/d/vanilla-test.svg"></a>
-                    <a data-language-content="csharp" href="https://www.nuget.org/packages/vanilla-test" hidden><img alt="NuGet package version" src="https://img.shields.io/nuget/v/vanilla-test.svg"></a>
-                    <a data-language-content="csharp" href="https://www.nuget.org/packages/vanilla-test" hidden><img alt="NuGet downloads" src="https://img.shields.io/nuget/dt/vanilla-test.svg"></a>
+                    <a data-language-content="csharp" href="https://github.com/RIAEvangelist/vanilla-test/releases/latest" hidden><img alt="C# packages available in the GitHub release" src="https://img.shields.io/badge/C%23%20packages-GitHub%20release-512BD4?logo=github"></a>
                     <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence"><img alt="MIT license" src="https://img.shields.io/github/license/RIAEvangelist/vanilla-test.svg"></a>
                     <a href="./testing/"><img alt="published quality gates" src="https://img.shields.io/endpoint?url=https%3A%2F%2Friaevangelist.github.io%2Fvanilla-test%2Fbadges%2Fquality.json"></a>
                     <a data-language-content="javascript" href="./coverage/"><img alt="published Node core coverage" src="https://img.shields.io/endpoint?url=https%3A%2F%2Friaevangelist.github.io%2Fvanilla-test%2Fbadges%2Fnode-coverage.json"></a>
@@ -181,7 +181,7 @@ dotnet tool install --global vanilla-test.tool</code></pre>
                     <article class="card"><span class="card__label">CI</span><h3>Required repository gates</h3><p>Links to the workflow that runs JavaScript, Rust, and C# natively and in real Chrome, verifies packages, and deploys Pages evidence.</p></article>
                     <article class="card" data-language-content="javascript"><span class="card__label">npm</span><h3>Published package metadata</h3><p>Version and download badges come from npm. The license badge reflects the repository's MIT license.</p></article>
                     <article class="card" data-language-content="rust" hidden><span class="card__label">crates.io</span><h3>Published Rust metadata</h3><p>Version and download badges point to the dependency-free Rust crate.</p></article>
-                    <article class="card" data-language-content="csharp" hidden><span class="card__label">NuGet</span><h3>Published .NET metadata</h3><p>Version and download badges point to the dependency-free C# library; the companion tool is packaged separately.</p></article>
+                    <article class="card" data-language-content="csharp" hidden><span class="card__label">GitHub release</span><h3>Verified .NET package assets</h3><p>The dependency-free C# library and companion tool are separate <code>.nupkg</code> assets. Neither package ID is currently published on NuGet.org.</p></article>
                     <article class="card"><span class="card__label">Quality</span><h3>Test results with provenance</h3><p>The quality endpoint is generated from the successful main build. The Testing page shows each gate separately.</p></article>
                     <article class="card" data-language-content="javascript"><span class="card__label">Coverage</span><h3>Runtime-specific evidence</h3><p>Node and Chrome badges stay separate because each runtime collects and enforces its own native V8 coverage.</p></article>
                     <article class="card" data-language-content="rust" hidden><span class="card__label">Coverage</span><h3>Instrumented Rust source</h3><p>Regions, executable lines, and functions come from Rust's bundled LLVM tools; browser WASM remains a separate pass/fail lane.</p></article>
@@ -260,11 +260,11 @@ dotnet tool install --global vanilla-test.tool</code></pre>
                 <div>
                     <div class="code-block" data-language-content="javascript"><pre><code>npm install vanilla-test</code></pre></div>
                     <div class="code-block" data-language-content="rust" hidden><pre><code>cargo add vanilla-test</code></pre></div>
-                    <div class="code-block" data-language-content="csharp" hidden><pre><code>dotnet add package vanilla-test</code></pre></div>
+                    <div class="code-block" data-language-content="csharp" hidden><pre><code>dotnet add package vanilla-test --version 2.1.0 --source ./packages</code></pre></div>
                     <div class="callout"><strong>Check the terminal.</strong><p>A successful install exits with status <code>0</code>.</p></div>
                     <div class="actions" data-language-content="javascript"><a class="button" href="https://www.npmjs.com/package/vanilla-test">View on npm</a></div>
                     <div class="actions" data-language-content="rust" hidden><a class="button" href="https://crates.io/crates/vanilla-test">View on crates.io</a></div>
-                    <div class="actions" data-language-content="csharp" hidden><a class="button" href="https://www.nuget.org/packages/vanilla-test">View on NuGet</a></div>
+                    <div class="actions" data-language-content="csharp" hidden><a class="button" href="https://github.com/RIAEvangelist/vanilla-test/releases/latest">View package assets</a></div>
                 </div>
             </div>
         </section>
@@ -279,7 +279,7 @@ dotnet tool install --global vanilla-test.tool</code></pre>
                 <a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a>
                 <a href="https://www.npmjs.com/package/vanilla-test" data-language-content="javascript">npm</a>
                 <a href="https://crates.io/crates/vanilla-test" data-language-content="rust" hidden>crates.io</a>
-                <a href="https://www.nuget.org/packages/vanilla-test" data-language-content="csharp" hidden>NuGet</a>
+                <a href="https://github.com/RIAEvangelist/vanilla-test/releases/latest" data-language-content="csharp" hidden>Package assets</a>
                 <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence">License</a>
             </nav>
         </div>

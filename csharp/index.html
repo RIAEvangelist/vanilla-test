@@ -47,7 +47,7 @@
             <div class="actions">
                 <a class="button" href="./browser/">Run the browser suite</a>
                 <a class="button button--secondary" href="./api/">Open the C# API</a>
-                <a class="button button--secondary" href="https://www.nuget.org/packages/vanilla-test">View NuGet</a>
+                <a class="button button--secondary" href="https://github.com/RIAEvangelist/vanilla-test/releases/latest">View package assets</a>
             </div>
         </header>
 
@@ -56,7 +56,8 @@
                 <article class="card">
                     <span class="card__label">Native</span>
                     <h2>.NET owns the core path.</h2>
-                    <div class="code-block"><pre><code>dotnet add package vanilla-test --version 2.1.0
+                    <div class="code-block"><pre><code>gh release download 2.1.3 --repo RIAEvangelist/vanilla-test --pattern '*.nupkg' --dir ./packages
+dotnet add package vanilla-test --version 2.1.0 --source ./packages
 dotnet test</code></pre></div>
                     <p><code>VanillaTestSuite</code> is a small <code>net8.0</code> state machine with PascalCase lifecycle methods, typed errors, and an immutable cached result. The package has no third-party runtime dependency.</p>
                 </article>
@@ -64,7 +65,7 @@ dotnet test</code></pre></div>
                     <span class="card__label">Browser</span>
                     <h2>One command emits the AppBundle.</h2>
                     <div class="code-block"><pre><code>dotnet workload install wasm-tools
-dotnet tool install --global vanilla-test.tool --version 2.1.0
+dotnet tool install --global vanilla-test.tool --version 2.1.0 --add-source ./packages
 dotnet vanilla-test --browser</code></pre></div>
                     <p>The .NET 10 tool generates a multi-file <code>browser-wasm</code> host beside the selected MSTest project. The page imports the runtime, runs the existing parameterless methods once, and exposes both on-page checks and captured console output.</p>
                 </article>
@@ -83,7 +84,7 @@ dotnet vanilla-test --browser</code></pre></div>
                     <article class="card"><span class="card__label">Copy</span><h3>C# examples</h3><p>Complete lifecycle code, an MSTest class, browser commands, and a compatible custom page.</p><a class="card__link" href="./example/">Open C# examples →</a></article>
                     <article class="card"><span class="card__label">API</span><h3>C# API reference</h3><p>Public classes, PascalCase methods, immutable result fields, typed lifecycle errors, and browser CLI options.</p><a class="card__link" href="./api/">Open the C# API →</a></article>
                     <article class="card"><span class="card__label">Coverage</span><h3>Native source coverage</h3><p>Review the enforced 100% line and branch evidence for the core assembly without conflating it with browser compatibility.</p><a class="card__link" href="./coverage/">Open C# coverage →</a></article>
-                    <article class="card"><span class="card__label">Packages</span><h3>Library and tool</h3><p><code>vanilla-test</code> 2.1.0 is the .NET 8 core. <code>vanilla-test.tool</code> 2.1.0 is the .NET 10 browser builder.</p><a class="card__link" href="https://www.nuget.org/packages/vanilla-test.tool">Open the NuGet tool →</a></article>
+                    <article class="card"><span class="card__label">Packages</span><h3>Library and tool</h3><p><code>vanilla-test</code> 2.1.0 is the .NET 8 core. <code>vanilla-test.tool</code> 2.1.0 is the .NET 10 browser builder. Both are currently GitHub release assets, not NuGet.org packages.</p><a class="card__link" href="https://github.com/RIAEvangelist/vanilla-test/releases/latest">Open the package assets →</a></article>
                     <article class="card"><span class="card__label">Evidence</span><h3>Native and browser gates</h3><p>CI runs the seven core MSTest methods—including Behavioral coverage—natively, verifies package and tool behavior, then executes that core inventory inside the published AppBundle.</p><a class="card__link" href="../testing/#csharp-tests">Review C# testing →</a></article>
                 </div>
             </div>
@@ -108,7 +109,7 @@ dotnet vanilla-test --browser</code></pre></div>
             <p>C# · .NET 8 core + .NET 10 browser WebAssembly</p>
             <nav aria-label="Project links">
                 <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/CSHARP.md">C# README</a>
-                <a href="https://www.nuget.org/packages/vanilla-test">NuGet</a>
+                <a href="https://github.com/RIAEvangelist/vanilla-test/releases/latest">Package assets</a>
                 <a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a>
             </nav>
         </div>

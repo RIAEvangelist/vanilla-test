@@ -211,7 +211,7 @@ cargo package</code></pre></div>
                                 <tr><td>C# native tests</td><td>.NET 10 test host</td><td>7 lifecycle, result, error, null, immutability, rendering, and Behavioral tests against the <code>net8.0</code> library</td><td>The native C# contract is broken.</td></tr>
                                 <tr><td>C# tool tests</td><td>.NET 10</td><td>4 focused parser, template, path, test-host, and benchmark-host tests</td><td>The browser builder contract is broken.</td></tr>
                                 <tr><td>C# browser host</td><td>Real Chrome + .NET WebAssembly</td><td>The same 7 MSTest methods plus 5 visible page and AppBundle checks</td><td>The page, .NET runtime bundle, reflection host, or shared test inventory is broken.</td></tr>
-                                <tr><td>C# packages</td><td>Clean NuGet consumers</td><td>Library pack/install/run plus tool pack/install/version/browser-build smoke</td><td>The repository may pass while a shipped NuGet artifact is unusable.</td></tr>
+                                <tr><td>C# packages</td><td>Clean local-package consumers</td><td>Library pack/install/run plus tool pack/install/version/browser-build smoke</td><td>The repository may pass while a shipped <code>.nupkg</code> artifact is unusable.</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -301,7 +301,7 @@ npm run benchmark:smoke</code></pre></div>
                     <li>Real-browser .NET execution</li>
                     <li>Complete AppBundle delivery</li>
                     <li>Native line and branch coverage</li>
-                    <li>Both NuGet artifacts smoke-tested</li>
+                    <li>Both C# package artifacts smoke-tested</li>
                 </ul>
                 <p>Next: inspect <a href="../csharp/coverage/">C# coverage</a>.</p>
             </aside>
@@ -317,7 +317,7 @@ npm run benchmark:smoke</code></pre></div>
                 <a href="https://github.com/RIAEvangelist/vanilla-test">GitHub</a>
                 <a href="https://www.npmjs.com/package/vanilla-test" data-language-content="javascript">npm</a>
                 <a href="https://crates.io/crates/vanilla-test" data-language-content="rust" hidden>crates.io</a>
-                <a href="https://www.nuget.org/packages/vanilla-test" data-language-content="csharp" hidden>NuGet</a>
+                <a href="https://github.com/RIAEvangelist/vanilla-test/releases/latest" data-language-content="csharp" hidden>Package assets</a>
                 <a href="https://github.com/RIAEvangelist/vanilla-test/blob/main/licence">License</a>
             </nav>
         </div>

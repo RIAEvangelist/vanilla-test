@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- Release CI now builds each language artifact once, runs one shared Given/When/Then lifecycle against the exact `.tgz`, `.crate`, and `.nupkg` bytes, verifies the C# tool, and publishes a checked `SHA256SUMS` manifest. C# distribution is described accurately as GitHub-release-only until its package IDs exist on NuGet.org.
 - One equivalent Given/When/Then Behavioral scenario implemented in JavaScript, Rust, and C#, with each language's implementation reused unchanged by its native and browser test lanes.
 - An aligned one-million-case C# benchmark that executes one shared managed workload natively and in a dedicated .NET browser WebAssembly AppBundle.
 - `dotnet vanilla-test --browser --bench`, which publishes a benchmark executable with a managed browser export, standalone runner, Node runner, and complete `_framework/` tree.

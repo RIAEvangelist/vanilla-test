@@ -1,20 +1,20 @@
 # vanilla-test for C#
 
-[Project overview](https://github.com/RIAEvangelist/vanilla-test#readme) · [C# documentation](https://riaevangelist.github.io/vanilla-test/csharp/) · [Guide](https://riaevangelist.github.io/vanilla-test/csharp/guide/) · [Examples](https://riaevangelist.github.io/vanilla-test/csharp/example/) · [API](https://riaevangelist.github.io/vanilla-test/csharp/api/) · [Coverage](https://riaevangelist.github.io/vanilla-test/csharp/coverage/) · [NuGet package](https://www.nuget.org/packages/vanilla-test) · [NuGet tool](https://www.nuget.org/packages/vanilla-test.tool) · [Live browser WASM test](https://riaevangelist.github.io/vanilla-test/csharp/browser/)
+[Project overview](https://github.com/RIAEvangelist/vanilla-test#readme) · [C# documentation](https://riaevangelist.github.io/vanilla-test/csharp/) · [Guide](https://riaevangelist.github.io/vanilla-test/csharp/guide/) · [Examples](https://riaevangelist.github.io/vanilla-test/csharp/example/) · [API](https://riaevangelist.github.io/vanilla-test/csharp/api/) · [Coverage](https://riaevangelist.github.io/vanilla-test/csharp/coverage/) · [GitHub release packages](https://github.com/RIAEvangelist/vanilla-test/releases/latest) · [Live browser WASM test](https://riaevangelist.github.io/vanilla-test/csharp/browser/)
 
-[![NuGet package version](https://img.shields.io/nuget/v/vanilla-test.svg?label=vanilla-test)](https://www.nuget.org/packages/vanilla-test)
-[![NuGet tool version](https://img.shields.io/nuget/v/vanilla-test.tool.svg?label=vanilla-test.tool)](https://www.nuget.org/packages/vanilla-test.tool)
-[![.NET 8 core](https://img.shields.io/badge/core-.NET%208-512bd4?logo=dotnet&logoColor=white)](https://www.nuget.org/packages/vanilla-test)
+[![C# release assets](https://img.shields.io/badge/C%23%20packages-GitHub%20release-512bd4?logo=github)](https://github.com/RIAEvangelist/vanilla-test/releases/latest)
+[![.NET 8 core](https://img.shields.io/badge/core-.NET%208-512bd4?logo=dotnet&logoColor=white)](https://github.com/RIAEvangelist/vanilla-test/releases/latest)
 [![.NET browser WebAssembly](https://img.shields.io/badge/browser-.NET%2010%20browser--wasm-654ff0?logo=webassembly&logoColor=white)](https://riaevangelist.github.io/vanilla-test/csharp/browser/)
 
 A small, dependency-free C# implementation of the Vanilla Test lifecycle. The `vanilla-test` 2.1.0 library targets .NET 8, and the `vanilla-test.tool` 2.1.0 command can publish an existing MSTest project as a .NET 10 browser WebAssembly AppBundle.
 
 ## Install
 
-Add the core package to an application or test project:
+The C# packages are currently GitHub release assets, not NuGet.org packages. Download both verified `.nupkg` files into a local package source, then add the core package to an application or test project:
 
 ```sh
-dotnet add package vanilla-test --version 2.1.0
+gh release download 2.1.3 --repo RIAEvangelist/vanilla-test --pattern '*.nupkg' --dir ./packages
+dotnet add package vanilla-test --version 2.1.0 --source ./packages
 ```
 
 The core targets `net8.0`, uses only the .NET base class library, and is marked as trimmable and AOT-compatible.
@@ -23,7 +23,7 @@ Install the browser builder only when a project needs a WebAssembly test or benc
 
 ```sh
 dotnet workload install wasm-tools
-dotnet tool install --global vanilla-test.tool --version 2.1.0
+dotnet tool install --global vanilla-test.tool --version 2.1.0 --add-source ./packages
 ```
 
 The browser builder targets .NET 10. It can publish an MSTest project or a benchmark executable as a complete AppBundle. The package and tool are versioned together at 2.1.0.
@@ -219,7 +219,7 @@ dotnet vanilla-test --browser [--bench] [--project PATH] [--out-dir PATH] [--pag
 
 ## Versions and releases
 
-The C# package and browser tool are both 2.1.0. C# follows the project's shared major/minor release line while retaining language-specific patch versions. Every GitHub release represents the complete supported language set; see the [multi-language release policy](https://github.com/RIAEvangelist/vanilla-test#multi-language-releases).
+The C# package and browser tool are both 2.1.0. C# follows the project's shared major/minor release line while retaining language-specific patch versions. They are currently distributed only as GitHub `.nupkg` assets; NuGet.org does not host either ID. Verify the published SHA-256 digest before using the release directory as a local source. Every GitHub release represents the complete supported language set; see the [multi-language release policy](https://github.com/RIAEvangelist/vanilla-test#multi-language-releases).
 
 ## License
 

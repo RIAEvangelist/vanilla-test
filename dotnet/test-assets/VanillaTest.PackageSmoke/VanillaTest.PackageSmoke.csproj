@@ -5,9 +5,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <VanillaTestVersion Condition="'$(VanillaTestVersion)' == ''">2.1.0</VanillaTestVersion>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="vanilla-test" />
+    <PackageReference Include="vanilla-test" VersionOverride="$(VanillaTestVersion)" />
   </ItemGroup>
 </Project>

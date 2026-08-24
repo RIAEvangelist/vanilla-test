@@ -557,6 +557,20 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         fs.readFile(path.join(projectRoot, 'dotnet', 'VanillaTest.slnx'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'global.json'), 'utf8')
     ]);
+    const lifecycleSteps = (await fs.readFile(path.join(projectRoot, 'test', 'artifact-lifecycle.txt'), 'utf8'))
+        .split(/\r?\n/)
+        .filter((step) => step.length > 0);
+    const lifecycleSources = await Promise.all([
+        fs.readFile(path.join(projectRoot, 'test', 'shared', 'behavioral.js'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'src', 'lib.rs'), 'utf8'),
+        fs.readFile(path.join(projectRoot, 'dotnet', 'tests', 'VanillaTest.Tests', 'VanillaTestTests.cs'), 'utf8')
+    ]);
+    assert.equal(lifecycleSteps.length, 3);
+    for (const source of lifecycleSources) {
+        for (const step of lifecycleSteps) {
+            assert.ok(source.includes(step), `A native behavioral lane is missing shared lifecycle step: ${step}`);
+        }
+    }
     const apiDocumentation = `${javascriptReadme}\n${api}`;
     const cliDocumentation = `${javascriptReadme}\n${cli}`;
     const site = `${home}\n${javascript}\n${rust}\n${csharp}\n${rustBrowser}\n${csharpBrowser}\n${rustApi}\n${csharpApi}\n${rustGuide}\n${csharpGuide}\n${rustExample}\n${csharpExample}\n${rustCoverage}\n${csharpCoverage}\n${guide}\n${example}\n${api}\n${playground}\n${cli}\n${testing}\n${benchmark}\n${coverage}`;
@@ -718,7 +732,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(readme, /riaevangelist\.github\.io\/vanilla-test/);
     assert.match(readme, /npm\/dm\/vanilla-test/);
     assert.match(readme, /crates\/d\/vanilla-test/);
-    assert.match(readme, /nuget\/dt\/vanilla-test/);
+    assert.match(readme, /C%23%20packages-GitHub%20release/);
     assert.match(readme, /JavaScript · Node/);
     assert.match(readme, /Rust · browser/);
     assert.match(readme, /C# · browser/);
@@ -727,16 +741,23 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(readme, /Multi-language releases/);
     assert.match(releaseWorkflow, /cargo metadata --no-deps --format-version 1/);
     assert.doesNotMatch(releaseWorkflow, /cargo pkgid/);
-    assert.match(releaseWorkflow, /npm pack "vanilla-test@\$NODE_VERSION"/);
-    assert.match(releaseWorkflow, /crates\.io\/api\/v1\/crates\/vanilla-test\/\$RUST_VERSION\/download/);
+    assert.match(releaseWorkflow, /npm pack --silent --pack-destination release-assets/);
+    assert.match(releaseWorkflow, /cargo package/);
     assert.match(releaseWorkflow, /read_project_version dotnet\/src\/VanillaTest\/VanillaTest\.csproj/);
     assert.match(releaseWorkflow, /read_project_version dotnet\/tools\/VanillaTest\.Tool\/VanillaTest\.Tool\.csproj/);
-    assert.match(releaseWorkflow, /api\.nuget\.org\/v3-flatcontainer\/vanilla-test\/\$CSHARP_LIBRARY_VERSION\/\$CSHARP_LIBRARY_ASSET/);
-    assert.match(releaseWorkflow, /api\.nuget\.org\/v3-flatcontainer\/vanilla-test\.tool\/\$CSHARP_TOOL_VERSION\/\$CSHARP_TOOL_ASSET/);
-    assert.match(releaseWorkflow, /--user-agent "vanilla-test-release\/\$GITHUB_REF_NAME \(\+https:\/\/github\.com\/\$GITHUB_REPOSITORY\)"/);
-    assert.match(releaseWorkflow, /gh release create "\$TAG"[\s\S]*\$NODE_ASSET#[\s\S]*\$RUST_ASSET#[\s\S]*--title "\$TAG"/);
-    assert.match(releaseWorkflow, /\$CSHARP_LIBRARY_ASSET#C#\/NuGet vanilla-test \$CSHARP_LIBRARY_VERSION/);
-    assert.match(releaseWorkflow, /\$CSHARP_TOOL_ASSET#C#\/NuGet vanilla-test\.tool \$CSHARP_TOOL_VERSION/);
+    assert.match(releaseWorkflow, /dotnet pack dotnet\/src\/VanillaTest\/VanillaTest\.csproj/);
+    assert.match(releaseWorkflow, /dotnet pack dotnet\/tools\/VanillaTest\.Tool\/VanillaTest\.Tool\.csproj/);
+    assert.match(releaseWorkflow, /Require successful main CI for the tagged commit/);
+    assert.match(releaseWorkflow, /gh run watch "\$CI_RUN_ID"[\s\S]*--exit-status/);
+    assert.match(releaseWorkflow, /Run one shared lifecycle against the exact artifacts/);
+    assert.match(releaseWorkflow, /test\/artifact-lifecycle\.txt/);
+    assert.match(releaseWorkflow, /test\/package-smoke\.mjs/);
+    assert.match(releaseWorkflow, /test\/package-smoke\.rs/);
+    assert.match(releaseWorkflow, /sha256sum --check SHA256SUMS/);
+    assert.match(releaseWorkflow, /gh release create "\$TAG"[\s\S]*release-assets\/\$NODE_ASSET#[\s\S]*release-assets\/\$RUST_ASSET#[\s\S]*release-assets\/SHA256SUMS#[\s\S]*--title "\$TAG"/);
+    assert.match(releaseWorkflow, /\$CSHARP_LIBRARY_ASSET#C#\/NuGet-compatible library \$CSHARP_LIBRARY_VERSION/);
+    assert.match(releaseWorkflow, /\$CSHARP_TOOL_ASSET#C#\/NuGet-compatible browser tool \$CSHARP_TOOL_VERSION/);
+    assert.doesNotMatch(releaseWorkflow, /v3-flatcontainer\/vanilla-test|crates\.io\/api\/v1|npm pack "vanilla-test@/);
     assert.match(javascriptReadme, /test-results\.json/);
     assert.match(javascriptReadme, /\.vanilla-test-coverage\.json/);
     assert.match(rustReadme, /wasm32-unknown-unknown/);
@@ -750,6 +771,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     }
     assert.match(csharpReadme, /dotnet add package vanilla-test/);
     assert.match(csharpReadme, /dotnet tool install --global vanilla-test\.tool/);
+    assert.match(csharpReadme, /GitHub release assets, not NuGet\.org packages/);
     assert.match(csharpReadme, /dotnet vanilla-test --browser/);
     assert.match(csharpReadme, /TestCategory=Behavioral/);
     assert.match(csharpReadme, /multi-file|multiple files|AppBundle/i);
@@ -791,7 +813,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
         assert.equal([...mixedPage.matchAll(/data-language-href-csharp=/g)].length, 8);
         assert.match(mixedPage, /href="https:\/\/www\.npmjs\.com\/package\/vanilla-test" data-language-content="javascript"/);
         assert.match(mixedPage, /href="https:\/\/crates\.io\/crates\/vanilla-test" data-language-content="rust" hidden/);
-        assert.match(mixedPage, /href="https:\/\/www\.nuget\.org\/packages\/vanilla-test" data-language-content="csharp" hidden/);
+        assert.match(mixedPage, /href="https:\/\/github\.com\/RIAEvangelist\/vanilla-test\/releases\/latest" data-language-content="csharp" hidden/);
     }
     assert.match(siteScript, /function enableLanguageSwitchers\(\)/);
     assert.match(siteScript, /element\.hidden = element\.dataset\.languageContent !== language/);

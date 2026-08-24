@@ -28,13 +28,13 @@
                 <section id="namespace">
                     <h2>Namespace and package</h2>
                     <div class="table-wrap"><table><tbody>
-                        <tr><th>NuGet package</th><td><code>vanilla-test</code> 2.1.0</td></tr>
+                        <tr><th>GitHub package asset</th><td><code>vanilla-test</code> 2.1.0</td></tr>
                         <tr><th>Target framework</th><td><code>net8.0</code></td></tr>
                         <tr><th>Namespace</th><td><code>VanillaTest</code></td></tr>
                         <tr><th>Runtime dependencies</th><td>None beyond the .NET base class library</td></tr>
                         <tr><th>Public types</th><td><code>VanillaTestSuite</code>, <code>TestResult</code>, <code>VanillaTestException</code>, <code>VanillaTestError</code></td></tr>
                     </tbody></table></div>
-                    <div class="code-block"><pre><code>dotnet add package vanilla-test --version 2.1.0</code></pre></div>
+                    <div class="code-block"><pre><code>dotnet add package vanilla-test --version 2.1.0 --source ./packages</code></pre></div>
                 </section>
 
                 <section id="suite">
@@ -102,7 +102,7 @@ Console.WriteLine(test.Report().Ok); <span class="code-comment">// True</span></
                     <h2><code>vanilla-test.tool</code> 2.1.0</h2>
                     <p>Run the full native test suite with the standard .NET host. Install the .NET 10 global tool only for a browser test or benchmark AppBundle:</p>
                     <div class="code-block"><pre><code>dotnet test
-dotnet tool install --global vanilla-test.tool --version 2.1.0
+dotnet tool install --global vanilla-test.tool --version 2.1.0 --add-source ./packages
 dotnet vanilla-test --browser [--bench] [--project PATH] [--out-dir PATH] [--page PATH]</code></pre></div>
                     <div class="table-wrap"><table><thead><tr><th>Option</th><th>Contract</th></tr></thead><tbody>
                         <tr><td><code>--browser</code></td><td>Required explicit build mode.</td></tr>
@@ -149,7 +149,7 @@ dotnet vanilla-test --browser [--bench] [--project PATH] [--out-dir PATH] [--pag
         </div>
     </main>
 
-    <footer class="site-footer"><div class="site-shell site-footer__inner"><p>C# API · vanilla-test 2.1.0 + vanilla-test.tool 2.1.0</p><nav aria-label="Project links"><a href="https://www.nuget.org/packages/vanilla-test">NuGet package</a><a href="https://www.nuget.org/packages/vanilla-test.tool">NuGet tool</a><a href="https://github.com/RIAEvangelist/vanilla-test">Source</a></nav></div></footer>
+    <footer class="site-footer"><div class="site-shell site-footer__inner"><p>C# API · vanilla-test 2.1.0 + vanilla-test.tool 2.1.0</p><nav aria-label="Project links"><a href="https://github.com/RIAEvangelist/vanilla-test/releases/latest">Package assets</a><a href="https://github.com/RIAEvangelist/vanilla-test">Source</a></nav></div></footer>
     <script type="module" src="../../assets/site.js"></script>
 </body>
 </html>

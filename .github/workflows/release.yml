@@ -6,13 +6,14 @@ on:
       - '*.*.*'
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
   release:
-    name: Publish GitHub bundle
+    name: Verify and publish exact GitHub bundle
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
 
@@ -20,10 +21,25 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Set up Node.js 24
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Set up Rust 1.85
+        run: rustup toolchain install 1.85.0 --profile minimal
+
+      - name: Set up .NET SDK 10.0.400
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.400'
+
       - name: Validate bundle and package versions
         id: versions
         shell: bash
         run: |
+          set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
           NODE_VERSION="$(node --print "require('./package.json').version")"
           RUST_VERSION="$(cargo metadata --no-deps --format-version 1 | jq --exit-status --raw-output '.packages[] | select(.name == "vanilla-test") | .version')"
@@ -66,35 +82,175 @@ jobs:
           echo "csharp-library-version=$CSHARP_LIBRARY_VERSION" >> "$GITHUB_OUTPUT"
           echo "csharp-tool-version=$CSHARP_TOOL_VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Download exact registry artifacts
+      - name: Require successful main CI for the tagged commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main:refs/remotes/origin/main --depth=1
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+
+          CI_RUN_ID=""
+          for ATTEMPT in {1..60}; do
+            CI_RUN_ID="$(gh run list \
+              --repo "$GITHUB_REPOSITORY" \
+              --workflow ci.yml \
+              --branch main \
+              --commit "$GITHUB_SHA" \
+              --event push \
+              --limit 20 \
+              --json databaseId \
+              --jq 'sort_by(.databaseId) | last | .databaseId // empty')"
+            if [[ -n "$CI_RUN_ID" ]]; then break; fi
+            sleep 10
+          done
+          if [[ -z "$CI_RUN_ID" ]]; then
+            echo "::error::No main push CI run exists for $GITHUB_SHA."
+            exit 1
+          fi
+          gh run watch "$CI_RUN_ID" --repo "$GITHUB_REPOSITORY" --exit-status
+
+      - name: Build each release artifact exactly once
         id: artifacts
         env:
           NODE_VERSION: ${{ steps.versions.outputs.node-version }}
           RUST_VERSION: ${{ steps.versions.outputs.rust-version }}
           CSHARP_LIBRARY_VERSION: ${{ steps.versions.outputs.csharp-library-version }}
           CSHARP_TOOL_VERSION: ${{ steps.versions.outputs.csharp-tool-version }}
+          RUSTUP_TOOLCHAIN: 1.85.0
         shell: bash
         run: |
-          NODE_ASSET="$(npm pack "vanilla-test@$NODE_VERSION" --silent)"
+          set -euo pipefail
+          mkdir release-assets
+          npm ci
+          NODE_ASSET="$(npm pack --silent --pack-destination release-assets)"
+
+          cargo package
           RUST_ASSET="vanilla-test-$RUST_VERSION.crate"
+          cp "target/package/$RUST_ASSET" "release-assets/$RUST_ASSET"
+
+          dotnet restore dotnet/src/VanillaTest/VanillaTest.csproj
+          dotnet pack dotnet/src/VanillaTest/VanillaTest.csproj \
+            --configuration Release \
+            --no-restore \
+            --output release-assets
+          dotnet restore dotnet/tools/VanillaTest.Tool/VanillaTest.Tool.csproj
+          dotnet pack dotnet/tools/VanillaTest.Tool/VanillaTest.Tool.csproj \
+            --configuration Release \
+            --no-restore \
+            --output release-assets
+
           CSHARP_LIBRARY_ASSET="vanilla-test.$CSHARP_LIBRARY_VERSION.nupkg"
           CSHARP_TOOL_ASSET="vanilla-test.tool.$CSHARP_TOOL_VERSION.nupkg"
-          curl --fail --location --retry 3 \
-            --user-agent "vanilla-test-release/$GITHUB_REF_NAME (+https://github.com/$GITHUB_REPOSITORY)" \
-            --output "$RUST_ASSET" \
-            "https://crates.io/api/v1/crates/vanilla-test/$RUST_VERSION/download"
-          curl --fail --location --retry 3 \
-            --user-agent "vanilla-test-release/$GITHUB_REF_NAME (+https://github.com/$GITHUB_REPOSITORY)" \
-            --output "$CSHARP_LIBRARY_ASSET" \
-            "https://api.nuget.org/v3-flatcontainer/vanilla-test/$CSHARP_LIBRARY_VERSION/$CSHARP_LIBRARY_ASSET"
-          curl --fail --location --retry 3 \
-            --user-agent "vanilla-test-release/$GITHUB_REF_NAME (+https://github.com/$GITHUB_REPOSITORY)" \
-            --output "$CSHARP_TOOL_ASSET" \
-            "https://api.nuget.org/v3-flatcontainer/vanilla-test.tool/$CSHARP_TOOL_VERSION/$CSHARP_TOOL_ASSET"
+          for ASSET in "$NODE_ASSET" "$RUST_ASSET" "$CSHARP_LIBRARY_ASSET" "$CSHARP_TOOL_ASSET"; do
+            test -f "release-assets/$ASSET"
+          done
+
           echo "node-asset=$NODE_ASSET" >> "$GITHUB_OUTPUT"
           echo "rust-asset=$RUST_ASSET" >> "$GITHUB_OUTPUT"
           echo "csharp-library-asset=$CSHARP_LIBRARY_ASSET" >> "$GITHUB_OUTPUT"
           echo "csharp-tool-asset=$CSHARP_TOOL_ASSET" >> "$GITHUB_OUTPUT"
+
+      - name: Run one shared lifecycle against the exact artifacts
+        env:
+          NODE_VERSION: ${{ steps.versions.outputs.node-version }}
+          RUST_VERSION: ${{ steps.versions.outputs.rust-version }}
+          CSHARP_LIBRARY_VERSION: ${{ steps.versions.outputs.csharp-library-version }}
+          CSHARP_TOOL_VERSION: ${{ steps.versions.outputs.csharp-tool-version }}
+          NODE_ASSET: ${{ steps.artifacts.outputs.node-asset }}
+          RUST_ASSET: ${{ steps.artifacts.outputs.rust-asset }}
+          CSHARP_LIBRARY_ASSET: ${{ steps.artifacts.outputs.csharp-library-asset }}
+          CSHARP_TOOL_ASSET: ${{ steps.artifacts.outputs.csharp-tool-asset }}
+          RUSTUP_TOOLCHAIN: 1.85.0
+          VANILLA_TEST_LIFECYCLE_STEPS: ${{ github.workspace }}/test/artifact-lifecycle.txt
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          JS_SMOKE="$RUNNER_TEMP/vanilla-test-js-release-smoke"
+          mkdir "$JS_SMOKE"
+          cd "$JS_SMOKE"
+          npm init --yes >/dev/null
+          npm install "$GITHUB_WORKSPACE/release-assets/$NODE_ASSET" --ignore-scripts --no-audit --no-fund
+          cp "$GITHUB_WORKSPACE/test/package-smoke.mjs" ./package-smoke.mjs
+          test "$(node --print "require('./node_modules/vanilla-test/package.json').version")" = "$NODE_VERSION"
+          node ./package-smoke.mjs
+
+          RUST_UNPACKED="$RUNNER_TEMP/vanilla-test-rust-release-package"
+          RUST_SMOKE="$RUNNER_TEMP/vanilla-test-rust-release-smoke"
+          mkdir "$RUST_UNPACKED" "$RUST_SMOKE" "$RUST_SMOKE/src"
+          tar -xzf "$GITHUB_WORKSPACE/release-assets/$RUST_ASSET" -C "$RUST_UNPACKED"
+          RUST_PACKAGE="$RUST_UNPACKED/vanilla-test-$RUST_VERSION"
+          test -f "$RUST_PACKAGE/Cargo.toml"
+          cp "$GITHUB_WORKSPACE/test/package-smoke.rs" "$RUST_SMOKE/src/main.rs"
+          printf '%s\n' \
+            '[package]' \
+            'name = "vanilla-test-release-smoke"' \
+            'version = "0.0.0"' \
+            'edition = "2024"' \
+            '' \
+            '[dependencies]' \
+            "vanilla-test = { path = \"$RUST_PACKAGE\" }" \
+            > "$RUST_SMOKE/Cargo.toml"
+          cargo run --offline --manifest-path "$RUST_SMOKE/Cargo.toml"
+
+          CSHARP_SOURCE="$RUNNER_TEMP/vanilla-test-release-nuget.config"
+          CSHARP_PACKAGES="$RUNNER_TEMP/vanilla-test-release-packages"
+          CSHARP_TOOLS="$RUNNER_TEMP/vanilla-test-release-tools"
+          printf '%s\n' \
+            '<?xml version="1.0" encoding="utf-8"?>' \
+            '<configuration>' \
+            '  <packageSources>' \
+            '    <clear />' \
+            "    <add key=\"release-assets\" value=\"$GITHUB_WORKSPACE/release-assets\" />" \
+            '    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" protocolVersion="3" />' \
+            '  </packageSources>' \
+            '  <packageSourceMapping>' \
+            '    <packageSource key="release-assets">' \
+            '      <package pattern="vanilla-test" />' \
+            '      <package pattern="vanilla-test.tool" />' \
+            '    </packageSource>' \
+            '    <packageSource key="nuget.org">' \
+            '      <package pattern="Microsoft.*" />' \
+            '      <package pattern="NETStandard.*" />' \
+            '    </packageSource>' \
+            '  </packageSourceMapping>' \
+            '</configuration>' \
+            > "$CSHARP_SOURCE"
+          NUGET_PACKAGES="$CSHARP_PACKAGES" dotnet restore \
+            "$GITHUB_WORKSPACE/dotnet/test-assets/VanillaTest.PackageSmoke/VanillaTest.PackageSmoke.csproj" \
+            --configfile "$CSHARP_SOURCE" \
+            --no-cache \
+            -p:VanillaTestVersion="$CSHARP_LIBRARY_VERSION"
+          DOTNET_ROLL_FORWARD=Major \
+          NUGET_PACKAGES="$CSHARP_PACKAGES" dotnet run \
+            --project "$GITHUB_WORKSPACE/dotnet/test-assets/VanillaTest.PackageSmoke/VanillaTest.PackageSmoke.csproj" \
+            --configuration Release \
+            --no-restore \
+            -p:VanillaTestVersion="$CSHARP_LIBRARY_VERSION"
+          NUGET_PACKAGES="$CSHARP_PACKAGES" dotnet tool install vanilla-test.tool \
+            --tool-path "$CSHARP_TOOLS" \
+            --version "$CSHARP_TOOL_VERSION" \
+            --configfile "$CSHARP_SOURCE" \
+            --no-cache
+          test "$("$CSHARP_TOOLS/dotnet-vanilla-test" --version)" = "$CSHARP_TOOL_VERSION"
+
+      - name: Record and verify immutable package hashes
+        env:
+          NODE_ASSET: ${{ steps.artifacts.outputs.node-asset }}
+          RUST_ASSET: ${{ steps.artifacts.outputs.rust-asset }}
+          CSHARP_LIBRARY_ASSET: ${{ steps.artifacts.outputs.csharp-library-asset }}
+          CSHARP_TOOL_ASSET: ${{ steps.artifacts.outputs.csharp-tool-asset }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release-assets
+          sha256sum \
+            "$NODE_ASSET" \
+            "$RUST_ASSET" \
+            "$CSHARP_LIBRARY_ASSET" \
+            "$CSHARP_TOOL_ASSET" \
+            | sort --key=2 > SHA256SUMS
+          sha256sum --check SHA256SUMS
 
       - name: Create complete GitHub release
         env:
@@ -109,12 +265,15 @@ jobs:
           CSHARP_TOOL_ASSET: ${{ steps.artifacts.outputs.csharp-tool-asset }}
         shell: bash
         run: |
-          RELEASE_NOTES="$(printf '%s\n\nAggregate package snapshot for every supported language.\n\n| Language | Registry | Version |\n| --- | --- | --- |\n| JavaScript | npm | `%s` |\n| Rust | crates.io | `%s` |\n| C# | NuGet | `vanilla-test %s`; `vanilla-test.tool %s` |\n' "[Roshi's Codex PRIME]" "$NODE_VERSION" "$RUST_VERSION" "$CSHARP_LIBRARY_VERSION" "$CSHARP_TOOL_VERSION")"
+          set -euo pipefail
+          CHECKSUMS="$(cat release-assets/SHA256SUMS)"
+          RELEASE_NOTES="$(printf '%s\n\nExact tag-built artifacts for every supported language. JavaScript, Rust, and C# each passed the same Given/When/Then lifecycle from the attached package bytes; the C# browser tool was installed and version-checked. Registry publication is separate; verify offline files against the attached SHA256SUMS manifest.\n\n| Language | GitHub artifact | Version |\n| --- | --- | --- |\n| JavaScript | npm-compatible .tgz | `%s` |\n| Rust | Cargo-compatible .crate | `%s` |\n| C# | NuGet-compatible library and tool .nupkg files | `%s` |\n\n```text\n%s\n```\n' "[Roshi's Codex PRIME]" "$NODE_VERSION" "$RUST_VERSION" "$CSHARP_LIBRARY_VERSION" "$CHECKSUMS")"
           gh release create "$TAG" \
-            "$NODE_ASSET#JavaScript/npm $NODE_VERSION" \
-            "$RUST_ASSET#Rust/crates.io $RUST_VERSION" \
-            "$CSHARP_LIBRARY_ASSET#C#/NuGet vanilla-test $CSHARP_LIBRARY_VERSION" \
-            "$CSHARP_TOOL_ASSET#C#/NuGet vanilla-test.tool $CSHARP_TOOL_VERSION" \
+            "release-assets/$NODE_ASSET#JavaScript/npm-compatible $NODE_VERSION" \
+            "release-assets/$RUST_ASSET#Rust/Cargo-compatible $RUST_VERSION" \
+            "release-assets/$CSHARP_LIBRARY_ASSET#C#/NuGet-compatible library $CSHARP_LIBRARY_VERSION" \
+            "release-assets/$CSHARP_TOOL_ASSET#C#/NuGet-compatible browser tool $CSHARP_TOOL_VERSION" \
+            "release-assets/SHA256SUMS#SHA-256 manifest" \
             --verify-tag \
             --title "$TAG" \
             --notes "$RELEASE_NOTES"

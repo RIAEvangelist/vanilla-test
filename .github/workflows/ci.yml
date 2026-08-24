@@ -130,6 +130,32 @@ jobs:
       - name: Package crate
         run: cargo package
 
+      - name: Smoke-test the exact packed Rust crate
+        shell: bash
+        env:
+          VANILLA_TEST_LIFECYCLE_STEPS: ${{ github.workspace }}/test/artifact-lifecycle.txt
+        run: |
+          set -euo pipefail
+          VERSION="$(cargo metadata --no-deps --format-version 1 | jq --exit-status --raw-output '.packages[] | select(.name == "vanilla-test") | .version')"
+          CRATE="$GITHUB_WORKSPACE/target/package/vanilla-test-$VERSION.crate"
+          UNPACKED="$RUNNER_TEMP/vanilla-test-rust-package"
+          CONSUMER="$RUNNER_TEMP/vanilla-test-rust-package-smoke"
+          mkdir "$UNPACKED" "$CONSUMER" "$CONSUMER/src"
+          tar -xzf "$CRATE" -C "$UNPACKED"
+          PACKAGE="$UNPACKED/vanilla-test-$VERSION"
+          test -f "$PACKAGE/Cargo.toml"
+          cp test/package-smoke.rs "$CONSUMER/src/main.rs"
+          printf '%s\n' \
+            '[package]' \
+            'name = "vanilla-test-package-smoke"' \
+            'version = "0.0.0"' \
+            'edition = "2024"' \
+            '' \
+            '[dependencies]' \
+            "vanilla-test = { path = \"$PACKAGE\" }" \
+            > "$CONSUMER/Cargo.toml"
+          cargo run --offline --manifest-path "$CONSUMER/Cargo.toml"
+
       - name: Upload packed Rust crate
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
@@ -300,18 +326,23 @@ jobs:
             '      <package pattern="vanilla-test.tool" />' \
             '    </packageSource>' \
             '    <packageSource key="nuget.org">' \
-            '      <package pattern="*" />' \
+            '      <package pattern="Microsoft.*" />' \
+            '      <package pattern="NETStandard.*" />' \
             '    </packageSource>' \
             '  </packageSourceMapping>' \
             '</configuration>' > "$LOCAL_NUGET_CONFIG"
           dotnet restore dotnet/test-assets/VanillaTest.PackageSmoke/VanillaTest.PackageSmoke.csproj \
             --configfile "$LOCAL_NUGET_CONFIG" \
             --packages "$LOCAL_NUGET_PACKAGES" \
-            -p:NuGetAudit=false
+            -p:NuGetAudit=false \
+            -p:VanillaTestVersion="$CSHARP_LIBRARY_VERSION"
+          VANILLA_TEST_LIFECYCLE_STEPS="$GITHUB_WORKSPACE/test/artifact-lifecycle.txt" \
+          DOTNET_ROLL_FORWARD=Major \
           NUGET_PACKAGES="$LOCAL_NUGET_PACKAGES" dotnet run \
             --project dotnet/test-assets/VanillaTest.PackageSmoke/VanillaTest.PackageSmoke.csproj \
             --configuration Release \
-            --no-restore
+            --no-restore \
+            -p:VanillaTestVersion="$CSHARP_LIBRARY_VERSION"
           echo "LOCAL_NUGET_CONFIG=$LOCAL_NUGET_CONFIG" >> "$GITHUB_ENV"
 
       - name: Install and verify the packed C# browser tool
@@ -647,7 +678,9 @@ jobs:
           cd "$SMOKE_DIRECTORY"
           npm init --yes
           npm install "$TARBALL_PATH"
-          EXPECTED_VERSION="$EXPECTED_VERSION" node --input-type=module --eval "import fs from 'node:fs'; import VanillaTest from 'vanilla-test'; const manifest = JSON.parse(fs.readFileSync('./node_modules/vanilla-test/package.json', 'utf8')); const test = new VanillaTest(); test.expects('packed package imports'); test.pass(); test.done(); const result = test.report(); if (!result.ok || result.total !== 1 || manifest.version !== process.env.EXPECTED_VERSION) process.exitCode = 1;"
+          cp "$GITHUB_WORKSPACE/test/package-smoke.mjs" ./package-smoke.mjs
+          test "$(node --print "require('./node_modules/vanilla-test/package.json').version")" = "$EXPECTED_VERSION"
+          VANILLA_TEST_LIFECYCLE_STEPS="$GITHUB_WORKSPACE/test/artifact-lifecycle.txt" node ./package-smoke.mjs
           test "$(./node_modules/.bin/vanilla-test --version)" = "$EXPECTED_VERSION"
           node --input-type=module --eval "import fs from 'node:fs'; fs.writeFileSync('entry.mjs', process.env.SMOKE_ENTRY); fs.writeFileSync('vanilla-test.config.json', process.env.SMOKE_CONFIG + '\n');"
           ./node_modules/.bin/vanilla-test coverage node
