@@ -8,7 +8,7 @@ The six language/runtime rows use the shared timing contract `initialized-runtim
 
 Every timer includes the resolved runner-entry invocation, case naming, the same arithmetic and wrapping checksum, all lifecycle calls, report materialization, per-suite result checks, final aggregate validation, and runtime-managed work triggered during the call. Every timer excludes process or browser startup, imports and module loading, initial module compilation or instantiation, runtime initialization, the warmup, coverage, memory probes, report encoding and file writes, and teardown. JavaScript completion-event microtasks are drained between calls outside the timer. Browser lanes reuse one initialized page and language runtime; native lanes reuse one initialized process.
 
-`record-languages.js` builds the Rust and C# browser artifacts, runs all three native lanes, starts the project with pinned `node-http-server@9.1.0`, runs all three browser lanes in one Chrome host, and writes the JavaScript, Rust, and C# records together from one source commit and machine. The records share their timestamp, commit, workload ID, timing-contract ID, exact inclusions/exclusions, and raw-sample shape.
+`record-languages.js` builds the Rust and C# browser artifacts, runs all three native lanes, starts the project with pinned `node-http-server@10.0.0`, runs all three browser lanes in one Chrome host, and writes the JavaScript, Rust, and C# records together from one source commit and machine. The records share their timestamp, commit, workload ID, timing-contract ID, exact inclusions/exclusions, and raw-sample shape.
 
 ```sh
 npm run benchmark:languages

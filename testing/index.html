@@ -222,7 +222,7 @@ dotnet pack dotnet/src/VanillaTest/VanillaTest.csproj
 dotnet pack dotnet/tools/VanillaTest.Tool/VanillaTest.Tool.csproj
 cd dotnet/tests/VanillaTest.Tests
 dotnet vanilla-test --browser --project VanillaTest.Tests.csproj
-npx --yes node-http-server@9.1.0 --root dist/vanilla-test --port 4173</code></pre></div>
+npx --yes node-http-server@10.0.0 --root dist/vanilla-test --port 4173</code></pre></div>
                     <div class="callout">
                         <strong>One C# test inventory, two hosts.</strong>
                         <p>The browser output is a complete multi-file .NET AppBundle, not a single standalone <code>.wasm</code> file. The focused host supports public parameterless <code>[TestMethod]</code> methods and the documented initialize, cleanup, ignore, async, and disposal behaviors; native MSTest remains the full diagnostic host.</p>

@@ -395,7 +395,7 @@ jobs:
           set -euo pipefail
           CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || true)"
           test -n "$CHROME_PATH"
-          npx --yes node-http-server@9.1.0 \
+          npx --yes node-http-server@10.0.0 \
             --host 127.0.0.1 \
             --port 4174 \
             --root csharp-browser \
@@ -449,7 +449,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes node-http-server@9.1.0 \
+          npx --yes node-http-server@10.0.0 \
             --host 127.0.0.1 \
             --port 4176 \
             --root csharp-benchmark \

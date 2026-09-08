@@ -201,7 +201,7 @@ async function startNodeHttpServer() {
     const child = spawn(process.execPath, [
         npx,
         '--yes',
-        'node-http-server@9.1.0',
+        'node-http-server@10.0.0',
         '--host', '127.0.0.1',
         '--port', String(port),
         '--root', projectRoot,

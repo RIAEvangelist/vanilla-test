@@ -1028,7 +1028,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     );
     assert.match(cli, /coordinated multi-file AppBundle/);
     for (const page of [cli, testing, csharpGuide]) {
-        assert.match(page, /npx --yes node-http-server@9\.1\.0[\s\S]*--root dist\/vanilla-test[\s\S]*--port 4173/);
+        assert.match(page, /npx --yes node-http-server@10\.0\.0[\s\S]*--root dist\/vanilla-test[\s\S]*--port 4173/);
     }
     assert.match(testing, /id="csharp-tests"/);
     assert.match(testing, /same 7 MSTest methods/i);
@@ -1059,7 +1059,7 @@ test('README and Pages documentation cover the public API, CLI, config, reports,
     assert.match(ciWorkflow, /dotnet tool install vanilla-test\.tool/);
     assert.match(ciWorkflow, /Build the existing C# tests as a browser AppBundle/);
     assert.match(ciWorkflow, /node csharp-browser\/runtests\.mjs/);
-    assert.match(ciWorkflow, /npx --yes node-http-server@9\.1\.0/);
+    assert.match(ciWorkflow, /npx --yes node-http-server@10\.0\.0/);
     assert.match(ciWorkflow, /data-csharp-browser="passed"/);
     assert.match(ciWorkflow, /name: csharp-browser-appbundle/);
     assert.match(ciWorkflow, /name: csharp-coverage/);

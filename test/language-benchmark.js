@@ -215,7 +215,7 @@ test('language recorder uses the pinned node-http-server and one Chrome host', a
         fs.readFile(path.join(projectRoot, 'benchmark', 'index.html'), 'utf8'),
         fs.readFile(path.join(projectRoot, 'csharp', 'benchmark', 'benchmark.js'), 'utf8')
     ]);
-    assert.match(recorder, /node-http-server@9\.1\.0/);
+    assert.match(recorder, /node-http-server@10\.0\.0/);
     assert.equal([...recorder.matchAll(/launchChrome\(/g)].length, 1);
     assert.match(recorder, /data\/javascript-benchmark\.json/);
     assert.match(recorder, /data\/rust-benchmark\.json/);

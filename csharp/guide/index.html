@@ -112,7 +112,7 @@ dotnet vanilla-test --browser --project tests/MyProject.Tests.csproj</code></pre
 
                 <section id="run">
                     <h2>6. Serve and verify the whole directory</h2>
-                    <div class="code-block"><pre><code>npx --yes node-http-server@9.1.0 \
+                    <div class="code-block"><pre><code>npx --yes node-http-server@10.0.0 \
   --root dist/vanilla-test \
   --port 4173</code></pre></div>
                     <p>Open <code>http://localhost:4173/</code>. The pinned <code>node-http-server</code> command serves the complete AppBundle from its generated root. The page imports <code>_framework/dotnet.js</code>, captures the .NET console stream, renders browser checks, and verifies that the MSTest summary has no failed methods. Static hosting must preserve the generated paths and serve WebAssembly assets with an appropriate MIME type.</p>
